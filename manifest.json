@@ -1,15 +1,15 @@
 {
-  "name": "پلتفرم جامع هوشمند دبیرستان (گاوصندوق ابری)",
-  "short_name": "پلتفرم مدرسه",
-  "description": "پلتفرم مرکزی ماژولار با پروفایل واحد و گاوصندوق AES-256-GCM",
+  "name": "پلتفرم جامع هوشمند",
+  "short_name": "پلتفرم هوشمند",
+  "description": "پلتفرم جامع هوشمند برای دسترسی یکپارچه به سامانه‌ها",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
   "dir": "rtl",
   "lang": "fa",
-  "background_color": "#0b1128",
-  "theme_color": "#1e1b4b",
+  "background_color": "#090e1f",
+  "theme_color": "#312e81",
   "icons": [
     {
       "src": "./assets/icon.svg",

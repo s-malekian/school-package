@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#1e1b4b">
+  <meta name="theme-color" content="#312e81">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>پلتفرم جامع هوشمند دبیرستان (مرکز ماژولار + گاوصندوق ابری)</title>
+  <title>پلتفرم جامع هوشمند</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
@@ -15,27 +15,26 @@
 </head>
 <body class="mode-light">
 
-  <!-- 1. BOOT SPLASH + GITHUB PAGES CONNECTION HELPER -->
+  <!-- 1. BOOT SPLASH + CONNECTION HELPER -->
   <div id="viewBoot" class="boot-splash">
-    <img src="assets/icon.svg" alt="لوگو" style="width:68px;height:68px;margin-bottom:14px">
-    <div style="font-size:17px;font-weight:800;margin-bottom:6px">در حال اتصال امن به پلتفرم مرکزی و گاوصندوق AES-256-GCM...</div>
-    <div id="bootSubMsg" style="font-size:12.5px;color:#94a3b8">در حال همگام‌سازی فهرست سامانه‌های متصل...</div>
-    <div id="bootSetupCta" class="hidden" style="margin-top:18px;max-width:520px;width:100%;background:#0e172a;border:1px solid rgba(52,211,153,.4);border-radius:18px;padding:18px;text-align:right">
-      <div style="font-weight:800;font-size:14px;color:#6ee7b7;margin-bottom:8px">🔗 اتصال GitHub Pages به گاوصندوق Supabase</div>
-      <div style="font-size:12px;color:#cbd5e1;line-height:1.8;margin-bottom:12px">آدرس پروژه و کلید عمومی (Anon Key) سوپابیس را در <code>config.js</code> وارد کنید (یا برای تست فوری روی همین مرورگر در زیر ثبت نمایید):</div>
-      <div class="field" style="margin-bottom:8px"><label style="color:#e2e8f0">Project URL سوپابیس</label><input id="cfgSupaUrl" dir="ltr" placeholder="https://xxxx.supabase.co" style="background:#070d1b;color:#fff;border-color:#334155"></div>
-      <div class="field" style="margin-bottom:10px"><label style="color:#e2e8f0">Anon Public Key سوپابیس</label><input id="cfgSupaKey" dir="ltr" placeholder="eyJhbGciOi..." style="background:#070d1b;color:#fff;border-color:#334155"></div>
-      <button type="button" class="btn btn-emerald" style="width:100%" onclick="Portal.saveLocalEndpointOverride()">ذخیره موقت و اتصال به گاوصندوق ←</button>
+    <img src="assets/icon.svg" alt="لوگو" style="width:72px;height:72px;margin-bottom:16px">
+    <div style="font-size:18px;font-weight:900;margin-bottom:6px">پلتفرم جامع هوشمند</div>
+    <div id="bootSubMsg" style="font-size:13px;color:#94a3b8">در حال برقراری ارتباط امن با سرور...</div>
+    <div id="bootSetupCta" class="hidden" style="margin-top:20px;max-width:500px;width:100%;background:#0f172a;border:1px solid rgba(52,211,153,.4);border-radius:20px;padding:20px;text-align:right">
+      <div style="font-weight:800;font-size:14.5px;color:#6ee7b7;margin-bottom:8px">🔗 تنظیم اتصال به سرور Supabase</div>
+      <div style="font-size:12px;color:#cbd5e1;line-height:1.85;margin-bottom:12px">آدرس پروژه (بدون <code>/rest/v1/</code>) و کلید عمومی (Anon Key) سوپابیس را در <code>config.js</code> وارد کنید یا برای تست فوری اینجا ثبت نمایید:</div>
+      <div class="field" style="margin-bottom:10px"><label style="color:#e2e8f0">Project URL سوپابیس</label><input id="cfgSupaUrl" dir="ltr" placeholder="https://xxxx.supabase.co" style="background:#070d1b;color:#fff;border-color:#334155"></div>
+      <div class="field" style="margin-bottom:12px"><label style="color:#e2e8f0">Anon Public Key سوپابیس</label><input id="cfgSupaKey" dir="ltr" placeholder="eyJhbGciOi..." style="background:#070d1b;color:#fff;border-color:#334155"></div>
+      <button type="button" class="btn btn-emerald" style="width:100%" onclick="Portal.saveLocalEndpointOverride()">ذخیره و اتصال ←</button>
     </div>
   </div>
 
-  <!-- 2. UNIFIED AUTHENTICATION VIEW -->
+  <!-- 2. CLEAN AUTHENTICATION VIEW (ONLY USERNAME & PASSWORD — NO EXTRA CLUTTER) -->
   <div id="viewAuth" class="auth-wrap hidden">
     <div class="auth-card">
       <div class="auth-hdr">
-        <img src="assets/icon.svg" alt="لوگو" style="width:54px;height:54px;margin:0 auto 8px;display:block">
-        <div id="authAppName" style="font-size:17px;font-weight:900">پلتفرم جامع هوشمند دبیرستان</div>
-        <div id="authSchoolName" style="font-size:12px;opacity:.9;margin-top:4px">ورود یک‌باره به تمام سامانه‌های آموزشی، تربیتی و مشاوره‌ای</div>
+        <div class="auth-logo-ring"><img src="assets/icon.svg" alt="لوگو"></div>
+        <h1 class="auth-title" id="authAppName">پلتفرم جامع هوشمند</h1>
       </div>
 
       <div class="auth-tabs">
@@ -45,222 +44,194 @@
       </div>
 
       <div class="auth-body">
-        <div id="authMaintNotice" class="alert alert-warn hidden">🛠️ سامانه در حالت بروزرسانی و نگهداری است؛ فقط مدیر کل می‌تواند وارد شود.</div>
+        <div id="authMaintNotice" class="alert alert-warn hidden">🛠️ پلتفرم موقتاً در حال بروزرسانی است؛ فقط مدیر می‌تواند وارد شود.</div>
         <div id="authAlert" class="alert hidden"></div>
 
+        <!-- Student Login: ONLY Username & Password -->
         <form id="formStuLogin" onsubmit="Portal.handleLogin(event, 'student')">
-          <div class="field" style="margin-bottom:12px">
-            <label>نام کاربری یا کد ملی (۱۰ رقم با ۰)</label>
-            <input type="text" id="loginStuId" required autocomplete="username" placeholder="نام کاربری یا کد ملی خود را وارد کنید...">
+          <div class="field" style="margin-bottom:14px">
+            <label>نام کاربری</label>
+            <input type="text" id="loginStuId" required autocomplete="username" placeholder="نام کاربری خود را وارد کنید...">
           </div>
-          <div class="field" style="margin-bottom:16px">
+          <div class="field" style="margin-bottom:18px">
             <label>رمز عبور</label>
-            <input type="password" id="loginStuPass" required autocomplete="current-password" placeholder="رمز عبور شخصی...">
+            <input type="password" id="loginStuPass" required autocomplete="current-password" placeholder="رمز عبور خود را وارد کنید...">
           </div>
-          <button type="submit" class="btn btn-primary" style="width:100%">ورود امن به پلتفرم دانش‌آموز</button>
+          <button type="submit" class="btn btn-primary" style="width:100%">ورود به پلتفرم</button>
         </form>
 
+        <!-- Student Register: ONLY Username & Password (100% Decoupled from Inner Systems) -->
         <form id="formStuRegister" class="hidden" onsubmit="Portal.handleRegister(event)">
-          <div class="grid-2" style="margin-bottom:10px">
-            <div class="field"><label>نام کاربری دلخواه <span class="req">*</span></label><input type="text" id="regUser" required placeholder="فارسی یا انگلیسی"></div>
-            <div class="field"><label>رمز عبور (حداقل ۶ کاراکتر) <span class="req">*</span></label><input type="password" id="regPass" required placeholder="رمز عبور شخصی..."></div>
-            <div class="field"><label>نام (فارسی) <span class="req">*</span></label><input type="text" id="regFirst" required placeholder="مثال: علی"></div>
-            <div class="field"><label>نام خانوادگی (فارسی) <span class="req">*</span></label><input type="text" id="regLast" required placeholder="مثال: رضایی"></div>
-            <div class="field"><label>کد ملی (۱۰ رقم با ۰) <span class="req">*</span></label><input type="text" id="regNid" required maxlength="10" inputmode="numeric" placeholder="۰۱۲۳۴۵۶۷۸۹"></div>
-            <div class="field"><label>شماره همراه (۱۱ رقم با ۰۹) <span class="req">*</span></label><input type="text" id="regMob" required maxlength="11" inputmode="numeric" placeholder="۰۹۱۲۳۴۵۶۷۸۹"></div>
-            <div class="field">
-              <label>پایه تحصیلی <span class="req">*</span></label>
-              <select id="regGrade" required>
-                <option value="">انتخاب پایه...</option>
-                <option value="پایه دهم">پایه دهم</option>
-                <option value="پایه یازدهم">پایه یازدهم</option>
-                <option value="پایه دوازدهم">پایه دوازدهم</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>رشته تحصیلی <span class="req">*</span></label>
-              <select id="regMajor" required>
-                <option value="">انتخاب رشته...</option>
-                <option value="ریاضی فیزیک">ریاضی فیزیک</option>
-                <option value="علوم تجربی">علوم تجربی</option>
-                <option value="علوم انسانی">علوم انسانی</option>
-              </select>
-            </div>
+          <div class="auth-note">
+            این نام کاربری و رمز عبور صرفاً جهت ورود به <b>پلتفرم جامع هوشمند</b> است و کاملاً مستقل از حساب کاربری داخل هر سامانه می‌باشد.
           </div>
-          <button type="submit" class="btn btn-emerald" style="width:100%">ثبت‌نام و ذخیره در گاوصندوق ابری</button>
+          <div class="field" style="margin-bottom:14px">
+            <label>نام کاربری دلخواه <span class="req">*</span></label>
+            <input type="text" id="regUser" required minlength="3" maxlength="60" autocomplete="username" placeholder="فارسی یا انگلیسی (حداقل ۳ کاراکتر)">
+          </div>
+          <div class="field" style="margin-bottom:18px">
+            <label>رمز عبور <span class="req">*</span></label>
+            <input type="password" id="regPass" required minlength="6" autocomplete="new-password" placeholder="حداقل ۶ کاراکتر...">
+          </div>
+          <button type="submit" class="btn btn-emerald" style="width:100%">ساخت حساب و ورود</button>
         </form>
 
+        <!-- Admin Login -->
         <form id="formAdmLogin" class="hidden" onsubmit="Portal.handleLogin(event, 'admin')">
-          <div class="alert alert-info" style="font-size:11.5px">🛡️ کلیدهای گاوصندوق و داده‌ها کاملاً در سرور Supabase (Secrets + Zero-Public RLS) نگهداری می‌شوند.</div>
-          <div class="field" style="margin-bottom:12px"><label>نام کاربری مدیر</label><input type="text" id="loginAdmId" required autocomplete="username" value="admin"></div>
-          <div class="field" style="margin-bottom:16px"><label>رمز عبور پنل مدیریت</label><input type="password" id="loginAdmPass" required autocomplete="current-password" placeholder="رمز عبور مدیر..."></div>
-          <button type="submit" class="btn btn-emerald" style="width:100%">ورود به اتاق فرمان مرکزی</button>
+          <div class="field" style="margin-bottom:14px">
+            <label>نام کاربری مدیر</label>
+            <input type="text" id="loginAdmId" required autocomplete="username" value="admin">
+          </div>
+          <div class="field" style="margin-bottom:18px">
+            <label>رمز عبور پنل مدیریت</label>
+            <input type="password" id="loginAdmPass" required autocomplete="current-password" placeholder="رمز عبور مدیر...">
+          </div>
+          <button type="submit" class="btn btn-emerald" style="width:100%">ورود به داشبورد مدیریت</button>
         </form>
 
-        <div style="margin-top:16px;text-align:center;font-size:11px;color:var(--muted)">
-          🔒 محافظت‌شده با گاوصندوق <b>AES-256-GCM</b> • پلتفرم ماژولار v2.0 •
-          <button type="button" onclick="Portal.toggleTheme()" style="border:none;background:none;color:var(--accent);font-family:inherit;font-weight:800;cursor:pointer">تغییر تم</button>
+        <div style="margin-top:18px;text-align:center">
+          <button type="button" id="btnAuthTheme" class="btn btn-soft btn-sm" onclick="Portal.toggleTheme()">🌙 حالت تاریک</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- 3. AUTHENTICATED UNIFIED MODULAR APP-SHELL -->
+  <!-- 3. AUTHENTICATED UNIFIED APP-SHELL -->
   <div id="viewShell" class="app-shell hidden">
+    <!-- CLEAN MINIMAL HEADER: ONLY Title + Install Web App + Dark/Light Mode + Logout -->
     <header class="top-header">
       <div class="hdr-brand">
         <div class="hdr-logo"><img id="hdrLogoImg" src="assets/icon.svg" alt="لوگو"></div>
-        <div>
-          <div class="hdr-title" id="hdrAppTitle">پلتفرم جامع هوشمند دبیرستان</div>
-          <div class="hdr-sub">
-            <span id="hdrSchoolName">دبیرستان دوره دوم</span>
-            <span class="hdr-pill">🛡️ گاوصندوق AES-256</span>
-            <span id="hdrHubVerPill" class="hdr-pill">Hub v2.0</span>
-            <span id="hdrSyncPill" class="hdr-pill hidden">✓ همگام با سرور</span>
-          </div>
-        </div>
+        <div class="hdr-title" id="hdrAppTitle">پلتفرم جامع هوشمند</div>
       </div>
       <div class="hdr-actions">
-        <button type="button" id="btnInstallPwa" class="hdr-btn hidden" onclick="Portal.installPwa()">📲 نصب وب‌اپ</button>
-        <button type="button" class="hdr-btn" onclick="Portal.toggleTheme()" id="btnThemeToggle">🌙 حالت تاریک</button>
+        <button type="button" id="btnInstallPwa" class="hdr-btn hdr-btn-install" onclick="Portal.installPwa()">📲 نصب وب‌اپ</button>
+        <button type="button" id="btnThemeToggle" class="hdr-btn" onclick="Portal.toggleTheme()">🌙 حالت تاریک</button>
         <button type="button" class="hdr-btn hdr-btn-danger" onclick="Portal.logout()">خروج</button>
       </div>
     </header>
 
-    <!-- Live Hub Announcement Bar (Controllable by Admin without redeploying GitHub!) -->
+    <!-- Live Announcement Bar (optional, controlled by Admin) -->
     <div id="hubAnnouncementBar" class="hub-announce hidden"></div>
 
     <div class="shell-body">
+      <!-- RIGHT SIDEBAR (منوی سمت راست — انتخاب مستقیم سامانه‌ها) -->
       <aside class="sidebar">
         <div class="sb-profile">
-          <div class="sb-avatar" id="sbAvatar">👤</div>
+          <div class="sb-avatar" id="sbAvatar">🎓</div>
           <div style="min-width:0">
-            <div id="sbUserName" style="font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
-            <div id="sbUserMeta" style="font-size:11px;color:var(--muted)">—</div>
+            <div id="sbUserName" style="font-size:14px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
+            <div id="sbUserMeta" style="font-size:11.5px;color:var(--muted);margin-top:2px">—</div>
           </div>
         </div>
         <nav class="sb-nav" id="sidebarNav"></nav>
       </aside>
 
       <main class="viewport" id="mainViewport">
-        <!-- STUDENT: UNIFIED PROFILE + DYNAMIC CONNECTED MODULES GRID -->
-        <section id="secStuProfile" class="container hidden">
-          <div class="card">
-            <h2 class="card-title">🪪 پروفایل واحد دانش‌آموز (ورود یک‌باره مشخصات)</h2>
-            <p class="card-sub">مشخصات پایه خود را فقط <b>یک‌بار</b> در این صفحه تکمیل کنید؛ این اطلاعات به‌صورت خودکار و رمزنگاری‌شده به <b>تمامی سامانه‌های متصل به این پلتفرم</b> (فعلی و آینده) منتقل می‌شوند.</p>
-            <div id="profAlert" class="alert hidden"></div>
-            <form onsubmit="Portal.saveProfile(event)">
-              <div style="display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start;margin-bottom:16px">
-                <div style="width:140px;text-align:center;background:var(--surface-2);border:1.5px dashed var(--border);border-radius:16px;padding:12px">
-                  <div id="profPhotoBox" style="width:104px;height:126px;margin:0 auto 10px;border-radius:12px;overflow:hidden;background:var(--accent-soft);display:flex;align-items:center;justify-content:center;font-size:32px">🎓</div>
-                  <input type="file" id="profPhotoInput" accept="image/*" class="hidden" onchange="Portal.handlePhotoSelect(event)">
-                  <button type="button" class="btn btn-soft btn-sm" style="width:100%" onclick="document.getElementById('profPhotoInput').click()">انتخاب عکس</button>
-                  <div style="font-size:10px;color:var(--muted);margin-top:5px">فشرده‌سازی خودکار</div>
-                </div>
-                <div style="flex:1;min-width:250px" class="grid-3">
-                  <div class="field"><label>نام (فقط فارسی) <span class="req">*</span></label><input type="text" id="p_firstName" required placeholder="مثال: علی"></div>
-                  <div class="field"><label>نام خانوادگی (فقط فارسی) <span class="req">*</span></label><input type="text" id="p_lastName" required placeholder="مثال: رضایی"></div>
-                  <div class="field"><label>کد ملی (۱۰ رقم با ۰) <span class="req">*</span></label><input type="text" id="p_nationalId" required maxlength="10" inputmode="numeric" placeholder="۰۱۲۳۴۵۶۷۸۹"></div>
-                  <div class="field">
-                    <label>پایه تحصیلی <span class="req">*</span></label>
-                    <select id="p_grade" required>
-                      <option value="">انتخاب کنید...</option>
-                      <option value="پایه دهم">پایه دهم</option>
-                      <option value="پایه یازدهم">پایه یازدهم</option>
-                      <option value="پایه دوازدهم">پایه دوازدهم</option>
-                    </select>
-                  </div>
-                  <div class="field">
-                    <label>رشته تحصیلی <span class="req">*</span></label>
-                    <select id="p_major" required>
-                      <option value="">انتخاب کنید...</option>
-                      <option value="ریاضی فیزیک">ریاضی فیزیک</option>
-                      <option value="علوم تجربی">علوم تجربی</option>
-                      <option value="علوم انسانی">علوم انسانی</option>
-                    </select>
-                  </div>
-                  <div class="field"><label>شماره همراه دانش‌آموز (۱۱ رقم با ۰۹) <span class="req">*</span></label><input type="text" id="p_studentMobile" required maxlength="11" inputmode="numeric" placeholder="۰۹۱۲۳۴۵۶۷۸۹"></div>
-                  <div class="field"><label>روز تولد (شمسی)</label><input type="text" id="p_birthDay" maxlength="2" inputmode="numeric" placeholder="مثلاً ۱۵"></div>
-                  <div class="field">
-                    <label>ماه تولد (شمسی)</label>
-                    <select id="p_birthMonth">
-                      <option value="">انتخاب ماه...</option>
-                      <option value="فروردین">فروردین</option><option value="اردیبهشت">اردیبهشت</option><option value="خرداد">خرداد</option>
-                      <option value="تیر">تیر</option><option value="مرداد">مرداد</option><option value="شهریور">شهریور</option>
-                      <option value="مهر">مهر</option><option value="آبان">آبان</option><option value="آذر">آذر</option>
-                      <option value="دی">دی</option><option value="بهمن">بهمن</option><option value="اسفند">اسفند</option>
-                    </select>
-                  </div>
-                  <div class="field"><label>سال تولد (شمسی)</label><input type="text" id="p_birthYear" maxlength="4" inputmode="numeric" placeholder="مثلاً ۱۳۸۸"></div>
-                </div>
-              </div>
-              <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end">
-                <button type="submit" class="btn btn-emerald">💾 ذخیره و همگام‌سازی در تمام سامانه‌ها</button>
-              </div>
-            </form>
+        <!-- STUDENT HOME: SLEEK SYSTEMS LAUNCHER -->
+        <section id="secStuHome" class="container hidden">
+          <div class="hero-banner">
+            <div class="hero-content">
+              <div class="hero-eyebrow" id="stuHeroDate">📅 امروز</div>
+              <h2 class="hero-title" id="stuHeroWelcome">خوش آمدید!</h2>
+              <p class="hero-sub">از منوی سمت راست یا کارت‌های زیر، سامانه مورد نظر خود را انتخاب کرده و مستقیم وارد آن شوید.</p>
+            </div>
           </div>
 
-          <h3 style="margin:6px 4px 12px;font-size:15px;font-weight:800">🧩 سامانه‌های فعال من (انتخاب و ورود مستقیم)</h3>
+          <div class="card-header-row" style="margin-bottom:14px;padding:0 4px">
+            <h3 class="card-title" style="margin:0;font-size:16.5px">🧩 سامانه‌های در دسترس</h3>
+            <span id="stuModCountPill" class="pill pill-indigo">—</span>
+          </div>
           <div id="stuDynamicModulesGrid" class="grid-2"></div>
         </section>
 
         <!-- MODULE IFRAME HOST -->
         <section id="secModuleHost" class="hidden" style="display:flex;flex-direction:column;flex:1;height:100%">
           <div class="iframe-toolbar">
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-              <strong id="iframeTitle">در حال بارگذاری...</strong>
-              <span id="iframeSyncBadge" class="pill pill-green">✓ متصل به گاوصندوق ابری</span>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <strong id="iframeTitle" style="font-size:14px">در حال بارگذاری...</strong>
+              <span id="iframeSyncBadge" class="pill pill-green">✓ ذخیره خودکار فعال</span>
             </div>
             <div style="display:flex;align-items:center;gap:6px">
-              <button type="button" class="btn btn-soft btn-sm" onclick="Portal.forceModuleSync()">💾 ذخیره فوری ابری</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="Portal.forceModuleSync()">💾 ذخیره فوری</button>
               <button type="button" class="btn btn-soft btn-sm" onclick="Portal.reloadCurrentModule()">🔄 تازه‌سازی</button>
-              <button type="button" id="btnBackToAdmin" class="btn btn-amber btn-sm hidden" onclick="Portal.showAdminTab('dashboard')">بازگشت به اتاق فرمان</button>
+              <button type="button" id="btnBackToHome" class="btn btn-amber btn-sm" onclick="Portal.goHome()">بازگشت</button>
             </div>
           </div>
-          <iframe id="moduleIframe" class="module-iframe" title="ماژول سامانه"></iframe>
+          <iframe id="moduleIframe" class="module-iframe" title="سامانه"></iframe>
         </section>
 
-        <!-- ADMIN TAB 1: DASHBOARD -->
+        <!-- ADMIN TAB 1: HIGH-CRAFT CENTRAL DASHBOARD -->
         <section id="secAdmDashboard" class="container hidden">
-          <div class="grid-4" style="margin-bottom:16px">
-            <div class="kpi"><span class="kpi-lbl">کل دانش‌آموزان ثبت‌شده</span><span class="kpi-val" id="kpiStuTotal">۰</span></div>
-            <div class="kpi"><span class="kpi-lbl">حساب‌های فعال</span><span class="kpi-val" id="kpiStuActive">۰</span></div>
-            <div class="kpi"><span class="kpi-lbl">سامانه‌های متصل به پلتفرم</span><span class="kpi-val" id="kpiModTotal">۰</span></div>
-            <div class="kpi"><span class="kpi-lbl">کل پرونده‌های ثبت‌شده در ماژول‌ها</span><span class="kpi-val" id="kpiRecTotal">۰</span></div>
+          <div class="hero-banner">
+            <div class="hero-content">
+              <div class="hero-eyebrow" id="admHeroDate">📅 داشبورد مرکزی مدیریت</div>
+              <h2 class="hero-title">داشبورد مرکزی پلتفرم جامع هوشمند</h2>
+              <p class="hero-sub">مدیریت یکپارچه تمام سامانه‌های متصل، کنترل کاربران، بروزرسانی مجزای هر سامانه و پشتیبان‌گیری امن در یک محیط مدرن.</p>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="btn btn-glass" onclick="Portal.showAdminTab('modules')">➕ اتصال سامانه جدید</button>
+              <button type="button" class="btn btn-glass" onclick="Portal.showAdminTab('hubupdate')">🚀 آپدیت و بکاپ</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi kpi-indigo">
+              <div class="kpi-meta">
+                <span class="kpi-lbl">کل کاربران ثبت‌نام‌شده</span>
+                <span class="kpi-val" id="kpiStuTotal">۰</span>
+              </div>
+              <div class="kpi-icon theme-indigo">👥</div>
+            </div>
+            <div class="kpi kpi-emerald">
+              <div class="kpi-meta">
+                <span class="kpi-lbl">حساب‌های کاربری فعال</span>
+                <span class="kpi-val" id="kpiStuActive">۰</span>
+              </div>
+              <div class="kpi-icon theme-emerald">✅</div>
+            </div>
+            <div class="kpi kpi-purple">
+              <div class="kpi-meta">
+                <span class="kpi-lbl">سامانه‌های متصل به پلتفرم</span>
+                <span class="kpi-val" id="kpiModTotal">۰</span>
+              </div>
+              <div class="kpi-icon theme-purple">🧩</div>
+            </div>
+            <div class="kpi kpi-amber">
+              <div class="kpi-meta">
+                <span class="kpi-lbl">پرونده‌های ذخیره‌شده در سامانه‌ها</span>
+                <span class="kpi-val" id="kpiRecTotal">۰</span>
+              </div>
+              <div class="kpi-icon theme-amber">🗂️</div>
+            </div>
           </div>
 
           <div class="card">
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px">
+            <div class="card-header-row">
               <div>
-                <h3 class="card-title" style="margin:0">🧩 سامانه‌های متصل به پلتفرم مرکزی (ورود به پنل مدیریت هر سامانه)</h3>
-                <p class="card-sub" style="margin:4px 0 0">هر سامانه جدیدی که به پلتفرم متصل کنید به‌صورت خودکار در اینجا، منوی کناری و جدول دانش‌آموزان ظاهر می‌شود.</p>
+                <h3 class="card-title">🧩 سامانه‌های متصل به پلتفرم</h3>
+                <p class="card-sub" style="margin-bottom:0">برای ورود به پنل مدیریت هر سامانه یا بروزرسانی جداگانه آن، از کارت‌های زیر اقدام کنید.</p>
               </div>
-              <button type="button" class="btn btn-emerald btn-sm" onclick="Portal.showAdminTab('modules')">➕ اتصال سامانه جدید / آپدیت مجزا</button>
+              <button type="button" class="btn btn-emerald btn-sm" onclick="Portal.showAdminTab('modules')">مدیریت و آپدیت سامانه‌ها ←</button>
             </div>
             <div id="admModulesLaunchGrid" class="grid-3"></div>
           </div>
 
-          <div class="grid-3">
-            <div class="card"><h3 class="card-title">🛡️ وضعیت امنیتی گاوصندوق</h3><div id="admSecuritySummary" style="font-size:12.5px;line-height:2"></div></div>
-            <div class="card"><h3 class="card-title">توزیع به تفکیک پایه</h3><div id="admGradeDist" style="font-size:12.5px;line-height:2"></div></div>
-            <div class="card"><h3 class="card-title">توزیع به تفکیک رشته</h3><div id="admMajorDist" style="font-size:12.5px;line-height:2"></div></div>
+          <div class="card">
+            <h3 class="card-title">🛡️ وضعیت اتصال و امنیت سرور</h3>
+            <div id="admSecuritySummary" class="grid-3" style="margin-top:12px"></div>
           </div>
         </section>
 
-        <!-- ADMIN TAB 2: DYNAMIC UNIFIED STUDENTS TABLE -->
+        <!-- ADMIN TAB 2: USERS MANAGEMENT (CLEAN USERNAME-FOCUSED TABLE) -->
         <section id="secAdmStudents" class="container hidden">
           <div class="card">
-            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px">
-              <h2 class="card-title" style="margin:0">👥 پرونده‌های یکپارچه دانش‌آموزان (در تمام سامانه‌ها)</h2>
-              <div style="display:flex;flex-wrap:wrap;gap:8px">
-                <input type="text" id="admSearchStu" oninput="Portal.renderAdminStudents()" placeholder="جستجو نام، کد ملی یا نام کاربری..." style="padding:8px 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:12px">
-                <select id="admFilterGrade" onchange="Portal.renderAdminStudents()" style="padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:12px">
-                  <option value="">همه پایه‌ها</option><option value="پایه دهم">پایه دهم</option><option value="پایه یازدهم">پایه یازدهم</option><option value="پایه دوازدهم">پایه دوازدهم</option>
-                </select>
-                <select id="admFilterMajor" onchange="Portal.renderAdminStudents()" style="padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:12px">
-                  <option value="">همه رشته‌ها</option><option value="ریاضی فیزیک">ریاضی فیزیک</option><option value="علوم تجربی">علوم تجربی</option><option value="علوم انسانی">علوم انسانی</option>
-                </select>
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">👥 مدیریت کاربران پلتفرم</h2>
+                <p class="card-sub" style="margin-bottom:0">مشاهده حساب‌های کاربری ثبت‌شده، وضعیت فعالیت در هر سامانه، قفل/باز کردن یا تغییر رمز عبور.</p>
               </div>
+              <input type="text" id="admSearchStu" oninput="Portal.renderAdminStudents()" placeholder="🔍 جستجوی نام کاربری..." style="padding:9px 14px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface-2);color:var(--text);font-family:inherit;font-size:13px;min-width:220px">
             </div>
             <div id="admStuAlert" class="alert hidden"></div>
             <div class="table-wrap">
@@ -272,190 +243,163 @@
           </div>
         </section>
 
-        <!-- ADMIN TAB 3: DYNAMIC MODULE PLUG-IN MANAGER & PER-MODULE VAULT UPDATER -->
+        <!-- ADMIN TAB 3: DYNAMIC MODULE PLUG-IN MANAGER & PER-MODULE UPDATER -->
         <section id="secAdmModules" class="container hidden">
           <div id="modAlert" class="alert hidden"></div>
 
-          <!-- Connected Modules List -->
           <div class="card">
-            <h2 class="card-title">🧩 سامانه‌های متصل‌شده به پلتفرم مرکزی (مدیریت، فعال/غیرفعال و آپدیت مجزا)</h2>
-            <p class="card-sub">هر سامانه یک گاوصندوق رمزنگاری‌شده مستقل (<code>.smvault</code>) دارد و می‌تواند به‌صورت کاملاً جداگانه به‌روزرسانی، بازگردانی یا غیرفعال شود بدون اینکه به سامانه‌های دیگر یا پروفایل دانش‌آموزان آسیبی برسد.</p>
+            <h2 class="card-title">🧩 سامانه‌های متصل‌شده (مدیریت و آپدیت مجزا)</h2>
+            <p class="card-sub">هر سامانه به‌صورت کاملاً مستقل ذخیره و رمزنگاری می‌شود؛ می‌توانید هر سامانه را بدون تأثیر روی بقیه بروزرسانی، بازگردانی یا مخفی کنید.</p>
             <div id="admModulesManagerList" class="grid-2"></div>
           </div>
 
-          <!-- Plug-In a Brand New System -->
           <div class="card">
-            <h2 class="card-title">➕ اتصال سامانه جدید به پلتفرم مرکزی (Plug-in New System)</h2>
-            <p class="card-sub">هر فایل HTML جدیدی که در آینده بسازید (مثلاً آزمون‌ساز، مشاوره تحصیلی، فیت‌پرو یا ثبت گزارش کلاس) را می‌توانید اینجا به پلتفرم متصل کنید. مشخصات پروفایل واحد به‌طور هوشمند (یا با نگاشت دلخواه فیلدها) داخل سامانه جدید پر می‌شود.</p>
+            <h2 class="card-title">➕ اتصال سامانه جدید به پلتفرم</h2>
+            <p class="card-sub">هر سامانه HTML جدیدی که در آینده بسازید را اینجا اضافه کنید تا بلافاصله در منوی سمت راست کاربران و داشبورد مدیریت ظاهر شود.</p>
             <form onsubmit="Portal.createNewModule(event)">
-              <div class="grid-3" style="margin-bottom:12px">
+              <div class="grid-3" style="margin-bottom:14px">
                 <div class="field">
                   <label>شناسه یکتای انگلیسی (بدون فاصله) <span class="req">*</span></label>
-                  <input type="text" id="newModKey" dir="ltr" required placeholder="مثلاً: exam_builder یا counseling">
+                  <input type="text" id="newModKey" dir="ltr" required placeholder="مثلاً: exam_builder">
                 </div>
                 <div class="field">
                   <label>عنوان فارسی سامانه (نمایش در منو) <span class="req">*</span></label>
                   <input type="text" id="newModTitle" required placeholder="مثلاً: آزمون‌ساز هوشمند">
                 </div>
                 <div class="field">
-                  <label>آیکون (ایموجی) و رنگ کارت</label>
-                  <div style="display:flex;gap:6px">
-                    <input type="text" id="newModIcon" value="📝" style="width:64px;text-align:center">
+                  <label>آیکون و رنگ کارت</label>
+                  <div style="display:flex;gap:8px">
+                    <input type="text" id="newModIcon" value="📝" style="width:68px;text-align:center">
                     <select id="newModColor" style="flex:1">
-                      <option value="indigo">نیلی (Indigo)</option>
-                      <option value="emerald">زمردی (Emerald)</option>
-                      <option value="sky">آبی آسمانی (Sky)</option>
-                      <option value="amber">کهربایی (Amber)</option>
-                      <option value="purple">بنفش (Purple)</option>
-                      <option value="rose">رز (Rose)</option>
+                      <option value="indigo">نیلی</option>
+                      <option value="emerald">زمردی</option>
+                      <option value="sky">آبی آسمانی</option>
+                      <option value="amber">کهربایی</option>
+                      <option value="purple">بنفش</option>
+                      <option value="rose">رز</option>
                     </select>
                   </div>
                 </div>
               </div>
 
-              <div class="grid-3" style="margin-bottom:12px">
-                <div class="field"><label>توضیح کوتاه سامانه</label><input type="text" id="newModSub" placeholder="توضیح یک خطی برای دانش‌آموز..."></div>
-                <div class="field"><label>ترتیب نمایش در منو</label><input type="number" id="newModOrder" value="3" min="1" max="99"></div>
-                <div class="field"><label>شماره نسخه اولیه</label><input type="text" id="newModVer" placeholder="مثلاً v1.0-cloud"></div>
+              <div class="grid-3" style="margin-bottom:14px">
+                <div class="field"><label>توضیح کوتاه سامانه</label><input type="text" id="newModSub" placeholder="توضیح یک خطی روی کارت سامانه..."></div>
+                <div class="field"><label>ترتیب نمایش در منوی سمت راست</label><input type="number" id="newModOrder" value="3" min="1" max="99"></div>
+                <div class="field"><label>شماره نسخه اولیه</label><input type="text" id="newModVer" placeholder="مثلاً v1.0"></div>
               </div>
 
-              <div class="grid-2" style="margin-bottom:12px">
+              <div class="grid-2" style="margin-bottom:14px">
                 <div class="field">
-                  <label>فایل HTML اوپن‌سورس سامانه جدید (اختیاری — بعداً هم می‌توانید آپلود کنید)</label>
+                  <label>فایل HTML اوپن‌سورس سامانه جدید (اختیاری)</label>
                   <input type="file" id="newModFile" accept=".html,.htm,.smvault">
                 </div>
                 <div class="field">
                   <label>رمز اختصاصی گاوصندوق <span class="req">*</span></label>
-                  <input type="password" id="newModVaultPass" required placeholder="رمز گاوصندوق برای تأیید اتصال...">
+                  <input type="password" id="newModVaultPass" required placeholder="رمز گاوصندوق برای تأیید...">
                 </div>
               </div>
 
-              <div style="display:flex;flex-wrap:wrap;gap:16px;margin-bottom:12px;font-size:12.5px;font-weight:700">
-                <label><input type="checkbox" id="newModReqProf" checked> الزام تکمیل پروفایل واحد پیش از ورود</label>
-                <label><input type="checkbox" id="newModHasAdm" checked> دارای نمای مدیریت مجزا</label>
+              <div style="margin-bottom:14px;font-size:13px;font-weight:700">
+                <label><input type="checkbox" id="newModHasAdm" checked> دارای نمای مدیریت مجزا در داشبورد</label>
               </div>
 
               <details class="adv-box">
-                <summary>⚙️ تنظیمات پیشرفته نگاشت فیلدهای پروفایل واحد (اختیاری — به‌طور پیش‌فرض تشخیص هوشمند فعال است)</summary>
-                <p style="font-size:11.5px;color:var(--muted);margin:8px 0">اگر فایل HTML جدید شما آیدی (id) خاصی برای فیلدهای مشخصات دارد اینجا وارد کنید؛ در غیر این صورت خالی بگذارید تا پل هوشمند (<code>cloud-bridge.js</code>) خودکار تشخیص دهد.</p>
-                <div class="grid-3">
-                  <div class="field"><label>ID فیلد نام</label><input type="text" id="fm_firstName" dir="ltr" placeholder="مثلاً: fld_firstName"></div>
-                  <div class="field"><label>ID فیلد نام خانوادگی</label><input type="text" id="fm_lastName" dir="ltr" placeholder="مثلاً: fld_lastName"></div>
-                  <div class="field"><label>ID فیلد کد ملی</label><input type="text" id="fm_nationalId" dir="ltr" placeholder="مثلاً: fld_nationalId"></div>
-                  <div class="field"><label>ID فیلد پایه تحصیلی</label><input type="text" id="fm_grade" dir="ltr" placeholder="مثلاً: fld_grade"></div>
-                  <div class="field"><label>ID فیلد رشته</label><input type="text" id="fm_major" dir="ltr" placeholder="مثلاً: fld_major"></div>
-                  <div class="field"><label>ID فیلد موبایل</label><input type="text" id="fm_mobile" dir="ltr" placeholder="مثلاً: fld_mobile"></div>
-                  <div class="field"><label>ID صفحه ورود داخلی (برای حذف تکرار)</label><input type="text" id="fm_gate" dir="ltr" placeholder="مثلاً: studentAuthGateView"></div>
-                  <div class="field"><label>ID کانتینر اصلی پس از عبور ورود</label><input type="text" id="fm_ws" dir="ltr" placeholder="مثلاً: studentWorkspaceContainer"></div>
-                  <div class="field"><label>آیدی‌های مخفی برای دانش‌آموز (با کاما)</label><input type="text" id="fm_hide" dir="ltr" placeholder="btnSwitchAdmin, adminPanelView"></div>
+                <summary>⚙️ تنظیمات پیشرفته مخفی‌سازی دکمه‌های مدیریت داخلی (اختیاری)</summary>
+                <div class="field" style="margin-top:10px">
+                  <label>آیدی دکمه‌های مدیریت داخلی که برای دانش‌آموز مخفی شوند (با کاما جدا کنید)</label>
+                  <input type="text" id="fm_hide" dir="ltr" placeholder="btnSwitchAdmin, headerModeSwitcher, adminPanelView">
                 </div>
               </details>
 
-              <button type="submit" class="btn btn-emerald">➕ ثبت، رمزنگاری و اتصال سامانه جدید به پلتفرم</button>
+              <button type="submit" class="btn btn-emerald">➕ ثبت و اتصال سامانه جدید</button>
             </form>
           </div>
 
-          <!-- Independent Per-Module Core Updater -->
           <div class="card">
-            <h2 class="card-title">🔄 بروزرسانی مجزای هسته هر سامانه (Independent Module Update)</h2>
-            <p class="card-sub">هر سامانه را انتخاب کنید و نسخه جدید HTML اوپن‌سورس (یا <code>.smvault</code>) آن را آپلود نمایید. پیش از جایگزینی به‌طور خودکار نقطه بازیابی ساخته می‌شود و کل داده‌های دانش‌آموزان دست‌نخورده می‌ماند.</p>
-            <form onsubmit="Portal.uploadModuleToVault(event)" style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:16px">
-              <div class="grid-3" style="margin-bottom:12px">
+            <h2 class="card-title">🔄 بروزرسانی مجزای هسته هر سامانه</h2>
+            <p class="card-sub">سامانه مورد نظر را انتخاب و نسخه جدید فایل HTML اوپن‌سورس آن را بارگذاری کنید. پیش از جایگزینی، نقطه بازیابی خودکار ساخته می‌شود.</p>
+            <form onsubmit="Portal.uploadModuleToVault(event)" style="background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:18px">
+              <div class="grid-3" style="margin-bottom:14px">
                 <div class="field"><label>انتخاب سامانه مقصد</label><select id="upModKey" required></select></div>
                 <div class="field"><label>شماره نسخه جدید</label><input type="text" id="upModVer" placeholder="مثلاً v41.6 یا v34.2"></div>
                 <div class="field"><label>رمز اختصاصی گاوصندوق <span class="req">*</span></label><input type="password" id="upVaultPass" required placeholder="رمز گاوصندوق..."></div>
               </div>
-              <div class="grid-2" style="margin-bottom:12px">
-                <div class="field"><label>فایل اوپن‌سورس (.html) یا بسته رمزدار (.smvault) <span class="req">*</span></label><input type="file" id="upModFile" accept=".html,.htm,.smvault" required></div>
-                <div class="field"><label>توضیحات این بروزرسانی</label><input type="text" id="upModNotes" placeholder="مثلاً: افزودن بخش جدید سوالات"></div>
+              <div class="grid-2" style="margin-bottom:14px">
+                <div class="field"><label>فایل اوپن‌سورس (.html) یا بسته (.smvault) <span class="req">*</span></label><input type="file" id="upModFile" accept=".html,.htm,.smvault" required></div>
+                <div class="field"><label>توضیحات این بروزرسانی</label><input type="text" id="upModNotes" placeholder="مثلاً: نصب نسخه کامل"></div>
               </div>
-              <button type="submit" class="btn btn-primary">🛡️ رمزنگاری و بروزرسانی سامانه انتخاب‌شده</button>
+              <button type="submit" class="btn btn-primary">🛡️ رمزنگاری و بروزرسانی سامانه</button>
             </form>
           </div>
 
-          <!-- Restore Points -->
           <div class="card">
-            <h3 class="card-title">⏪ نقاط بازیابی خودکار همه سامانه‌ها (Restore Points)</h3>
-            <p class="card-sub">با یک کلیک و ورود رمز گاوصندوق می‌توانید هر سامانه را به نسخه قبلی خود برگردانید.</p>
-            <div id="vaultRestorePointsList" style="font-size:12px"></div>
+            <h3 class="card-title">⏪ نقاط بازیابی خودکار سامانه‌ها</h3>
+            <p class="card-sub">با یک کلیک می‌توانید هر سامانه را به نسخه قبلی خود برگردانید.</p>
+            <div id="vaultRestorePointsList" style="font-size:13px"></div>
           </div>
         </section>
 
-        <!-- ADMIN TAB 4: MAIN HUB CORE UPDATE, LIVE PATCH & ENCRYPTED BACKUP -->
+        <!-- ADMIN TAB 4: MAIN HUB UPDATE & ENCRYPTED BACKUP -->
         <section id="secAdmHubUpdate" class="container hidden">
           <div id="hubUpdAlert" class="alert hidden"></div>
 
           <div class="card">
-            <h2 class="card-title">🚀 مرکز بروزرسانی سامانه اصلی و مرکزی (Main Hub Update Center)</h2>
-            <p class="card-sub">معماری ۳لایه این پلتفرم باعث می‌شود بتوانید <b>خودِ سامانه مرکزی (پورتال، ظاهر، یا API سرور)</b> را در آینده هرچند بار خواستید ارتقا دهید <b>بدون اینکه حتی یک دانش‌آموز، پروفایل، یا سامانه متصل‌شده حذف شود</b>.</p>
+            <h2 class="card-title">🚀 بروزرسانی پلتفرم اصلی و پشتیبان‌گیری کامل</h2>
+            <p class="card-sub">اعمال اطلاعیه سراسری، حالت نگهداری، یا دانلود پشتیبان کامل رمزنگاری‌شده از تمام سامانه‌ها و اطلاعات کاربران.</p>
 
-            <div class="grid-4" style="margin-bottom:16px">
-              <div class="kpi"><span class="kpi-lbl">نسخه ظاهر مرکزی (GitHub Pages)</span><span class="kpi-val" id="hubVerFront" style="font-size:19px">—</span></div>
-              <div class="kpi"><span class="kpi-lbl">نسخه هسته ابری (vault-api)</span><span class="kpi-val" id="hubVerApi" style="font-size:19px">—</span></div>
-              <div class="kpi"><span class="kpi-lbl">نسخه دیتابیس (Schema)</span><span class="kpi-val" id="hubVerSchema" style="font-size:19px">—</span></div>
-              <div class="kpi"><span class="kpi-lbl">نسخه پچ زنده فعلی</span><span class="kpi-val" id="hubVerPatch" style="font-size:16px">—</span></div>
+            <div class="kpi-grid" style="margin-bottom:18px">
+              <div class="kpi kpi-indigo"><div class="kpi-meta"><span class="kpi-lbl">نسخه ظاهر پلتفرم</span><span class="kpi-val" id="hubVerFront" style="font-size:20px">—</span></div><div class="kpi-icon theme-indigo">🎨</div></div>
+              <div class="kpi kpi-emerald"><div class="kpi-meta"><span class="kpi-lbl">نسخه سرور ابری</span><span class="kpi-val" id="hubVerApi" style="font-size:20px">—</span></div><div class="kpi-icon theme-emerald">⚡</div></div>
+              <div class="kpi kpi-purple"><div class="kpi-meta"><span class="kpi-lbl">نسخه دیتابیس</span><span class="kpi-val" id="hubVerSchema" style="font-size:20px">—</span></div><div class="kpi-icon theme-purple">🗄️</div></div>
+              <div class="kpi kpi-amber"><div class="kpi-meta"><span class="kpi-lbl">نسخه پچ زنده</span><span class="kpi-val" id="hubVerPatch" style="font-size:17px">—</span></div><div class="kpi-icon theme-amber">🔧</div></div>
             </div>
 
             <div class="grid-2">
-              <!-- Live Runtime Patch (Zero GitHub Re-Upload!) -->
-              <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:16px">
-                <h3 class="card-title" style="font-size:14.5px">⚡ بروزرسانی زنده هسته مرکزی (Live Hub Patch — بدون نیاز به آپلود مجدد گیت‌هاب)</h3>
-                <p class="card-sub" style="margin-bottom:12px">اطلاعیه سراسری مدرسه، حالت نگهداری/آپدیت، یا استایل‌های سفارشی کل پلتفرم را به‌صورت آنی و رمزنگاری‌شده اعمال کنید:</p>
-                <form onsubmit="Portal.saveHubLivePatch(event)">
-                  <div class="field" style="margin-bottom:10px">
+              <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:18px;padding:18px">
+                <h3 class="card-title" style="font-size:15px">⚡ بروزرسانی زنده پلتفرم (بدون آپلود مجدد)</h3>
+                <form onsubmit="Portal.saveHubLivePatch(event)" style="margin-top:12px">
+                  <div class="field" style="margin-bottom:12px">
                     <label>متن اطلاعیه سراسری بالای پلتفرم (خالی = عدم نمایش)</label>
-                    <input type="text" id="hpAnnText" placeholder="مثلاً: دانش‌آموزان گرامی، مهلت تکمیل ارزیابی تا جمعه است.">
+                    <input type="text" id="hpAnnText" placeholder="متن پیام سراسری برای کاربران...">
                   </div>
-                  <div class="grid-2" style="margin-bottom:10px">
+                  <div class="grid-2" style="margin-bottom:12px">
                     <div class="field">
                       <label>رنگ نوار اطلاعیه</label>
                       <select id="hpAnnType">
                         <option value="info">آبی (اطلاع‌رسانی)</option>
-                        <option value="ok">سبز (تبریک / موفقیت)</option>
-                        <option value="warn">نارنجی (هشدار / مهلت)</option>
-                        <option value="err">قرمز (مهم و فوری)</option>
+                        <option value="ok">سبز (موفقیت)</option>
+                        <option value="warn">نارنجی (هشدار)</option>
+                        <option value="err">قرمز (فوری)</option>
                       </select>
                     </div>
-                    <div class="field">
-                      <label>شماره پچ (اختیاری)</label>
-                      <input type="text" id="hpVer" placeholder="مثلاً 2.0.1">
-                    </div>
+                    <div class="field"><label>شماره پچ</label><input type="text" id="hpVer" placeholder="مثلاً 3.0.1"></div>
                   </div>
-                  <div class="field" style="margin-bottom:10px">
-                    <label>CSS سفارشی زنده برای کل سامانه اصلی (اختیاری)</label>
-                    <textarea id="hpCss" rows="3" dir="ltr" placeholder="/* custom portal overrides */"></textarea>
+                  <div class="field" style="margin-bottom:12px">
+                    <label>CSS سفارشی زنده (اختیاری)</label>
+                    <textarea id="hpCss" rows="3" dir="ltr" placeholder="/* custom styles */"></textarea>
                   </div>
-                  <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:800;margin-bottom:10px;color:var(--amber)">
-                    <input type="checkbox" id="hpMaint"> 🛠️ فعال‌سازی حالت تعمیر و نگهداری (مسدودسازی موقت ورود دانش‌آموزان هنگام آپدیت)
+                  <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;margin-bottom:12px;color:var(--amber)">
+                    <input type="checkbox" id="hpMaint"> 🛠️ حالت تعمیر و نگهداری (مسدودسازی موقت ورود کاربران)
                   </label>
-                  <div class="field" style="margin-bottom:10px">
+                  <div class="field" style="margin-bottom:12px">
                     <label>رمز اختصاصی گاوصندوق <span class="req">*</span></label>
                     <input type="password" id="hpVaultPass" required placeholder="رمز گاوصندوق...">
                   </div>
-                  <button type="submit" class="btn btn-emerald" style="width:100%">⚡ اعمال فوری بروزرسانی زنده روی پلتفرم</button>
+                  <button type="submit" class="btn btn-emerald" style="width:100%">⚡ اعمال فوری روی پلتفرم</button>
                 </form>
               </div>
 
-              <!-- Full Hub Upgrade Checklist + Full Encrypted Backup -->
-              <div style="display:flex;flex-direction:column;gap:14px">
-                <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:16px">
-                  <h3 class="card-title" style="font-size:14.5px">📦 نحوه ارتقای کامل سامانه اصلی (مثلاً از v2 به v3) بدون حذف داده‌ها</h3>
-                  <ol style="margin:6px 0 0;padding-right:18px;font-size:12px;line-height:1.9;color:var(--muted)">
-                    <li>ابتدا از کادر پایین یک <b>بکاپ رمزدار کامل (.smbak)</b> دانلود کنید.</li>
-                    <li>برای آپدیت <b>ظاهر مرکزی</b>: فایل‌های جدید <code>index.html</code> و <code>assets/</code> و <code>sw.js</code> را در گیت‌هاب جایگزین کنید (<b>فایل <code>config.js</code> را دست نزنید</b>).</li>
-                    <li>برای آپدیت <b>هسته ابری</b>: کد جدید <code>vault-api/index.ts</code> را در Edge Function سوپابیس جایگزین و Deploy کنید (<b>Secrets و جداول دیتابیس کاملاً حفظ می‌شوند</b>).</li>
-                  </ol>
-                </div>
-
-                <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:16px">
-                  <h3 class="card-title" style="font-size:14.5px">💾 پشتیبان‌گیری و بازیابی کل پلتفرم + همه سامانه‌ها (.smbak)</h3>
-                  <div class="field" style="margin-bottom:8px">
+              <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:18px;padding:18px;display:flex;flex-direction:column;justify-content:space-between">
+                <div>
+                  <h3 class="card-title" style="font-size:15px">💾 پشتیبان‌گیری و بازیابی کامل رمزنگاری‌شده (.smbak)</h3>
+                  <p class="card-sub">تمامی کاربران، سامانه‌های متصل، نقاط بازیابی و داده‌ها در یک فایل رمزنگاری‌شده ذخیره می‌شوند.</p>
+                  <div class="field" style="margin-bottom:12px">
                     <label>رمز اختصاصی گاوصندوق <span class="req">*</span></label>
                     <input type="password" id="bakVaultPass" placeholder="برای دانلود یا بازیابی وارد کنید...">
                   </div>
-                  <button type="button" class="btn btn-primary btn-sm" style="margin-bottom:10px" onclick="Portal.exportEncryptedBackup()">⬇️ دانلود بکاپ کامل رمزدار (.smbak)</button>
-                  <div class="field" style="margin-bottom:8px"><label>بازیابی کامل از فایل (.smbak)</label><input type="file" id="bakRestoreFile" accept=".smbak"></div>
-                  <button type="button" class="btn btn-amber btn-sm" onclick="Portal.restoreEncryptedBackup()">⬆️ بازیابی کل پلتفرم از بکاپ</button>
+                  <button type="button" class="btn btn-primary" style="width:100%;margin-bottom:16px" onclick="Portal.exportEncryptedBackup()">⬇️ دانلود بکاپ کامل رمزدار (.smbak)</button>
+                  <div class="field" style="margin-bottom:10px"><label>بازیابی کامل از فایل (.smbak)</label><input type="file" id="bakRestoreFile" accept=".smbak"></div>
+                  <button type="button" class="btn btn-amber" style="width:100%" onclick="Portal.restoreEncryptedBackup()">⬆️ بازیابی دیتابیس از بکاپ</button>
                 </div>
               </div>
             </div>
@@ -466,17 +410,15 @@
         <section id="secAdmSettings" class="container hidden">
           <div class="grid-2">
             <div class="card">
-              <h3 class="card-title">⚙️ تنظیمات عمومی پلتفرم و امنیت</h3>
+              <h3 class="card-title">⚙️ تنظیمات عمومی پلتفرم</h3>
               <div id="setAlert" class="alert hidden"></div>
               <form onsubmit="Portal.saveAdminSettings(event)">
-                <div class="field" style="margin-bottom:10px"><label>عنوان پلتفرم مرکزی</label><input type="text" id="setAppName"></div>
-                <div class="field" style="margin-bottom:10px"><label>نام مدرسه</label><input type="text" id="setSchoolName"></div>
-                <div style="display:flex;flex-direction:column;gap:8px;margin:12px 0;font-size:12.5px;font-weight:700">
-                  <label><input type="checkbox" id="setAllowReg"> اجازه ثبت‌نام دانش‌آموز جدید</label>
-                  <label><input type="checkbox" id="setReqProf"> الزام تکمیل پروفایل واحد پیش از ورود به سامانه‌ها</label>
+                <div class="field" style="margin-bottom:14px"><label>عنوان اصلی هدر پلتفرم</label><input type="text" id="setAppName" placeholder="پلتفرم جامع هوشمند"></div>
+                <div style="margin:14px 0;font-size:13px;font-weight:700">
+                  <label><input type="checkbox" id="setAllowReg"> اجازه ثبت‌نام کاربر جدید در صفحه ورود</label>
                 </div>
-                <div style="font-size:11.5px;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);padding:8px 10px;border-radius:10px;margin-bottom:12px">
-                  🔒 <b>قفل دامنه ضدکپی:</b> از طریق متغیر محرمانه <code>ALLOWED_ORIGINS</code> در بخش Secrets پنل Supabase تنظیم می‌شود.
+                <div style="font-size:12px;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);padding:10px 12px;border-radius:12px;margin-bottom:14px;line-height:1.8">
+                  🔒 <b>قفل دامنه ضدکپی:</b> از طریق متغیر <code>ALLOWED_ORIGINS</code> در بخش Secrets پنل Supabase تنظیم می‌شود.
                 </div>
                 <button type="submit" class="btn btn-emerald">ذخیره تنظیمات</button>
               </form>
@@ -486,15 +428,15 @@
               <h3 class="card-title">🔑 تغییر رمز مدیریت و رمز گاوصندوق</h3>
               <div id="passAlert" class="alert hidden"></div>
               <form onsubmit="Portal.changeAdminPassword(event)">
-                <div class="field" style="margin-bottom:10px">
+                <div class="field" style="margin-bottom:12px">
                   <label>انتخاب نوع رمز</label>
                   <select id="chgPassType">
                     <option value="admin">رمز عبور ورود به پنل مدیریت</option>
                     <option value="vault">رمز اختصاصی گاوصندوق (آپدیت و بکاپ)</option>
                   </select>
                 </div>
-                <div class="field" style="margin-bottom:10px"><label>رمز فعلی</label><input type="password" id="chgPassCur" required></div>
-                <div class="field" style="margin-bottom:12px"><label>رمز جدید</label><input type="password" id="chgPassNew" required></div>
+                <div class="field" style="margin-bottom:12px"><label>رمز فعلی</label><input type="password" id="chgPassCur" required></div>
+                <div class="field" style="margin-bottom:14px"><label>رمز جدید</label><input type="password" id="chgPassNew" required></div>
                 <button type="submit" class="btn btn-amber">تغییر امن رمز</button>
               </form>
             </div>
@@ -502,7 +444,7 @@
 
           <div class="card">
             <h3 class="card-title">📜 تاریخچه امنیتی ورود و عملیات (به‌وقت ایران)</h3>
-            <div class="table-wrap">
+            <div class="table-wrap" style="margin-top:12px">
               <table class="data-table">
                 <thead><tr><th>زمان (ایران)</th><th>نقش</th><th>عملیات</th><th>آی‌پی</th><th>جزئیات</th></tr></thead>
                 <tbody id="admAuditTbody"></tbody>
@@ -514,6 +456,19 @@
     </div>
 
     <nav class="mobile-nav" id="mobileNav"></nav>
+  </div>
+
+  <!-- PWA INSTALL HELPER MODAL (If browser requires manual Add to Home Screen) -->
+  <div id="pwaModal" class="modal-backdrop hidden" onclick="if(event.target===this) Portal.closePwaModal()">
+    <div class="modal-box">
+      <h3 class="card-title" style="margin-bottom:10px">📲 راهنمای نصب وب‌اپ روی گوشی یا کامپیوتر</h3>
+      <p style="font-size:13px;color:var(--text-2);line-height:1.95;margin:0 0 14px">
+        • <b>اندروید (کروم):</b> روی منوی سه‌نقطه بالا سمت راست مرورگر بزنید و گزینه <b>«افزودن به صفحه اصلی» (Add to Home screen / Install app)</b> را انتخاب کنید.<br>
+        • <b>آیفون (سافاری):</b> روی دکمه <b>Share</b> در پایین صفحه بزنید و <b>Add to Home Screen</b> را انتخاب کنید.<br>
+        • <b>کامپیوتر (کروم / اج):</b> روی آیکون نصب (مانیتور با فلش رو به پایین) در انتهای نوار آدرس مرورگر کلیک کنید.
+      </p>
+      <button type="button" class="btn btn-primary" style="width:100%" onclick="Portal.closePwaModal()">متوجه شدم</button>
+    </div>
   </div>
 
   <script src="config.js"></script>

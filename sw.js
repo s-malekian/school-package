@@ -1,4 +1,4 @@
-const CACHE_NAME = 'samane-hub-v2-shell-2.0.0';
+const CACHE_NAME = 'samane-hub-v3-shell-3.0.0';
 const SHELL_ASSETS = [
   './',
   './index.html',
