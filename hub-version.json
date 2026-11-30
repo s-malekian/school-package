@@ -1,0 +1,7 @@
+{
+  "hub_frontend_version": "2.0.0",
+  "min_api_version": "2.0.0",
+  "schema_version": "2",
+  "codename": "Modular Hub",
+  "notes": "پلتفرم مرکزی ماژولار با قابلیت اتصال نامحدود سامانه‌ها، آپدیت مستقل هر سامانه و بروزرسانی هسته مرکزی"
+}
