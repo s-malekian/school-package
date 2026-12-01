@@ -111,7 +111,7 @@
   window.addEventListener('beforeunload', pushToParent);
 
   var sdk = {
-    hubVersion: ctx.hub_version || '4.0.0',
+    hubVersion: ctx.hub_version || '5.0.0',
     moduleKey: ctx.module_key,
     moduleVersion: ctx.module_version,
     context: ctx,
