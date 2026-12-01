@@ -1,8 +1,7 @@
-const CACHE_NAME = 'samane-hub-v3-shell-3.0.0';
-const SHELL_ASSETS = [
+var CACHE_NAME = 'samane-hub-v4.0-shell';
+var SHELL_ASSETS = [
   './',
   './index.html',
-  './config.js',
   './hub-version.json',
   './assets/portal.css',
   './assets/portal.js',
@@ -36,7 +35,7 @@ self.addEventListener('activate', function (event) {
 self.addEventListener('fetch', function (event) {
   var req = event.request;
   var url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== self.location.origin) {
+  if (req.method !== 'GET' || url.origin !== self.location.origin || url.pathname.indexOf('config.js') !== -1) {
     return;
   }
   event.respondWith(
