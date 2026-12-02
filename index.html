@@ -11,40 +11,40 @@
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
   <link id="dynamicFontCss" rel="stylesheet" href="">
-  <link rel="stylesheet" href="assets/portal.css?v=5.0">
+  <link rel="stylesheet" href="assets/portal.css?v=6.0">
   <style id="hubRuntimeCustomCss"></style>
 </head>
 <body class="mode-light auto-compact-mobile density-compact fields-compact radius-rounded">
 
   <!-- 1. CLEAN BOOT SPLASH -->
   <div id="viewBoot" class="boot-splash">
-    <img id="bootLogoImg" src="assets/icon.svg" alt="لوگو" style="width:64px;height:64px;border-radius:16px;margin-bottom:14px;object-fit:cover">
-    <div id="bootAppName" style="font-size:17px;font-weight:900;margin-bottom:6px">پلتفرم جامع هوشمند</div>
-    <div id="bootSubMsg" style="font-size:12.5px;color:#94a3b8">در حال بارگذاری...</div>
-    <div id="bootRetryBox" class="hidden" style="margin-top:16px">
-      <button type="button" class="btn btn-emerald" onclick="Portal.retryBoot()">🔄 تلاش مجدد برای اتصال</button>
+    <img id="bootLogoImg" src="assets/icon.svg" alt="لوگو" style="width:60px;height:60px;border-radius:15px;margin-bottom:12px;object-fit:cover">
+    <div id="bootAppName" style="font-size:16px;font-weight:900;margin-bottom:5px">پلتفرم جامع هوشمند</div>
+    <div id="bootSubMsg" style="font-size:12px;color:#94a3b8">در حال بارگذاری...</div>
+    <div id="bootRetryBox" class="hidden" style="margin-top:14px">
+      <button type="button" class="btn btn-emerald" onclick="Portal.retryBoot()">🔄 تلاش مجدد</button>
     </div>
   </div>
 
-  <!-- 2. UNIFIED SINGLE ACCESS-CODE LOGIN GATE -->
+  <!-- 2. UNIFIED ACCESS-CODE LOGIN GATE -->
   <div id="viewAuth" class="auth-wrap hidden">
     <div class="auth-card">
       <div class="auth-hdr">
         <div class="auth-logo-ring" id="authLogoWrap"><img id="authLogoImg" src="assets/icon.svg" alt="لوگو"></div>
         <h1 class="auth-title" id="authAppName">پلتفرم جامع هوشمند</h1>
-        <p class="auth-sub" id="authLoginSub">لطفاً کد ورود اختصاصی خود را وارد کنید</p>
+        <p class="auth-sub" id="authLoginSub">کد ورود اختصاصی خود را وارد کنید</p>
       </div>
 
       <div class="auth-body">
-        <div id="authMaintNotice" class="alert alert-warn hidden">🛠️ سامانه موقتاً در حال بروزرسانی است؛ فقط کد مدیریت پذیرفته می‌شود.</div>
+        <div id="authMaintNotice" class="alert alert-warn hidden">🛠️ سامانه در حال بروزرسانی است؛ فقط کد مدیریت پذیرفته می‌شود.</div>
         <div id="authAlert" class="alert hidden"></div>
 
         <form id="formCodeLogin" onsubmit="Portal.handleCodeLogin(event)">
           <div class="auth-hint" id="authLoginHint">
-            🔑 دانش‌آموزان با کد ملی ثبت‌شده و مدیریت با کد مدیریتی وارد می‌شوند.
+            🔑 دانش‌آموزان با کد ملی و مدیریت با کد مدیریتی وارد می‌شوند.
           </div>
 
-          <div class="field" style="margin-bottom:14px">
+          <div class="field" style="margin-bottom:13px">
             <label for="accessCodeInput" style="text-align:center">کد ورود</label>
             <div class="code-input-wrap">
               <input
@@ -56,18 +56,18 @@
                 inputmode="text"
                 placeholder="••••••••••"
               >
-              <button type="button" class="code-eye-btn" id="btnCodeEye" onclick="Portal.toggleCodeVisibility()" title="نمایش یا مخفی کردن کد">👁️</button>
+              <button type="button" class="code-eye-btn" id="btnCodeEye" onclick="Portal.toggleCodeVisibility()" title="نمایش/مخفی کردن کد">👁️</button>
             </div>
           </div>
 
-          <button type="submit" id="btnCodeSubmit" class="btn btn-primary" style="width:100%;padding:11px;font-size:1.05em">
+          <button type="submit" id="btnCodeSubmit" class="btn btn-primary" style="width:100%;padding:10px;font-size:1.02em">
             ورود به سامانه ←
           </button>
         </form>
 
         <div id="authFooterNote" class="auth-footer-note hidden"></div>
 
-        <div style="margin-top:14px;display:flex;justify-content:center;gap:8px">
+        <div style="margin-top:12px;display:flex;justify-content:center">
           <button type="button" id="btnAuthTheme" class="btn btn-soft btn-sm" onclick="Portal.toggleTheme()">🌙 حالت تاریک</button>
         </div>
       </div>
@@ -79,13 +79,13 @@
     <!-- ULTRA-COMPACT TOP HEADER -->
     <header class="top-header">
       <div class="hdr-brand">
-        <button type="button" id="btnMobileDrawer" class="hdr-menu-btn" onclick="Portal.toggleMobileDrawer()" title="باز کردن منو">☰</button>
+        <button type="button" id="btnMobileDrawer" class="hdr-menu-btn" onclick="Portal.toggleMobileDrawer()" title="فهرست منو">☰</button>
         <div class="hdr-logo" id="hdrLogoWrap"><img id="hdrLogoImg" src="assets/icon.svg" alt="لوگو"></div>
         <div class="hdr-title" id="hdrAppTitle">پلتفرم جامع هوشمند</div>
       </div>
       <div class="hdr-actions">
-        <button type="button" id="btnInstallPwa" class="hdr-btn hdr-btn-install" onclick="Portal.installPwa()" title="نصب وب‌اپ">📲 <span class="btn-lbl-hide-xs">نصب وب‌اپ</span></button>
-        <button type="button" id="btnThemeToggle" class="hdr-btn" onclick="Portal.toggleTheme()" title="تغییر تم روشن و تاریک">🌙 <span class="btn-lbl-hide-xs" id="btnThemeLbl">تاریک</span></button>
+        <button type="button" id="btnInstallPwa" class="hdr-btn hdr-btn-install" onclick="Portal.installPwa()" title="نصب وب‌اپ">📲 <span class="btn-lbl-hide-xs">نصب</span></button>
+        <button type="button" id="btnThemeToggle" class="hdr-btn" onclick="Portal.toggleTheme()" title="تغییر تم">🌙 <span class="btn-lbl-hide-xs">تاریک</span></button>
         <button type="button" class="hdr-btn hdr-btn-danger" onclick="Portal.logout()" title="خروج">🚪 <span class="btn-lbl-hide-xs">خروج</span></button>
       </div>
     </header>
@@ -98,14 +98,14 @@
       <!-- COMPACT RIGHT SIDEBAR / SLIM MOBILE DRAWER -->
       <aside class="sidebar" id="rightSidebar">
         <div class="drawer-close-row">
-          <strong style="font-size:12px;color:var(--text)">فهرست منو</strong>
+          <strong style="font-size:11.5px;color:var(--text)">فهرست منو</strong>
           <button type="button" class="modal-close" style="width:24px;height:24px;font-size:12px" onclick="Portal.closeMobileDrawer()">✕</button>
         </div>
         <div class="sb-profile">
           <div class="sb-avatar" id="sbAvatar">🎓</div>
-          <div style="min-width:0">
-            <div id="sbUserName" style="font-size:0.95em;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
-            <div id="sbUserMeta" style="font-size:0.8em;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
+          <div style="min-width:0;flex:1">
+            <div id="sbUserName" style="font-size:0.94em;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
+            <div id="sbUserMeta" style="font-size:0.78em;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
           </div>
         </div>
         <nav class="sb-nav" id="sidebarNav"></nav>
@@ -118,12 +118,12 @@
             <div class="hero-content">
               <div class="hero-eyebrow" id="stuHeroDate">📅 امروز</div>
               <h2 class="hero-title" id="stuHeroWelcome">خوش آمدید!</h2>
-              <p class="hero-sub" id="stuHeroSub">سامانه مورد نظر خود را از منوی سمت راست یا کارت‌های زیر انتخاب کنید.</p>
+              <p class="hero-sub" id="stuHeroSub">سامانه مورد نظر خود را از منوی راست، نوار پایین یا کارت‌های زیر انتخاب کنید.</p>
             </div>
           </div>
 
-          <div class="card-header-row" style="margin-bottom:10px;padding:0 2px">
-            <h3 class="card-title" style="margin:0">🧩 سامانه‌های فعال برای شما</h3>
+          <div class="card-header-row" style="margin-bottom:9px;padding:0 2px">
+            <h3 class="card-title" style="margin:0">🧩 سامانه‌های فعال من</h3>
             <span id="stuModCountPill" class="pill pill-indigo">—</span>
           </div>
           <div id="stuDynamicModulesGrid" class="grid-2"></div>
@@ -150,12 +150,12 @@
           <div class="hero-banner">
             <div class="hero-content">
               <div class="hero-eyebrow" id="admHeroDate">📅 داشبورد مرکزی</div>
-              <h2 class="hero-title" id="admHeroTitle">داشبورد مرکزی پلتفرم جامع هوشمند</h2>
-              <p class="hero-sub" id="admHeroSub">مدیریت دانش‌آموزان، کدهای ورود، سطح دسترسی سامانه‌ها، پوسته و خروجی‌های گزارش.</p>
+              <h2 class="hero-title" id="admHeroTitle">داشبورد مرکزی پلتفرم هوشمند</h2>
+              <p class="hero-sub" id="admHeroSub">مدیریت دانش‌آموزان، کدهای ورود، سامانه‌ها، پوسته و خروجی‌ها.</p>
             </div>
             <div class="hero-actions">
-              <button type="button" class="btn btn-glass btn-sm" onclick="Portal.openStudentModal(null)">➕ ثبت دانش‌آموز</button>
-              <button type="button" class="btn btn-glass btn-sm" onclick="Portal.showAdminTab('appearance')">🎨 پوسته و ظاهر</button>
+              <button type="button" class="btn btn-glass btn-sm" onclick="Portal.openStudentModal(null)">➕ دانش‌آموز جدید</button>
+              <button type="button" class="btn btn-glass btn-sm" onclick="Portal.showAdminTab('appearance')">🎨 پوسته</button>
             </div>
           </div>
 
@@ -181,8 +181,8 @@
           <div class="card">
             <div class="card-header-row">
               <div>
-                <h3 class="card-title">🧩 سامانه‌های متصل به پلتفرم</h3>
-                <p class="card-sub" style="margin-bottom:0">ورود مستقیم به پنل مدیریت هر سامانه یا بروزرسانی جداگانه آن.</p>
+                <h3 class="card-title">🧩 سامانه‌های متصل</h3>
+                <p class="card-sub" style="margin-bottom:0">ورود مستقیم به پنل مدیریت هر سامانه.</p>
               </div>
               <button type="button" class="btn btn-emerald btn-sm" onclick="Portal.showAdminTab('modules')">مدیریت و آپدیت ←</button>
             </div>
@@ -190,9 +190,9 @@
           </div>
 
           <div class="grid-3">
-            <div class="card"><h3 class="card-title">🛡️ وضعیت امنیتی</h3><div id="admSecuritySummary" style="font-size:0.92em;line-height:2;margin-top:6px"></div></div>
-            <div class="card"><h3 class="card-title">📊 توزیع به تفکیک پایه</h3><div id="admGradeDist" style="font-size:0.92em;line-height:2;margin-top:6px"></div></div>
-            <div class="card"><h3 class="card-title">📚 توزیع به تفکیک رشته</h3><div id="admMajorDist" style="font-size:0.92em;line-height:2;margin-top:6px"></div></div>
+            <div class="card"><h3 class="card-title">🛡️ وضعیت امنیتی</h3><div id="admSecuritySummary" style="font-size:0.9em;line-height:1.95;margin-top:5px"></div></div>
+            <div class="card"><h3 class="card-title">📊 تفکیک پایه</h3><div id="admGradeDist" style="font-size:0.9em;line-height:1.95;margin-top:5px"></div></div>
+            <div class="card"><h3 class="card-title">📚 تفکیک رشته</h3><div id="admMajorDist" style="font-size:0.9em;line-height:1.95;margin-top:5px"></div></div>
           </div>
         </section>
 
@@ -201,48 +201,48 @@
           <div class="card">
             <div class="card-header-row">
               <div>
-                <h2 class="card-title">🎓 مدیریت دانش‌آموزان، کدهای ورود و دسترسی سامانه‌ها</h2>
-                <p class="card-sub" style="margin-bottom:0">کد ملی هر دانش‌آموز به‌طور خودکار کد ورود اوست. مشخصات و دسترسی هر کد را مدیریت کنید و خروجی ورد، پی‌دی‌اف یا اکسل بگیرید.</p>
+                <h2 class="card-title">🎓 دانش‌آموزان و کدهای ورود</h2>
+                <p class="card-sub" style="margin-bottom:0">کد ملی هر دانش‌آموز کد ورود اوست. دسترسی سامانه‌ها را مدیریت کنید و خروجی بگیرید.</p>
               </div>
-              <button type="button" class="btn btn-emerald btn-sm" onclick="Portal.openStudentModal(null)">➕ افزودن دانش‌آموز جدید</button>
+              <button type="button" class="btn btn-emerald btn-sm" onclick="Portal.openStudentModal(null)">➕ افزودن دانش‌آموز</button>
             </div>
 
-            <div class="toolbar-row">
-              <div class="toolbar-group" style="flex:1;min-width:200px">
-                <input type="text" id="admSearchStu" class="filter-input" style="max-width:230px" oninput="Portal.renderAdminStudents()" placeholder="🔍 جستجو نام، کد ملی، موبایل...">
-                <select id="admFilterGrade" class="filter-input" style="width:auto;min-width:110px" onchange="Portal.renderAdminStudents()">
+            <div class="students-toolbar">
+              <div class="st-toolbar-top">
+                <input type="text" id="admSearchStu" class="filter-input st-search-box" oninput="Portal.renderAdminStudents()" placeholder="🔍 جستجو نام، کد ملی، موبایل...">
+                <select id="admFilterGrade" class="filter-input" onchange="Portal.renderAdminStudents()">
                   <option value="">همه پایه‌ها</option>
-                  <option value="پایه دهم">پایه دهم</option><option value="پایه یازدهم">پایه یازدهم</option><option value="پایه دوازدهم">پایه دوازدهم</option><option value="سایر">سایر</option>
+                  <option value="پایه دهم">دهم</option><option value="پایه یازدهم">یازدهم</option><option value="پایه دوازدهم">دوازدهم</option><option value="سایر">سایر</option>
                 </select>
-                <select id="admFilterMajor" class="filter-input" style="width:auto;min-width:120px" onchange="Portal.renderAdminStudents()">
+                <select id="admFilterMajor" class="filter-input" onchange="Portal.renderAdminStudents()">
                   <option value="">همه رشته‌ها</option>
-                  <option value="ریاضی فیزیک">ریاضی فیزیک</option><option value="علوم تجربی">علوم تجربی</option><option value="علوم انسانی">علوم انسانی</option><option value="سایر">سایر</option>
+                  <option value="ریاضی فیزیک">ریاضی</option><option value="علوم تجربی">تجربی</option><option value="علوم انسانی">انسانی</option><option value="سایر">سایر</option>
                 </select>
-                <select id="admFilterStatus" class="filter-input" style="width:auto;min-width:105px" onchange="Portal.renderAdminStudents()">
-                  <option value="">همه وضعیت‌ها</option><option value="active">فقط فعال</option><option value="locked">فقط مسدود</option>
+                <select id="admFilterStatus" class="filter-input" onchange="Portal.renderAdminStudents()">
+                  <option value="">همه وضعیت‌ها</option><option value="active">فعال</option><option value="locked">مسدود</option>
                 </select>
               </div>
-              <div class="toolbar-group">
-                <button type="button" class="btn btn-excel btn-sm" onclick="Portal.exportStudents('excel')">📗 اکسل</button>
-                <button type="button" class="btn btn-word btn-sm" onclick="Portal.exportStudents('word')">📘 ورد</button>
-                <button type="button" class="btn btn-pdf btn-sm" onclick="Portal.exportStudents('pdf')">📕 پی‌دی‌اف</button>
+              <div class="st-toolbar-bottom">
+                <span id="admStuCountInfo" style="font-size:0.86em;color:var(--muted);font-weight:700">در حال بارگذاری...</span>
+                <div class="export-btn-group">
+                  <button type="button" class="btn btn-excel btn-sm" onclick="Portal.exportStudents('excel')">📗 اکسل</button>
+                  <button type="button" class="btn btn-word btn-sm" onclick="Portal.exportStudents('word')">📘 ورد</button>
+                  <button type="button" class="btn btn-pdf btn-sm" onclick="Portal.exportStudents('pdf')">📕 پی‌دی‌اف / چاپ</button>
+                </div>
               </div>
             </div>
 
             <div id="admStuAlert" class="alert hidden"></div>
-            <div style="font-size:0.88em;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px">
-              <span id="admStuCountInfo">در حال بارگذاری...</span>
-              <span>💡 روی نام هر سامانه کلیک کنید تا برای همان دانش‌آموز فعال یا غیرفعال شود.</span>
-            </div>
 
-            <div class="table-wrap">
+            <!-- Desktop Table View -->
+            <div class="desktop-table-wrap">
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>دانش‌آموز و نام پدر</th>
-                    <th>کد ملی (کد ورود)</th>
-                    <th>پایه / رشته / کلاس</th>
-                    <th>تماس و محل سکونت</th>
+                    <th>دانش‌آموز</th>
+                    <th>کد ملی (ورود)</th>
+                    <th>پایه / رشته</th>
+                    <th>تماس و سکونت</th>
                     <th>دسترسی سامانه‌ها</th>
                     <th>وضعیت</th>
                     <th>عملیات</th>
@@ -251,364 +251,349 @@
                 <tbody id="admStudentsTbody"></tbody>
               </table>
             </div>
+
+            <!-- Mobile Zero-Horizontal-Scroll Cards View -->
+            <div id="admStudentsMobCards" class="mobile-cards-list"></div>
           </div>
         </section>
 
-        <!-- ADMIN TAB 3: ADVANCED THEME, APPEARANCE, LAYOUT & TEXTS STUDIO -->
+        <!-- ADMIN TAB 3: THEME & APPEARANCE STUDIO -->
         <section id="secAdmAppearance" class="container hidden">
           <div id="apAlert" class="alert hidden"></div>
 
           <div class="card">
             <div class="card-header-row">
               <div>
-                <h2 class="card-title">🎨 استودیوی پیشرفته پوسته، ظاهر، فونت و ابعاد پلتفرم جامع</h2>
-                <p class="card-sub" style="margin-bottom:0">تمام تغییرات به‌صورت <b>زنده (Live)</b> روی صفحه پیش‌نمایش می‌شوند و با زدن دکمه ذخیره، برای کل کاربران (موبایل و کامپیوتر) اعمال می‌گردند.</p>
+                <h2 class="card-title">🎨 استودیوی پوسته، فونت و ظاهر</h2>
+                <p class="card-sub" style="margin-bottom:0">تغییرات زنده اعمال می‌شوند؛ پس از ذخیره برای کل کاربران فعال می‌گردد.</p>
               </div>
               <div style="display:flex;flex-wrap:wrap;gap:6px">
-                <button type="button" class="btn btn-soft btn-sm" onclick="Portal.resetAppearance()">↩️ بازگشت به پیش‌فرض</button>
-                <button type="button" class="btn btn-emerald btn-sm" onclick="Portal.saveAppearance()">💾 ذخیره دائمی پوسته</button>
+                <button type="button" class="btn btn-soft btn-sm" onclick="Portal.resetAppearance()">↩️ پیش‌فرض</button>
+                <button type="button" class="btn btn-emerald btn-sm" onclick="Portal.saveAppearance()">💾 ذخیره پوسته</button>
               </div>
             </div>
 
-            <!-- 1. PRESET THEMES -->
-            <div style="margin-bottom:16px">
-              <div style="font-size:1em;font-weight:800;margin-bottom:8px">۱. پوسته‌های آماده پیش‌فرض (انتخاب با یک کلیک)</div>
+            <!-- 1. PRESETS -->
+            <div style="margin-bottom:14px">
+              <div style="font-size:0.96em;font-weight:800;margin-bottom:7px">۱. پوسته‌های آماده</div>
               <div id="apPresetsGrid" class="preset-grid"></div>
             </div>
 
-            <!-- 2. CUSTOM COLORS & DEFAULT MODE -->
-            <div style="margin-bottom:16px;padding-top:12px;border-top:1px solid var(--border)">
-              <div style="font-size:1em;font-weight:800;margin-bottom:8px">۲. رنگ‌بندی اختصاصی و حالت پیش‌فرض روز/شب</div>
-              <div class="grid-3" style="margin-bottom:10px">
-                <div class="color-field"><span>رنگ اصلی (دکمه‌ها و منو)</span><input type="color" id="ap_accent" oninput="Portal.previewAppearance()"></div>
-                <div class="color-field"><span>رنگ مکمل گرادیان</span><input type="color" id="ap_accent_2" oninput="Portal.previewAppearance()"></div>
-                <div class="color-field"><span>شروع رنگ هدر بالا</span><input type="color" id="ap_header_start" oninput="Portal.previewAppearance()"></div>
-                <div class="color-field"><span>پایان رنگ هدر بالا</span><input type="color" id="ap_header_end" oninput="Portal.previewAppearance()"></div>
-                <div class="color-field"><span>شروع رنگ بنر خوشامدگویی</span><input type="color" id="ap_hero_start" oninput="Portal.previewAppearance()"></div>
-                <div class="color-field"><span>پایان رنگ بنر خوشامدگویی</span><input type="color" id="ap_hero_end" oninput="Portal.previewAppearance()"></div>
+            <!-- 2. COLORS & MODE -->
+            <div style="margin-bottom:14px;padding-top:11px;border-top:1px solid var(--border)">
+              <div style="font-size:0.96em;font-weight:800;margin-bottom:7px">۲. رنگ‌بندی و حالت روز/شب</div>
+              <div class="grid-3" style="margin-bottom:9px">
+                <div class="color-field"><span>رنگ اصلی</span><input type="color" id="ap_accent" oninput="Portal.previewAppearance()"></div>
+                <div class="color-field"><span>رنگ مکمل</span><input type="color" id="ap_accent_2" oninput="Portal.previewAppearance()"></div>
+                <div class="color-field"><span>شروع هدر</span><input type="color" id="ap_header_start" oninput="Portal.previewAppearance()"></div>
+                <div class="color-field"><span>پایان هدر</span><input type="color" id="ap_header_end" oninput="Portal.previewAppearance()"></div>
+                <div class="color-field"><span>شروع بنر</span><input type="color" id="ap_hero_start" oninput="Portal.previewAppearance()"></div>
+                <div class="color-field"><span>پایان بنر</span><input type="color" id="ap_hero_end" oninput="Portal.previewAppearance()"></div>
               </div>
               <div class="grid-3">
                 <div class="field">
-                  <label>تم پیش‌فرض هنگام باز شدن سایت</label>
+                  <label>تم پیش‌فرض</label>
                   <select id="ap_default_mode" onchange="Portal.previewAppearance(true)">
-                    <option value="light">☀️ حالت روشن (روز)</option>
-                    <option value="dark">🌙 حالت تاریک (شب)</option>
-                    <option value="auto">🔄 خودکار (هماهنگ با گوشی/سیستم)</option>
+                    <option value="light">☀️ روشن (روز)</option>
+                    <option value="dark">🌙 تاریک (شب)</option>
+                    <option value="auto">🔄 خودکار دستگاه</option>
                   </select>
                 </div>
                 <div class="field">
-                  <label>گردی گوشه‌ها (کارت‌ها و فیلدها)</label>
+                  <label>گردی گوشه‌ها</label>
                   <select id="ap_radius_style" onchange="Portal.previewAppearance()">
-                    <option value="sharp">تیز و رسمی (Sharp)</option>
-                    <option value="balanced">متعادل (Balanced)</option>
-                    <option value="rounded">گرد مدرن (Rounded)</option>
-                    <option value="pill">خیلی گرد / کپسولی</option>
+                    <option value="sharp">تیز و رسمی</option><option value="balanced">متعادل</option>
+                    <option value="rounded">گرد مدرن</option><option value="pill">خیلی گرد</option>
                   </select>
                 </div>
                 <div class="field">
-                  <label>شدت سایه کارت‌ها</label>
+                  <label>شدت سایه</label>
                   <select id="ap_shadow_style" onchange="Portal.previewAppearance()">
-                    <option value="flat">تخت و مینیمال (Flat)</option>
-                    <option value="soft">نرم و استاندارد (Soft)</option>
-                    <option value="elevated">برجسته و عمیق (Elevated)</option>
+                    <option value="flat">تخت</option><option value="soft">نرم</option><option value="elevated">برجسته</option>
                   </select>
                 </div>
               </div>
             </div>
 
-            <!-- 3. FONTS, SIZES & MOBILE COMPACTNESS -->
-            <div style="margin-bottom:16px;padding-top:12px;border-top:1px solid var(--border)">
-              <div style="font-size:1em;font-weight:800;margin-bottom:8px">۳. فونت فارسی، اندازه نوشته‌ها و فشرده‌سازی موبایل</div>
-              <div class="grid-4" style="margin-bottom:10px">
+            <!-- 3. FONT & SIZES -->
+            <div style="margin-bottom:14px;padding-top:11px;border-top:1px solid var(--border)">
+              <div style="font-size:0.96em;font-weight:800;margin-bottom:7px">۳. فونت، سایز و فشرده‌سازی گوشی</div>
+              <div class="grid-4" style="margin-bottom:9px">
                 <div class="field">
-                  <label>فونت کل پلتفرم</label>
+                  <label>فونت فارسی</label>
                   <select id="ap_font_family" onchange="Portal.previewAppearance()">
-                    <option value="Vazirmatn">وزیرمتن (Vazirmatn — پیشنهادی)</option>
-                    <option value="Sahel">ساحل (Sahel)</option>
-                    <option value="Shabnam">شبنم (Shabnam)</option>
-                    <option value="Tanha">تنها (Tanha)</option>
-                    <option value="Estedad">استعداد (Estedad)</option>
-                    <option value="Tahoma">تاهوما سیستمی (Tahoma)</option>
+                    <option value="Vazirmatn">وزیرمتن</option><option value="Sahel">ساحل</option><option value="Shabnam">شبنم</option>
+                    <option value="Tanha">تنها</option><option value="Estedad">استعداد</option><option value="Tahoma">تاهوما</option>
                   </select>
                 </div>
                 <div class="field">
                   <label>ضخامت تیترها</label>
                   <select id="ap_heading_weight" onchange="Portal.previewAppearance()">
-                    <option value="700">متوسط (Bold)</option>
-                    <option value="800">ضخیم (ExtraBold)</option>
-                    <option value="900">خیلی ضخیم (Black)</option>
+                    <option value="700">متوسط</option><option value="800">ضخیم</option><option value="900">خیلی ضخیم</option>
                   </select>
                 </div>
                 <div class="field">
-                  <label>تراکم کارت‌ها و فاصله‌ها</label>
+                  <label>تراکم کارت‌ها</label>
                   <select id="ap_density" onchange="Portal.previewAppearance()">
-                    <option value="compact">فوق‌فشرده (حداکثر فضا)</option>
-                    <option value="normal">متعادل و استاندارد</option>
-                    <option value="spacious">جادار و باز</option>
+                    <option value="compact">فوق‌فشرده</option><option value="normal">متعادل</option><option value="spacious">جادار</option>
                   </select>
                 </div>
                 <div class="field">
-                  <label>سایز فیلدها و کادرهای ورودی</label>
+                  <label>سایز فیلدها</label>
                   <select id="ap_field_size" onchange="Portal.previewAppearance()">
-                    <option value="compact">کوچک و فشرده</option>
-                    <option value="normal">استاندارد</option>
-                    <option value="large">بزرگ و درشت</option>
+                    <option value="compact">کوچک</option><option value="normal">استاندارد</option><option value="large">بزرگ</option>
                   </select>
                 </div>
               </div>
 
               <div class="grid-3">
                 <div class="range-box">
-                  <div class="range-top"><span>اندازه فونت پایه دسکتاپ</span><span class="range-val" id="ap_base_font_val">13px</span></div>
+                  <div class="range-top"><span>فونت پایه</span><span class="range-val" id="ap_base_font_val">13px</span></div>
                   <input type="range" id="ap_base_font_size" min="11" max="16" step="0.5" oninput="Portal.previewAppearance()">
                 </div>
                 <div class="range-box">
-                  <div class="range-top"><span>مقیاس کوچک‌سازی خودکار در گوشی</span><span class="range-val" id="ap_mobile_scale_val">84%</span></div>
+                  <div class="range-top"><span>کوچک‌سازی گوشی</span><span class="range-val" id="ap_mobile_scale_val">84%</span></div>
                   <input type="range" id="ap_mobile_scale" min="72" max="100" step="2" oninput="Portal.previewAppearance()">
                 </div>
                 <div class="range-box">
-                  <div class="range-top"><span>ارتفاع هدر بالا</span><span class="range-val" id="ap_hdr_h_val">48px</span></div>
-                  <input type="range" id="ap_header_height" min="36" max="66" step="2" oninput="Portal.previewAppearance()">
+                  <div class="range-top"><span>ارتفاع هدر</span><span class="range-val" id="ap_hdr_h_val">46px</span></div>
+                  <input type="range" id="ap_header_height" min="36" max="64" step="2" oninput="Portal.previewAppearance()">
                 </div>
                 <div class="range-box">
-                  <div class="range-top"><span>عرض منوی سمت راست (دسکتاپ)</span><span class="range-val" id="ap_sb_w_val">224px</span></div>
-                  <input type="range" id="ap_sidebar_width" min="175" max="275" step="5" oninput="Portal.previewAppearance()">
+                  <div class="range-top"><span>عرض منوی راست</span><span class="range-val" id="ap_sb_w_val">220px</span></div>
+                  <input type="range" id="ap_sidebar_width" min="175" max="270" step="5" oninput="Portal.previewAppearance()">
                 </div>
                 <div class="range-box">
-                  <div class="range-top"><span>ارتفاع نوار پایین گوشی</span><span class="range-val" id="ap_mob_h_val">40px</span></div>
+                  <div class="range-top"><span>ارتفاع نوار پایین</span><span class="range-val" id="ap_mob_h_val">40px</span></div>
                   <input type="range" id="ap_mob_nav_height" min="34" max="54" step="2" oninput="Portal.previewAppearance()">
                 </div>
                 <div class="field">
-                  <label>نوع منو در حالت موبایل (برای حداکثر فضای وسط صفحه)</label>
+                  <label>نوار پایین گوشی</label>
                   <select id="ap_mob_nav_mode" onchange="Portal.previewAppearance()">
-                    <option value="bar_and_drawer">نوار پایین فوق‌باریک + دکمه منوی کشویی</option>
-                    <option value="drawer_only">حذف کامل نوار پایین (فقط دکمه منوی کشویی ☰)</option>
+                    <option value="bar_and_drawer">نوار پایین + منوی کشویی</option>
+                    <option value="drawer_only">حذف نوار پایین (فقط ☰)</option>
                   </select>
                 </div>
               </div>
             </div>
 
-            <!-- 4. VISIBILITY TOGGLES -->
-            <div style="margin-bottom:16px;padding-top:12px;border-top:1px solid var(--border)">
-              <div style="font-size:1em;font-weight:800;margin-bottom:8px">۴. کنترل نمایش اجزا در هدر و موبایل</div>
+            <!-- 4. VISIBILITY -->
+            <div style="margin-bottom:14px;padding-top:11px;border-top:1px solid var(--border)">
+              <div style="font-size:0.96em;font-weight:800;margin-bottom:7px">۴. نمایش اجزا</div>
               <div class="grid-3">
-                <label class="toggle-chip"><input type="checkbox" id="ap_auto_compact_mobile" onchange="Portal.previewAppearance()"><span>کوچک‌سازی خودکار حداکثری در گوشی</span></label>
-                <label class="toggle-chip"><input type="checkbox" id="ap_hide_hero_mobile" onchange="Portal.previewAppearance()"><span>مخفی کردن بنر بزرگ خوشامدگویی در گوشی</span></label>
-                <label class="toggle-chip"><input type="checkbox" id="ap_show_logo" onchange="Portal.previewAppearance()"><span>نمایش لوگو در هدر و صفحه ورود</span></label>
-                <label class="toggle-chip"><input type="checkbox" id="ap_show_install_btn" onchange="Portal.previewAppearance()"><span>نمایش دکمه «نصب وب‌اپ» در هدر</span></label>
-                <label class="toggle-chip"><input type="checkbox" id="ap_show_theme_btn" onchange="Portal.previewAppearance()"><span>نمایش دکمه تغییر حالت روز/شب در هدر</span></label>
+                <label class="toggle-chip"><input type="checkbox" id="ap_auto_compact_mobile" onchange="Portal.previewAppearance()"><span>کوچک‌سازی خودکار گوشی</span></label>
+                <label class="toggle-chip"><input type="checkbox" id="ap_hide_hero_mobile" onchange="Portal.previewAppearance()"><span>مخفی کردن بنر در گوشی</span></label>
+                <label class="toggle-chip"><input type="checkbox" id="ap_show_logo" onchange="Portal.previewAppearance()"><span>نمایش لوگو</span></label>
+                <label class="toggle-chip"><input type="checkbox" id="ap_show_install_btn" onchange="Portal.previewAppearance()"><span>نمایش دکمه نصب وب‌اپ</span></label>
+                <label class="toggle-chip"><input type="checkbox" id="ap_show_theme_btn" onchange="Portal.previewAppearance()"><span>نمایش دکمه روز/شب</span></label>
               </div>
             </div>
 
-            <!-- 5. LOGO & ALL EDITABLE TEXTS -->
-            <div style="padding-top:12px;border-top:1px solid var(--border)">
-              <div style="font-size:1em;font-weight:800;margin-bottom:8px">۵. لوگو و ویرایش تمام تیترها و نوشته‌های پلتفرم</div>
+            <!-- 5. LOGO & TEXTS -->
+            <div style="padding-top:11px;border-top:1px solid var(--border)">
+              <div style="font-size:0.96em;font-weight:800;margin-bottom:7px">۵. لوگو و ویرایش نوشته‌ها</div>
               <div class="logo-studio-row">
-                <div class="logo-preview-frame"><img id="apLogoPreview" src="assets/icon.svg" alt="پیش‌نمایش لوگو"></div>
-                <div style="flex:1;min-width:180px">
+                <div class="logo-preview-frame"><img id="apLogoPreview" src="assets/icon.svg" alt="لوگو"></div>
+                <div style="flex:1;min-width:160px">
                   <input type="file" id="apLogoInput" accept="image/*" class="hidden" onchange="Portal.handleLogoUpload(event)">
                   <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px">
-                    <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('apLogoInput').click()">🖼️ آپلود لوگوی دلخواه</button>
-                    <button type="button" class="btn btn-soft btn-sm" onclick="Portal.clearCustomLogo()">بازگشت به لوگوی پیش‌فرض</button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('apLogoInput').click()">🖼️ آپلود لوگو</button>
+                    <button type="button" class="btn btn-soft btn-sm" onclick="Portal.clearCustomLogo()">لوگوی پیش‌فرض</button>
                   </div>
                   <div class="grid-2">
-                    <div class="range-box" style="padding:6px 9px">
-                      <div class="range-top" style="margin-bottom:2px"><span>سایز لوگو در هدر</span><span class="range-val" id="ap_logo_sz_val">34px</span></div>
-                      <input type="range" id="ap_logo_size" min="24" max="50" step="2" oninput="Portal.previewAppearance()">
+                    <div class="range-box" style="padding:6px 8px">
+                      <div class="range-top" style="margin-bottom:2px"><span>سایز لوگو</span><span class="range-val" id="ap_logo_sz_val">32px</span></div>
+                      <input type="range" id="ap_logo_size" min="22" max="48" step="2" oninput="Portal.previewAppearance()">
                     </div>
-                    <div class="range-box" style="padding:6px 9px">
-                      <div class="range-top" style="margin-bottom:2px"><span>گردی قاب لوگو</span><span class="range-val" id="ap_logo_rad_val">11px</span></div>
+                    <div class="range-box" style="padding:6px 8px">
+                      <div class="range-top" style="margin-bottom:2px"><span>گردی لوگو</span><span class="range-val" id="ap_logo_rad_val">10px</span></div>
                       <input type="range" id="ap_logo_radius" min="0" max="50" step="2" oninput="Portal.previewAppearance()">
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div class="grid-2" style="margin-bottom:14px">
-                <div class="field"><label>عنوان اصلی سایت (هدر و صفحه ورود)</label><input type="text" id="ap_app_name" oninput="Portal.previewAppearance()"></div>
+              <div class="grid-2" style="margin-bottom:12px">
+                <div class="field"><label>عنوان اصلی سایت</label><input type="text" id="ap_app_name" oninput="Portal.previewAppearance()"></div>
                 <div class="field"><label>زیرعنوان صفحه ورود</label><input type="text" id="ap_login_subtitle" oninput="Portal.previewAppearance()"></div>
-                <div class="field"><label>متن راهنمای کادر کد ورود</label><input type="text" id="ap_login_hint" oninput="Portal.previewAppearance()"></div>
+                <div class="field"><label>راهنمای کادر ورود</label><input type="text" id="ap_login_hint" oninput="Portal.previewAppearance()"></div>
                 <div class="field"><label>متن دکمه ورود</label><input type="text" id="ap_login_btn_text" oninput="Portal.previewAppearance()"></div>
-                <div class="field"><label>تیتر پیشخوان دانش‌آموز (از {name} برای نام استفاده کنید)</label><input type="text" id="ap_student_welcome_title" oninput="Portal.previewAppearance()"></div>
-                <div class="field"><label>زیرمتن پیشخوان دانش‌آموز</label><input type="text" id="ap_student_welcome_sub" oninput="Portal.previewAppearance()"></div>
+                <div class="field"><label>خوشامد دانش‌آموز ({name})</label><input type="text" id="ap_student_welcome_title" oninput="Portal.previewAppearance()"></div>
+                <div class="field"><label>زیرمتن دانش‌آموز</label><input type="text" id="ap_student_welcome_sub" oninput="Portal.previewAppearance()"></div>
                 <div class="field"><label>تیتر داشبورد مدیریت</label><input type="text" id="ap_admin_hero_title" oninput="Portal.previewAppearance()"></div>
                 <div class="field"><label>زیرمتن داشبورد مدیریت</label><input type="text" id="ap_admin_hero_sub" oninput="Portal.previewAppearance()"></div>
-                <div class="field"><label>عنوان بخش سامانه‌ها در منوی سمت راست</label><input type="text" id="ap_sidebar_modules_label" oninput="Portal.previewAppearance()"></div>
-                <div class="field"><label>متن اختیاری پایین صفحه ورود (فوتر)</label><input type="text" id="ap_login_footer_text" placeholder="خالی = بدون نمایش" oninput="Portal.previewAppearance()"></div>
+                <div class="field"><label>عنوان سامانه‌ها در منو</label><input type="text" id="ap_sidebar_modules_label" oninput="Portal.previewAppearance()"></div>
+                <div class="field"><label>متن پایین صفحه ورود</label><input type="text" id="ap_login_footer_text" placeholder="اختیاری..." oninput="Portal.previewAppearance()"></div>
               </div>
 
-              <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;padding-top:12px;border-top:1px solid var(--border)">
-                <button type="button" class="btn btn-soft" onclick="Portal.resetAppearance()">↩️ بازگشت به پیش‌فرض</button>
-                <button type="button" class="btn btn-emerald" onclick="Portal.saveAppearance()">💾 ذخیره دائمی پوسته برای کل پلتفرم</button>
+              <div style="display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;padding-top:10px;border-top:1px solid var(--border)">
+                <button type="button" class="btn btn-soft btn-sm" onclick="Portal.resetAppearance()">↩️ بازگشت به پیش‌فرض</button>
+                <button type="button" class="btn btn-emerald btn-sm" onclick="Portal.saveAppearance()">💾 ذخیره دائمی پوسته</button>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- ADMIN TAB 4: DYNAMIC MODULE PLUG-IN MANAGER & PER-MODULE UPDATER -->
+        <!-- ADMIN TAB 4: MODULES MANAGER & INDEPENDENT UPDATER -->
         <section id="secAdmModules" class="container hidden">
           <div id="modAlert" class="alert hidden"></div>
 
           <div class="card">
-            <h2 class="card-title">🧩 سامانه‌های متصل‌شده (مدیریت کلی و آپدیت مجزا)</h2>
-            <p class="card-sub">هر سامانه به‌صورت کاملاً مستقل ذخیره و رمزنگاری می‌شود؛ می‌توانید هر سامانه را جداگانه بروزرسانی، بازگردانی یا مخفی کنید.</p>
+            <h2 class="card-title">🧩 سامانه‌های متصل (ورود و آپدیت مجزا)</h2>
+            <p class="card-sub">می‌توانید مستقیم وارد پنل مدیریت هر سامانه شوید یا هرکدام را جداگانه بروزرسانی و بازگردانی کنید.</p>
             <div id="admModulesManagerList" class="grid-2"></div>
           </div>
 
           <div class="card">
-            <h2 class="card-title">➕ اتصال سامانه جدید به پلتفرم</h2>
-            <p class="card-sub">هر سامانه HTML جدیدی که در آینده بسازید را اینجا اضافه کنید تا در لیست دسترسی دانش‌آموزان و منوی سمت راست ظاهر شود.</p>
+            <h2 class="card-title">➕ اتصال سامانه جدید</h2>
             <form onsubmit="Portal.createNewModule(event)">
-              <div class="grid-3" style="margin-bottom:12px">
-                <div class="field"><label>شناسه انگلیسی یکتا <span class="req">*</span></label><input type="text" id="newModKey" dir="ltr" required placeholder="مثلاً: exam_builder"></div>
-                <div class="field"><label>عنوان فارسی سامانه <span class="req">*</span></label><input type="text" id="newModTitle" required placeholder="مثلاً: آزمون‌ساز هوشمند"></div>
+              <div class="grid-3" style="margin-bottom:10px">
+                <div class="field"><label>شناسه انگلیسی <span class="req">*</span></label><input type="text" id="newModKey" dir="ltr" required placeholder="exam_builder"></div>
+                <div class="field"><label>عنوان فارسی <span class="req">*</span></label><input type="text" id="newModTitle" required placeholder="آزمون‌ساز هوشمند"></div>
                 <div class="field">
-                  <label>آیکون و رنگ کارت</label>
+                  <label>آیکون و رنگ</label>
                   <div style="display:flex;gap:6px">
-                    <input type="text" id="newModIcon" value="📝" style="width:58px;text-align:center">
+                    <input type="text" id="newModIcon" value="📝" style="width:52px;text-align:center">
                     <select id="newModColor" style="flex:1">
-                      <option value="indigo">نیلی</option><option value="emerald">زمردی</option><option value="sky">آبی آسمانی</option>
+                      <option value="indigo">نیلی</option><option value="emerald">زمردی</option><option value="sky">آبی</option>
                       <option value="amber">کهربایی</option><option value="purple">بنفش</option><option value="rose">رز</option>
                     </select>
                   </div>
                 </div>
               </div>
-              <div class="grid-3" style="margin-bottom:12px">
-                <div class="field"><label>توضیح کوتاه سامانه</label><input type="text" id="newModSub" placeholder="توضیح یک خطی روی کارت..."></div>
-                <div class="field"><label>ترتیب نمایش در منو</label><input type="number" id="newModOrder" value="3" min="1" max="99"></div>
-                <div class="field"><label>شماره نسخه اولیه</label><input type="text" id="newModVer" placeholder="مثلاً v1.0"></div>
+              <div class="grid-3" style="margin-bottom:10px">
+                <div class="field"><label>توضیح کوتاه</label><input type="text" id="newModSub" placeholder="توضیح یک خطی..."></div>
+                <div class="field"><label>ترتیب نمایش</label><input type="number" id="newModOrder" value="3" min="1" max="99"></div>
+                <div class="field"><label>نسخه اولیه</label><input type="text" id="newModVer" placeholder="v1.0"></div>
               </div>
-              <div class="grid-2" style="margin-bottom:12px">
-                <div class="field"><label>فایل HTML اوپن‌سورس (اختیاری)</label><input type="file" id="newModFile" accept=".html,.htm,.smvault"></div>
-                <div class="field"><label>رمز اختصاصی گاوصندوق <span class="req">*</span></label><input type="password" id="newModVaultPass" required placeholder="رمز گاوصندوق..."></div>
+              <div class="grid-2" style="margin-bottom:10px">
+                <div class="field"><label>فایل HTML (اختیاری)</label><input type="file" id="newModFile" accept=".html,.htm,.smvault"></div>
+                <div class="field"><label>رمز گاوصندوق <span class="req">*</span></label><input type="password" id="newModVaultPass" required placeholder="رمز گاوصندوق..."></div>
               </div>
-              <div style="margin-bottom:12px;font-size:0.92em;font-weight:700">
-                <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="newModHasAdm" checked> دارای نمای مدیریت مجزا در داشبورد</label>
+              <div style="margin-bottom:10px;font-size:0.9em;font-weight:700">
+                <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="newModHasAdm" checked> دارای نمای مدیریت مجزا</label>
               </div>
               <details class="adv-box">
-                <summary>⚙️ تنظیمات پیشرفته مخفی‌سازی دکمه‌های مدیریت داخلی (اختیاری)</summary>
+                <summary>⚙️ مخفی‌سازی دکمه‌های مدیریت داخلی (اختیاری)</summary>
                 <div class="field" style="margin-top:8px">
-                  <label>آیدی دکمه‌های مدیریت داخلی برای مخفی شدن از دانش‌آموز (با کاما)</label>
-                  <input type="text" id="fm_hide" dir="ltr" placeholder="btnSwitchAdmin, headerModeSwitcher, adminPanelView">
+                  <label>آیدی دکمه‌ها (با کاما)</label>
+                  <input type="text" id="fm_hide" dir="ltr" placeholder="btnSwitchAdmin, headerModeSwitcher">
                 </div>
               </details>
-              <button type="submit" class="btn btn-emerald">➕ ثبت و اتصال سامانه جدید</button>
+              <button type="submit" class="btn btn-emerald btn-sm">➕ ثبت و اتصال سامانه</button>
             </form>
           </div>
 
           <div class="card">
             <h2 class="card-title">🔄 بروزرسانی مجزای هسته هر سامانه</h2>
-            <p class="card-sub">سامانه مورد نظر را انتخاب و فایل HTML اوپن‌سورس جدید آن را بارگذاری کنید. پیش از جایگزینی، نقطه بازیابی خودکار ساخته می‌شود.</p>
-            <form onsubmit="Portal.uploadModuleToVault(event)" style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:14px">
-              <div class="grid-3" style="margin-bottom:12px">
-                <div class="field"><label>انتخاب سامانه مقصد</label><select id="upModKey" required></select></div>
-                <div class="field"><label>شماره نسخه جدید</label><input type="text" id="upModVer" placeholder="مثلاً v41.6 یا v34.2"></div>
-                <div class="field"><label>رمز اختصاصی گاوصندوق <span class="req">*</span></label><input type="password" id="upVaultPass" required placeholder="رمز گاوصندوق..."></div>
+            <form onsubmit="Portal.uploadModuleToVault(event)" style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:12px">
+              <div class="grid-3" style="margin-bottom:10px">
+                <div class="field"><label>سامانه مقصد</label><select id="upModKey" required></select></div>
+                <div class="field"><label>شماره نسخه</label><input type="text" id="upModVer" placeholder="v41.6 یا v34.2"></div>
+                <div class="field"><label>رمز گاوصندوق <span class="req">*</span></label><input type="password" id="upVaultPass" required placeholder="رمز گاوصندوق..."></div>
               </div>
-              <div class="grid-2" style="margin-bottom:12px">
-                <div class="field"><label>فایل اوپن‌سورس (.html) یا بسته (.smvault) <span class="req">*</span></label><input type="file" id="upModFile" accept=".html,.htm,.smvault" required></div>
-                <div class="field"><label>توضیحات این بروزرسانی</label><input type="text" id="upModNotes" placeholder="مثلاً: نصب نسخه کامل"></div>
+              <div class="grid-2" style="margin-bottom:10px">
+                <div class="field"><label>فایل سامانه (.html / .smvault) <span class="req">*</span></label><input type="file" id="upModFile" accept=".html,.htm,.smvault" required></div>
+                <div class="field"><label>توضیحات بروزرسانی</label><input type="text" id="upModNotes" placeholder="نصب نسخه جدید..."></div>
               </div>
-              <button type="submit" class="btn btn-primary">🛡️ رمزنگاری و بروزرسانی سامانه</button>
+              <button type="submit" class="btn btn-primary btn-sm">🛡️ رمزنگاری و بروزرسانی</button>
             </form>
           </div>
 
           <div class="card">
-            <h3 class="card-title">⏪ نقاط بازیابی خودکار سامانه‌ها</h3>
-            <p class="card-sub">با یک کلیک می‌توانید هر سامانه را به نسخه قبلی خود برگردانید.</p>
-            <div id="vaultRestorePointsList" style="font-size:0.92em"></div>
+            <h3 class="card-title">⏪ نقاط بازیابی خودکار</h3>
+            <div id="vaultRestorePointsList" style="font-size:0.9em;margin-top:6px"></div>
           </div>
         </section>
 
-        <!-- ADMIN TAB 5: MAIN HUB UPDATE & ENCRYPTED BACKUP -->
+        <!-- ADMIN TAB 5: MAIN HUB UPDATE & BACKUP -->
         <section id="secAdmHubUpdate" class="container hidden">
           <div id="hubUpdAlert" class="alert hidden"></div>
           <div class="card">
-            <h2 class="card-title">🚀 بروزرسانی پلتفرم اصلی و پشتیبان‌گیری کامل</h2>
-            <p class="card-sub">اعمال اطلاعیه سراسری، حالت نگهداری یا تهیه پشتیبان کامل رمزنگاری‌شده از تمام پرونده‌ها، پوسته و سامانه‌ها.</p>
+            <h2 class="card-title">🚀 آپدیت پلتفرم و پشتیبان‌گیری</h2>
 
-            <div class="kpi-grid" style="margin-bottom:14px">
-              <div class="kpi kpi-indigo"><div class="kpi-meta"><span class="kpi-lbl">نسخه ظاهر پلتفرم</span><span class="kpi-val" id="hubVerFront">—</span></div><div class="kpi-icon theme-indigo">🎨</div></div>
-              <div class="kpi kpi-emerald"><div class="kpi-meta"><span class="kpi-lbl">نسخه سرور ابری</span><span class="kpi-val" id="hubVerApi">—</span></div><div class="kpi-icon theme-emerald">⚡</div></div>
-              <div class="kpi kpi-purple"><div class="kpi-meta"><span class="kpi-lbl">نسخه دیتابیس</span><span class="kpi-val" id="hubVerSchema">—</span></div><div class="kpi-icon theme-purple">🗄️</div></div>
-              <div class="kpi kpi-amber"><div class="kpi-meta"><span class="kpi-lbl">نسخه پچ زنده</span><span class="kpi-val" id="hubVerPatch">—</span></div><div class="kpi-icon theme-amber">🔧</div></div>
+            <div class="kpi-grid" style="margin-bottom:12px">
+              <div class="kpi kpi-indigo"><div class="kpi-meta"><span class="kpi-lbl">نسخه ظاهر</span><span class="kpi-val" id="hubVerFront">—</span></div><div class="kpi-icon theme-indigo">🎨</div></div>
+              <div class="kpi kpi-emerald"><div class="kpi-meta"><span class="kpi-lbl">نسخه سرور</span><span class="kpi-val" id="hubVerApi">—</span></div><div class="kpi-icon theme-emerald">⚡</div></div>
+              <div class="kpi kpi-purple"><div class="kpi-meta"><span class="kpi-lbl">دیتابیس</span><span class="kpi-val" id="hubVerSchema">—</span></div><div class="kpi-icon theme-purple">🗄️</div></div>
+              <div class="kpi kpi-amber"><div class="kpi-meta"><span class="kpi-lbl">پچ زنده</span><span class="kpi-val" id="hubVerPatch">—</span></div><div class="kpi-icon theme-amber">🔧</div></div>
             </div>
 
             <div class="grid-2">
-              <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:15px">
-                <h3 class="card-title">⚡ بروزرسانی زنده پلتفرم</h3>
-                <form onsubmit="Portal.saveHubLivePatch(event)" style="margin-top:10px">
-                  <div class="field" style="margin-bottom:10px"><label>متن اطلاعیه سراسری بالای صفحه (خالی = مخفی)</label><input type="text" id="hpAnnText" placeholder="پیام سراسری برای دانش‌آموزان..."></div>
-                  <div class="grid-2" style="margin-bottom:10px">
+              <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:13px">
+                <h3 class="card-title">⚡ اطلاعیه و حالت نگهداری</h3>
+                <form onsubmit="Portal.saveHubLivePatch(event)" style="margin-top:8px">
+                  <div class="field" style="margin-bottom:9px"><label>متن اطلاعیه سراسری</label><input type="text" id="hpAnnText" placeholder="خالی = عدم نمایش"></div>
+                  <div class="grid-2" style="margin-bottom:9px">
                     <div class="field">
-                      <label>رنگ نوار اطلاعیه</label>
+                      <label>رنگ نوار</label>
                       <select id="hpAnnType">
-                        <option value="info">آبی (اطلاع‌رسانی)</option><option value="ok">سبز (موفقیت)</option>
-                        <option value="warn">نارنجی (هشدار)</option><option value="err">قرمز (فوری)</option>
+                        <option value="info">آبی</option><option value="ok">سبز</option><option value="warn">نارنجی</option><option value="err">قرمز</option>
                       </select>
                     </div>
-                    <div class="field"><label>شماره پچ</label><input type="text" id="hpVer" placeholder="مثلاً 5.0.1"></div>
+                    <div class="field"><label>شماره پچ</label><input type="text" id="hpVer" placeholder="6.0.1"></div>
                   </div>
-                  <div class="field" style="margin-bottom:10px"><label>CSS سفارشی زنده (اختیاری)</label><textarea id="hpCss" rows="3" dir="ltr" placeholder="/* custom css */"></textarea></div>
-                  <label style="display:flex;align-items:center;gap:8px;font-size:0.9em;font-weight:800;margin-bottom:10px;color:var(--amber);cursor:pointer">
-                    <input type="checkbox" id="hpMaint"> 🛠️ حالت تعمیر و نگهداری (مسدودسازی موقت ورود دانش‌آموزان)
+                  <div class="field" style="margin-bottom:9px"><label>CSS سفارشی (اختیاری)</label><textarea id="hpCss" rows="2" dir="ltr" placeholder="/* custom css */"></textarea></div>
+                  <label style="display:flex;align-items:center;gap:7px;font-size:0.88em;font-weight:800;margin-bottom:9px;color:var(--amber);cursor:pointer">
+                    <input type="checkbox" id="hpMaint"> 🛠️ حالت تعمیر و نگهداری (قفل موقت ورود دانش‌آموز)
                   </label>
-                  <div class="field" style="margin-bottom:10px"><label>رمز اختصاصی گاوصندوق <span class="req">*</span></label><input type="password" id="hpVaultPass" required placeholder="رمز گاوصندوق..."></div>
-                  <button type="submit" class="btn btn-emerald" style="width:100%">⚡ اعمال فوری</button>
+                  <div class="field" style="margin-bottom:9px"><label>رمز گاوصندوق <span class="req">*</span></label><input type="password" id="hpVaultPass" required placeholder="رمز گاوصندوق..."></div>
+                  <button type="submit" class="btn btn-emerald btn-sm" style="width:100%">⚡ اعمال فوری</button>
                 </form>
               </div>
 
-              <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:15px">
-                <h3 class="card-title">💾 پشتیبان‌گیری و بازیابی کامل (.smbak)</h3>
-                <p class="card-sub">تمامی دانش‌آموزان، مشخصات، دسترسی‌ها، تنظیمات پوسته و سامانه‌های متصل با AES-256-GCM ذخیره می‌شوند.</p>
-                <div class="field" style="margin-bottom:10px"><label>رمز اختصاصی گاوصندوق <span class="req">*</span></label><input type="password" id="bakVaultPass" placeholder="برای دانلود یا بازیابی وارد کنید..."></div>
-                <button type="button" class="btn btn-primary" style="width:100%;margin-bottom:14px" onclick="Portal.exportEncryptedBackup()">⬇️ دانلود بکاپ کامل رمزدار (.smbak)</button>
-                <div class="field" style="margin-bottom:8px"><label>بازیابی کامل از فایل (.smbak)</label><input type="file" id="bakRestoreFile" accept=".smbak"></div>
-                <button type="button" class="btn btn-amber" style="width:100%" onclick="Portal.restoreEncryptedBackup()">⬆️ بازیابی دیتابیس از بکاپ</button>
+              <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:13px">
+                <h3 class="card-title">💾 بکاپ و بازیابی (.smbak)</h3>
+                <p class="card-sub">تمامی پرونده‌ها، دسترسی‌ها، پوسته و سامانه‌ها رمزنگاری و ذخیره می‌شوند.</p>
+                <div class="field" style="margin-bottom:9px"><label>رمز گاوصندوق <span class="req">*</span></label><input type="password" id="bakVaultPass" placeholder="رمز گاوصندوق..."></div>
+                <button type="button" class="btn btn-primary btn-sm" style="width:100%;margin-bottom:12px" onclick="Portal.exportEncryptedBackup()">⬇️ دانلود بکاپ کامل</button>
+                <div class="field" style="margin-bottom:8px"><label>فایل پشتیبان (.smbak)</label><input type="file" id="bakRestoreFile" accept=".smbak"></div>
+                <button type="button" class="btn btn-amber btn-sm" style="width:100%" onclick="Portal.restoreEncryptedBackup()">⬆️ بازیابی دیتابیس</button>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- ADMIN TAB 6: SETTINGS, CHANGE ADMIN ACCESS CODE & AUDIT LOG -->
+        <!-- ADMIN TAB 6: SECURITY, CHANGE ACCESS CODE & AUDIT LOG -->
         <section id="secAdmSettings" class="container hidden">
           <div class="grid-2">
             <div class="card">
               <h3 class="card-title">🔑 تغییر کد ورود مدیریت و رمز گاوصندوق</h3>
-              <p class="card-sub">از اینجا می‌توانید <b>کد ورود اصلی مدیریت</b> (پیش‌فرض <code>14051405</code>) یا رمز گاوصندوق را تغییر دهید.</p>
+              <p class="card-sub">کد ورود فعلی خود را وارد کرده و کد جدید دلخواه را ثبت کنید.</p>
               <div id="passAlert" class="alert hidden"></div>
               <form onsubmit="Portal.changeAdminPassword(event)">
-                <div class="field" style="margin-bottom:10px">
-                  <label>انتخاب نوع کد / رمز</label>
+                <div class="field" style="margin-bottom:9px">
+                  <label>نوع کد / رمز</label>
                   <select id="chgPassType">
-                    <option value="admin_code">🔑 کد ورود اصلی مدیریت (صفحه اول سایت)</option>
-                    <option value="vault">🛡️ رمز اختصاصی گاوصندوق (آپدیت و بکاپ)</option>
+                    <option value="admin_code">🔑 کد ورود اصلی مدیریت</option>
+                    <option value="vault">🛡️ رمز گاوصندوق (آپدیت/بکاپ)</option>
                   </select>
                 </div>
-                <div class="field" style="margin-bottom:10px"><label>کد یا رمز فعلی <span class="req">*</span></label><input type="password" id="chgPassCur" required placeholder="کد فعلی را وارد کنید..."></div>
-                <div class="field" style="margin-bottom:12px"><label>کد یا رمز جدید <span class="req">*</span></label><input type="password" id="chgPassNew" required placeholder="کد جدید (حداقل ۵ کاراکتر)..."></div>
-                <button type="submit" class="btn btn-amber" style="width:100%">ثبت کد / رمز جدید</button>
+                <div class="field" style="margin-bottom:9px"><label>کد فعلی <span class="req">*</span></label><input type="password" id="chgPassCur" required placeholder="کد فعلی..."></div>
+                <div class="field" style="margin-bottom:11px"><label>کد جدید <span class="req">*</span></label><input type="password" id="chgPassNew" required placeholder="حداقل ۵ کاراکتر..."></div>
+                <button type="submit" class="btn btn-amber btn-sm" style="width:100%">ثبت کد جدید</button>
               </form>
             </div>
 
             <div class="card">
-              <h3 class="card-title">⚙️ تنظیمات امنیتی و میانبر ظاهر</h3>
-              <p class="card-sub">برای ویرایش کامل لوگو، فونت، رنگ‌بندی، اندازه فیلدها و تمام نوشته‌های سایت از استودیوی پوسته استفاده کنید.</p>
-              <div style="font-size:0.9em;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);padding:11px;border-radius:12px;margin-bottom:12px;line-height:1.85">
-                🔒 <b>قفل دامنه ضدکپی:</b> از طریق متغیر <code>ALLOWED_ORIGINS</code> در بخش Secrets پنل Supabase قابل فعال‌سازی است.
+              <h3 class="card-title">⚙️ امنیت و شخصی‌سازی</h3>
+              <div style="font-size:0.88em;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);padding:10px;border-radius:10px;margin:8px 0 12px;line-height:1.8">
+                🔒 <b>قفل دامنه ضدکپی:</b> از طریق متغیر <code>ALLOWED_ORIGINS</code> در بخش Secrets پنل Supabase قابل فعال‌سازی است.<br>
+                🛡️ <b>کد ورود پیش‌فرض:</b> غیرفعال است؛ ورود فقط با کد اختصاصی ثبت‌شده شما انجام می‌شود.
               </div>
-              <button type="button" class="btn btn-primary" style="width:100%" onclick="Portal.showAdminTab('appearance')">🎨 باز کردن استودیوی پوسته و ظاهر ←</button>
+              <button type="button" class="btn btn-primary btn-sm" style="width:100%" onclick="Portal.showAdminTab('appearance')">🎨 باز کردن استودیوی پوسته ←</button>
             </div>
           </div>
 
           <div class="card">
-            <h3 class="card-title">📜 تاریخچه امنیتی ورود و عملیات (به‌وقت ایران)</h3>
-            <div class="table-wrap" style="margin-top:10px">
+            <h3 class="card-title">📜 تاریخچه امنیتی (به‌وقت ایران)</h3>
+            <div class="desktop-table-wrap" style="margin-top:8px">
               <table class="data-table">
                 <thead><tr><th>زمان (ایران)</th><th>نقش</th><th>عملیات</th><th>آی‌پی</th><th>جزئیات</th></tr></thead>
                 <tbody id="admAuditTbody"></tbody>
               </table>
             </div>
+            <div id="admAuditMobCards" class="mobile-cards-list" style="margin-top:8px"></div>
           </div>
         </section>
       </main>
@@ -617,25 +602,25 @@
     <nav class="mobile-nav" id="mobileNav"></nav>
   </div>
 
-  <!-- MODAL 1: ADD / EDIT FULL STUDENT DOSSIER & PER-CODE MODULE ACCESS -->
+  <!-- MODAL 1: ADD / EDIT FULL STUDENT DOSSIER & PER-CODE ACCESS -->
   <div id="studentModal" class="modal-backdrop hidden" onclick="if(event.target===this) Portal.closeStudentModal()">
     <div class="modal-box modal-lg">
       <div class="modal-hdr">
-        <h3 class="card-title" id="stuModalTitle" style="margin:0">➕ ثبت دانش‌آموز و کد ملی جدید</h3>
+        <h3 class="card-title" id="stuModalTitle" style="margin:0">➕ ثبت دانش‌آموز جدید</h3>
         <button type="button" class="modal-close" onclick="Portal.closeStudentModal()">✕</button>
       </div>
       <div id="stuModalAlert" class="alert hidden"></div>
       <form onsubmit="Portal.saveStudentModal(event)">
         <input type="hidden" id="sm_userId" value="0">
 
-        <div style="background:var(--accent-soft);border:1px solid rgba(99,102,241,0.3);border-radius:12px;padding:10px 12px;margin-bottom:12px">
+        <div style="background:var(--accent-soft);border:1px solid rgba(99,102,241,0.3);border-radius:11px;padding:9px 11px;margin-bottom:10px">
           <div class="grid-2">
             <div class="field">
-              <label>کد ملی دانش‌آموز (کد ورود خودکار به سایت) <span class="req">*</span></label>
+              <label>کد ملی (کد ورود خودکار) <span class="req">*</span></label>
               <input type="text" id="sm_nationalId" required inputmode="numeric" dir="ltr" style="font-weight:800;letter-spacing:0.06em" placeholder="0123456789">
             </div>
             <div class="field" style="display:flex;align-items:flex-end">
-              <label style="display:flex;align-items:center;gap:8px;cursor:pointer;padding:8px 10px;background:var(--surface);border:1px solid var(--border);border-radius:10px;width:100%;margin:0">
+              <label style="display:flex;align-items:center;gap:7px;cursor:pointer;padding:7px 10px;background:var(--surface);border:1px solid var(--border);border-radius:9px;width:100%;margin:0">
                 <input type="checkbox" id="sm_isActive" checked>
                 <span>کد ورود فعال باشد</span>
               </label>
@@ -643,72 +628,85 @@
           </div>
         </div>
 
-        <div style="font-size:0.88em;color:var(--muted);margin-bottom:8px">تمامی فیلدهای زیر اختیاری هستند؛ هر موردی را که نیاز دارید پر کنید:</div>
-
-        <div class="grid-3" style="margin-bottom:10px">
-          <div class="field"><label>نام</label><input type="text" id="sm_firstName" placeholder="مثلاً: علی"></div>
-          <div class="field"><label>نام خانوادگی</label><input type="text" id="sm_lastName" placeholder="مثلاً: رضایی"></div>
-          <div class="field"><label>نام پدر</label><input type="text" id="sm_fatherName" placeholder="مثلاً: محمد"></div>
-          <div class="field"><label>تاریخ تولد (شمسی)</label><input type="text" id="sm_birthDate" placeholder="مثلاً: ۱۳۸۸/۰۵/۱۵"></div>
-          <div class="field"><label>شماره تماس دانش‌آموز</label><input type="tel" id="sm_studentMobile" dir="ltr" placeholder="09123456789"></div>
-          <div class="field"><label>شماره تماس ولی (پدر/مادر)</label><input type="tel" id="sm_parentMobile" dir="ltr" placeholder="09120000000"></div>
+        <div class="grid-3" style="margin-bottom:9px">
+          <div class="field"><label>نام</label><input type="text" id="sm_firstName" placeholder="علی"></div>
+          <div class="field"><label>نام خانوادگی</label><input type="text" id="sm_lastName" placeholder="رضایی"></div>
+          <div class="field"><label>نام پدر</label><input type="text" id="sm_fatherName" placeholder="محمد"></div>
+          <div class="field"><label>تاریخ تولد</label><input type="text" id="sm_birthDate" placeholder="۱۳۸۸/۰۵/۱۵"></div>
+          <div class="field"><label>تماس دانش‌آموز</label><input type="tel" id="sm_studentMobile" dir="ltr" placeholder="09123456789"></div>
+          <div class="field"><label>تماس ولی</label><input type="tel" id="sm_parentMobile" dir="ltr" placeholder="09120000000"></div>
           <div class="field">
             <label>پایه تحصیلی</label>
             <select id="sm_grade">
-              <option value="">انتخاب پایه...</option>
+              <option value="">انتخاب...</option>
               <option value="پایه دهم">پایه دهم</option><option value="پایه یازدهم">پایه یازدهم</option><option value="پایه دوازدهم">پایه دوازدهم</option><option value="سایر">سایر</option>
             </select>
           </div>
           <div class="field">
             <label>رشته تحصیلی</label>
             <select id="sm_major">
-              <option value="">انتخاب رشته...</option>
+              <option value="">انتخاب...</option>
               <option value="ریاضی فیزیک">ریاضی فیزیک</option><option value="علوم تجربی">علوم تجربی</option><option value="علوم انسانی">علوم انسانی</option><option value="سایر">سایر</option>
             </select>
           </div>
-          <div class="field"><label>کلاس / شعبه</label><input type="text" id="sm_className" placeholder="مثلاً: ۱۰۱ یا الف"></div>
+          <div class="field"><label>کلاس / شعبه</label><input type="text" id="sm_className" placeholder="۱۰۱"></div>
         </div>
 
-        <div class="grid-3" style="margin-bottom:10px">
-          <div class="field" style="grid-column:span 2"><label>محل سکونت / آدرس</label><input type="text" id="sm_address" placeholder="شهر، محله یا آدرس محل سکونت..."></div>
-          <div class="field"><label>معدل / وضعیت تحصیلی</label><input type="text" id="sm_gpa" placeholder="مثلاً: ۱۹.۲۵"></div>
+        <div class="grid-3" style="margin-bottom:9px">
+          <div class="field span-2-desktop"><label>محل سکونت / آدرس</label><input type="text" id="sm_address" placeholder="شهر، محله یا آدرس..."></div>
+          <div class="field"><label>معدل / وضعیت</label><input type="text" id="sm_gpa" placeholder="۱۹.۲۵"></div>
         </div>
 
-        <div class="field" style="margin-bottom:12px">
-          <label>توضیحات و یادداشت مدیریتی / مشاوره‌ای</label>
-          <textarea id="sm_notes" rows="2" placeholder="نکات مهم تربیتی، مشاوره‌ای یا انضباطی..."></textarea>
+        <div class="field" style="margin-bottom:10px">
+          <label>یادداشت مدیریتی</label>
+          <textarea id="sm_notes" rows="2" placeholder="توضیحات اختیاری..."></textarea>
         </div>
 
-        <div style="margin-bottom:14px">
-          <div style="font-size:0.95em;font-weight:800;margin-bottom:6px;color:var(--text)">🧩 سامانه‌های مجاز برای این کد ورود:</div>
+        <div style="margin-bottom:12px">
+          <div style="font-size:0.92em;font-weight:800;margin-bottom:6px;color:var(--text)">🧩 سامانه‌های مجاز برای این کد:</div>
           <div id="sm_modulesAccessBox" class="mod-access-grid"></div>
         </div>
 
-        <div style="display:flex;justify-content:flex-end;gap:8px;border-top:1px solid var(--border);padding-top:10px">
+        <div style="display:flex;justify-content:flex-end;gap:7px;border-top:1px solid var(--border);padding-top:9px">
           <button type="button" class="btn btn-soft btn-sm" onclick="Portal.closeStudentModal()">انصراف</button>
-          <button type="submit" class="btn btn-emerald btn-sm">💾 ذخیره پرونده و فعال‌سازی کد</button>
+          <button type="submit" class="btn btn-emerald btn-sm">💾 ذخیره پرونده</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- MODAL 2: PWA INSTALL HELPER -->
-  <div id="pwaModal" class="modal-backdrop hidden" onclick="if(event.target===this) Portal.closePwaModal()">
-    <div class="modal-box">
-      <div class="modal-hdr">
-        <h3 class="card-title" style="margin:0">📲 راهنمای نصب وب‌اپ</h3>
-        <button type="button" class="modal-close" onclick="Portal.closePwaModal()">✕</button>
+  <!-- MODAL 2: IN-APP MOBILE-FRIENDLY PRINT & PDF PREVIEW MODAL -->
+  <div id="printPreviewModal" class="modal-backdrop hidden" onclick="if(event.target===this) Portal.closePrintModal()">
+    <div class="modal-box modal-print">
+      <div class="modal-hdr" style="margin-bottom:8px;padding-bottom:7px">
+        <strong id="printModalTitle" style="font-size:1em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">پیش‌نمایش چاپ / پی‌دی‌اف</strong>
+        <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
+          <button type="button" class="btn btn-pdf btn-sm" onclick="Portal.triggerIframePrint()">🖨️ چاپ / PDF</button>
+          <button type="button" class="btn btn-word btn-sm" onclick="Portal.downloadCurrentPrintAsWord()">📘 ورد</button>
+          <button type="button" class="modal-close" onclick="Portal.closePrintModal()">✕</button>
+        </div>
       </div>
-      <p style="font-size:0.95em;color:var(--text-2);line-height:1.9;margin:0 0 14px">
-        • <b>اندروید (کروم):</b> روی منوی سه‌نقطه بالا سمت راست مرورگر بزنید و گزینه <b>«افزودن به صفحه اصلی» (Add to Home screen / Install app)</b> را انتخاب کنید.<br>
-        • <b>آیفون (سافاری):</b> روی دکمه <b>Share</b> پایین صفحه بزنید و <b>Add to Home Screen</b> را انتخاب کنید.<br>
-        • <b>کامپیوتر (کروم / اج):</b> روی آیکون نصب در انتهای نوار آدرس مرورگر کلیک کنید.
-      </p>
-      <button type="button" class="btn btn-primary" style="width:100%" onclick="Portal.closePwaModal()">متوجه شدم</button>
+      <iframe id="printPreviewFrame" class="print-preview-frame" title="پیش‌نمایش چاپ"></iframe>
     </div>
   </div>
 
-  <script src="config.js?v=5.0"></script>
-  <script src="assets/portal.js?v=5.0"></script>
+  <!-- MODAL 3: PWA INSTALL HELPER -->
+  <div id="pwaModal" class="modal-backdrop hidden" onclick="if(event.target===this) Portal.closePwaModal()">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <h3 class="card-title" style="margin:0">📲 نصب وب‌اپ</h3>
+        <button type="button" class="modal-close" onclick="Portal.closePwaModal()">✕</button>
+      </div>
+      <p style="font-size:0.92em;color:var(--text-2);line-height:1.85;margin:0 0 12px">
+        • <b>اندروید:</b> منوی سه‌نقطه بالا سمت راست ← <b>افزودن به صفحه اصلی (Install app)</b>.<br>
+        • <b>آیفون:</b> دکمه <b>Share</b> پایین صفحه ← <b>Add to Home Screen</b>.<br>
+        • <b>کامپیوتر:</b> آیکون نصب در انتهای نوار آدرس مرورگر.
+      </p>
+      <button type="button" class="btn btn-primary btn-sm" style="width:100%" onclick="Portal.closePwaModal()">متوجه شدم</button>
+    </div>
+  </div>
+
+  <script src="config.js?v=6.0"></script>
+  <script src="assets/portal.js?v=6.0"></script>
 </body>
 </html>

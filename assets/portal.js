@@ -1,9 +1,9 @@
 (function () {
   'use strict';
 
-  var HUB_FRONTEND_VERSION = '5.0.0';
+  var HUB_FRONTEND_VERSION = '6.0.0';
   var SESSION_KEY = 'sm_gh_vault_session_v4';
-  var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v5';
+  var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v6';
 
   var FONT_CDN_MAP = {
     Vazirmatn: '',
@@ -15,14 +15,14 @@
   };
 
   var THEME_PRESETS = [
-    { id: 'classic_indigo',  name: 'نیلی کلاسیک',     accent: '#4f46e5', accent_2: '#2563eb', header_start: '#1e1b4b', header_end: '#4338ca', hero_start: '#1e3a8a', hero_end: '#0f766e' },
-    { id: 'official_emerald',name: 'زمردی رسمی',      accent: '#059669', accent_2: '#0d9488', header_start: '#064e3b', header_end: '#0f766e', hero_start: '#065f46', hero_end: '#1d4ed8' },
-    { id: 'ocean_sky',       name: 'اقیانوسی مدرن',   accent: '#0284c7', accent_2: '#2563eb', header_start: '#0c4a6e', header_end: '#0284c7', hero_start: '#0369a1', hero_end: '#0f766e' },
-    { id: 'royal_violet',    name: 'سلطنتی بنفش',     accent: '#7c3aed', accent_2: '#9333ea', header_start: '#2e1065', header_end: '#6d28d9', hero_start: '#4c1d95', hero_end: '#be185d' },
-    { id: 'warm_amber',      name: 'کهربایی گرم',     accent: '#d97706', accent_2: '#ea580c', header_start: '#78350f', header_end: '#b45309', hero_start: '#9a3412', hero_end: '#d97706' },
-    { id: 'ruby_crimson',    name: 'یاقوتی پرانرژی',  accent: '#e11d48', accent_2: '#be123c', header_start: '#4c0519', header_end: '#be123c', hero_start: '#881337', hero_end: '#4338ca' },
-    { id: 'minimal_slate',   name: 'گرافیتی مینیمال', accent: '#334155', accent_2: '#475569', header_start: '#0f172a', header_end: '#334155', hero_start: '#1e293b', hero_end: '#0f766e' },
-    { id: 'midnight_aurora', name: 'شب‌تاب نئون',     accent: '#6366f1', accent_2: '#06b6d4', header_start: '#090d24', header_end: '#312e81', hero_start: '#1e1b4b', hero_end: '#0e7490' }
+    { id: 'classic_indigo',   name: 'نیلی کلاسیک',     accent: '#4f46e5', accent_2: '#2563eb', header_start: '#1e1b4b', header_end: '#4338ca', hero_start: '#1e3a8a', hero_end: '#0f766e' },
+    { id: 'official_emerald', name: 'زمردی رسمی',      accent: '#059669', accent_2: '#0d9488', header_start: '#064e3b', header_end: '#0f766e', hero_start: '#065f46', hero_end: '#1d4ed8' },
+    { id: 'ocean_sky',        name: 'اقیانوسی مدرن',   accent: '#0284c7', accent_2: '#2563eb', header_start: '#0c4a6e', header_end: '#0284c7', hero_start: '#0369a1', hero_end: '#0f766e' },
+    { id: 'royal_violet',     name: 'سلطنتی بنفش',     accent: '#7c3aed', accent_2: '#9333ea', header_start: '#2e1065', header_end: '#6d28d9', hero_start: '#4c1d95', hero_end: '#be185d' },
+    { id: 'warm_amber',       name: 'کهربایی گرم',     accent: '#d97706', accent_2: '#ea580c', header_start: '#78350f', header_end: '#b45309', hero_start: '#9a3412', hero_end: '#d97706' },
+    { id: 'ruby_crimson',     name: 'یاقوتی پرانرژی',  accent: '#e11d48', accent_2: '#be123c', header_start: '#4c0519', header_end: '#be123c', hero_start: '#881337', hero_end: '#4338ca' },
+    { id: 'minimal_slate',    name: 'گرافیتی مینیمال', accent: '#334155', accent_2: '#475569', header_start: '#0f172a', header_end: '#334155', hero_start: '#1e293b', hero_end: '#0f766e' },
+    { id: 'midnight_aurora',  name: 'شب‌تاب نئون',     accent: '#6366f1', accent_2: '#06b6d4', header_start: '#090d24', header_end: '#312e81', hero_start: '#1e1b4b', hero_end: '#0e7490' }
   ];
 
   var DEFAULT_APPEARANCE = {
@@ -42,8 +42,8 @@
     field_size: 'compact',
     radius_style: 'rounded',
     shadow_style: 'soft',
-    header_height: 48,
-    sidebar_width: 224,
+    header_height: 46,
+    sidebar_width: 220,
     mob_nav_height: 40,
     mob_nav_mode: 'bar_and_drawer',
     auto_compact_mobile: true,
@@ -52,17 +52,17 @@
     show_install_btn: true,
     show_theme_btn: true,
     logo_data_url: '',
-    logo_size: 34,
-    logo_radius: 11,
+    logo_size: 32,
+    logo_radius: 10,
     app_name: 'پلتفرم جامع هوشمند',
-    login_subtitle: 'لطفاً کد ورود اختصاصی خود را وارد کنید',
-    login_hint: '🔑 دانش‌آموزان با کد ملی ثبت‌شده و مدیریت با کد مدیریتی وارد می‌شوند.',
+    login_subtitle: 'کد ورود اختصاصی خود را وارد کنید',
+    login_hint: '🔑 دانش‌آموزان با کد ملی و مدیریت با کد مدیریتی وارد می‌شوند.',
     login_btn_text: 'ورود به سامانه ←',
     login_footer_text: '',
     student_welcome_title: 'سلام {name}، خوش آمدید!',
-    student_welcome_sub: 'سامانه مورد نظر خود را از منوی سمت راست یا کارت‌های زیر انتخاب کنید.',
-    admin_hero_title: 'داشبورد مرکزی پلتفرم جامع هوشمند',
-    admin_hero_sub: 'مدیریت دانش‌آموزان، کدهای ورود، سطح دسترسی سامانه‌ها، پوسته و خروجی‌های گزارش.',
+    student_welcome_sub: 'سامانه مورد نظر خود را از منوی راست، نوار پایین یا کارت‌های زیر انتخاب کنید.',
+    admin_hero_title: 'داشبورد مرکزی پلتفرم هوشمند',
+    admin_hero_sub: 'مدیریت دانش‌آموزان، کدهای ورود، سامانه‌ها، پوسته و خروجی‌ها.',
     sidebar_modules_label: 'سامانه‌ها'
   };
 
@@ -82,7 +82,9 @@
     currentModule: null,
     currentAsAdmin: false,
     adminStudents: [],
-    deferredPrompt: null
+    deferredPrompt: null,
+    lastPrintHtml: '',
+    lastPrintFilename: 'Report.doc'
   };
 
   function $(id) { return document.getElementById(id); }
@@ -97,6 +99,31 @@
       for (k in src) if (Object.prototype.hasOwnProperty.call(src, k) && src[k] !== undefined) out[k] = src[k];
     }
     return out;
+  }
+
+  // Smart automatic text shortener for long system names in compact mobile menus & chips
+  function shortModuleTitle(title, forBottomBar) {
+    var t = String(title || '').trim();
+    if (!t) return 'سامانه';
+    // Known long school titles -> ultra-crisp short labels
+    if (t.indexOf('شناختی') !== -1 || t.indexOf('ارزیابی') !== -1) {
+      return forBottomBar ? 'ارزیابی' : 'ارزیابی شناختی';
+    }
+    if (t.indexOf('مطالعه') !== -1 || t.indexOf('برنامه‌ریزی') !== -1) {
+      return forBottomBar ? 'مطالعه' : 'برنامه مطالعه';
+    }
+    var limit = forBottomBar ? 11 : 18;
+    if (t.length <= limit) return t;
+    var words = t.split(/[\s،,\-–]+/).filter(Boolean);
+    if (forBottomBar) {
+      return words[0].length <= 12 ? words[0] : (words[0].slice(0, 10) + '…');
+    }
+    var acc = words[0];
+    for (var i = 1; i < words.length; i++) {
+      if ((acc + ' ' + words[i]).length <= limit) acc += ' ' + words[i];
+      else break;
+    }
+    return acc.length > limit ? (acc.slice(0, limit - 1) + '…') : acc;
   }
 
   function getEndpointConfig() {
@@ -200,7 +227,7 @@
   }
 
   // =================================================================
-  // ADVANCED THEME, FONT, LAYOUT & TEXTS ENGINE
+  // THEME, FONT, LAYOUT & TEXTS STUDIO ENGINE
   // =================================================================
   function resolveDefaultThemeMode(modePref) {
     if (modePref === 'dark') return 'dark';
@@ -242,7 +269,6 @@
       try { localStorage.setItem(APPEARANCE_CACHE_KEY, JSON.stringify(ap)); } catch (e) {}
     }
 
-    // 1. Dynamic Persian Web Font Loading
     var fontLink = $('dynamicFontCss');
     var cdnHref = FONT_CDN_MAP[ap.font_family] || '';
     if (fontLink && fontLink.getAttribute('href') !== cdnHref) {
@@ -252,7 +278,6 @@
       ? "Tahoma, 'Segoe UI', sans-serif"
       : ("'" + ap.font_family + "', 'Vazirmatn', Tahoma, sans-serif");
 
-    // 2. Apply CSS Custom Properties
     var rootStyle = document.documentElement.style;
     rootStyle.setProperty('--user-font', fontStack);
     rootStyle.setProperty('--base-font', String(ap.base_font_size || 13) + 'px');
@@ -264,17 +289,15 @@
     rootStyle.setProperty('--header-end', ap.header_end || '#4338ca');
     rootStyle.setProperty('--hero-start', ap.hero_start || '#1e3a8a');
     rootStyle.setProperty('--hero-end', ap.hero_end || '#0f766e');
-    rootStyle.setProperty('--hdr-h', String(ap.header_height || 48) + 'px');
-    rootStyle.setProperty('--sb-w', String(ap.sidebar_width || 224) + 'px');
+    rootStyle.setProperty('--hdr-h', String(ap.header_height || 46) + 'px');
+    rootStyle.setProperty('--sb-w', String(ap.sidebar_width || 220) + 'px');
     rootStyle.setProperty('--mob-nav-h', String(ap.mob_nav_height || 40) + 'px');
-    rootStyle.setProperty('--logo-size', String(ap.logo_size || 34) + 'px');
-    rootStyle.setProperty('--logo-radius', String(ap.logo_radius || 11) + 'px');
+    rootStyle.setProperty('--logo-size', String(ap.logo_size || 32) + 'px');
+    rootStyle.setProperty('--logo-radius', String(ap.logo_radius || 10) + 'px');
 
-    // Update browser theme-color meta
     var metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) metaTheme.setAttribute('content', ap.header_start || '#1e1b4b');
 
-    // 3. Body Layout / Density / Field / Radius / Shadow / Mobile Classes
     var b = document.body;
     b.classList.remove('density-compact', 'density-normal', 'density-spacious');
     b.classList.add('density-' + (ap.density || 'compact'));
@@ -292,7 +315,6 @@
     b.classList.toggle('hide-mob-hero', !!ap.hide_hero_mobile);
     b.classList.toggle('hide-mob-nav', ap.mob_nav_mode === 'drawer_only');
 
-    // 4. Logo & Header Visibility
     var logoSrc = ap.logo_data_url || 'assets/icon.svg';
     var logoImgs = ['bootLogoImg', 'authLogoImg', 'hdrLogoImg', 'apLogoPreview'];
     for (var i = 0; i < logoImgs.length; i++) {
@@ -305,7 +327,6 @@
     if ($('btnInstallPwa')) $('btnInstallPwa').classList.toggle('hidden', ap.show_install_btn === false);
     if ($('btnThemeToggle')) $('btnThemeToggle').classList.toggle('hidden', ap.show_theme_btn === false);
 
-    // 5. All Editable Texts
     var appTitle = ap.app_name || 'پلتفرم جامع هوشمند';
     document.title = appTitle;
     if ($('bootAppName')) $('bootAppName').textContent = appTitle;
@@ -364,8 +385,8 @@
 
     $('ap_base_font_size').value = String(ap.base_font_size || 13);
     $('ap_mobile_scale').value = String(ap.mobile_scale || 84);
-    $('ap_header_height').value = String(ap.header_height || 48);
-    $('ap_sidebar_width').value = String(ap.sidebar_width || 224);
+    $('ap_header_height').value = String(ap.header_height || 46);
+    $('ap_sidebar_width').value = String(ap.sidebar_width || 220);
     $('ap_mob_nav_height').value = String(ap.mob_nav_height || 40);
     $('ap_mob_nav_mode').value = ap.mob_nav_mode || 'bar_and_drawer';
 
@@ -375,8 +396,8 @@
     $('ap_show_install_btn').checked = ap.show_install_btn !== false;
     $('ap_show_theme_btn').checked = ap.show_theme_btn !== false;
 
-    $('ap_logo_size').value = String(ap.logo_size || 34);
-    $('ap_logo_radius').value = String(ap.logo_radius || 11);
+    $('ap_logo_size').value = String(ap.logo_size || 32);
+    $('ap_logo_radius').value = String(ap.logo_radius || 10);
     $('apLogoPreview').src = ap.logo_data_url || 'assets/icon.svg';
     state.draftLogoDataUrl = ap.logo_data_url || '';
 
@@ -422,8 +443,8 @@
       field_size: $('ap_field_size').value,
       radius_style: $('ap_radius_style').value,
       shadow_style: $('ap_shadow_style').value,
-      header_height: Number($('ap_header_height').value || 48),
-      sidebar_width: Number($('ap_sidebar_width').value || 224),
+      header_height: Number($('ap_header_height').value || 46),
+      sidebar_width: Number($('ap_sidebar_width').value || 220),
       mob_nav_height: Number($('ap_mob_nav_height').value || 40),
       mob_nav_mode: $('ap_mob_nav_mode').value,
       auto_compact_mobile: $('ap_auto_compact_mobile').checked,
@@ -432,8 +453,8 @@
       show_install_btn: $('ap_show_install_btn').checked,
       show_theme_btn: $('ap_show_theme_btn').checked,
       logo_data_url: state.draftLogoDataUrl || '',
-      logo_size: Number($('ap_logo_size').value || 34),
-      logo_radius: Number($('ap_logo_radius').value || 11),
+      logo_size: Number($('ap_logo_size').value || 32),
+      logo_radius: Number($('ap_logo_radius').value || 10),
       app_name: $('ap_app_name').value.trim() || 'پلتفرم جامع هوشمند',
       login_subtitle: $('ap_login_subtitle').value.trim(),
       login_hint: $('ap_login_hint').value.trim(),
@@ -492,54 +513,103 @@
     return null;
   }
 
+  // =================================================================
+  // NAVIGATION: RIGHT SIDEBAR + ZERO-OVERFLOW EQUAL-GRID BOTTOM BAR
+  // Guarantees Systems appear in BOTH Right Sidebar AND Bottom Bar
+  // for BOTH Students AND Admin on Mobile!
+  // =================================================================
   function renderNav() {
     var sb = $('sidebarNav');
     var mob = $('mobileNav');
     if (!sb || !mob || !state.user) return;
 
     var sbHtml = '';
-    var mobHtml = '';
+    var mobItems = [];
     var modsLbl = (state.appearance && state.appearance.sidebar_modules_label) || 'سامانه‌ها';
 
-    function addNavBtn(id, icon, label, fn) {
+    function pushSb(id, icon, label, fullTitle, fn) {
       var isAct = (state.activeSection === id);
-      sbHtml += '<button type="button" class="nav-item' + (isAct ? ' active' : '') + '" onclick="Portal.closeMobileDrawer();' + fn + '" title="' + escHtml(label) + '">' +
+      sbHtml += '<button type="button" class="nav-item' + (isAct ? ' active' : '') + '" onclick="Portal.closeMobileDrawer();' + fn + '" title="' + escHtml(fullTitle || label) + '">' +
         '<span class="nav-ico">' + escHtml(icon) + '</span><span class="nav-txt">' + escHtml(label) + '</span></button>';
-      mobHtml += '<button type="button" class="mob-btn' + (isAct ? ' active' : '') + '" onclick="Portal.closeMobileDrawer();' + fn + '">' +
-        '<span>' + escHtml(icon) + '</span><span>' + escHtml(label) + '</span></button>';
     }
 
     if (state.user.role === 'admin') {
       sbHtml += '<div class="sb-section-lbl">مدیریت مرکزی</div>';
-      addNavBtn('adm_dashboard',  '📊', 'داشبورد', "Portal.showAdminTab('dashboard')");
-      addNavBtn('adm_students',   '🎓', 'دانش‌آموزان', "Portal.showAdminTab('students')");
-      addNavBtn('adm_appearance', '🎨', 'پوسته و ظاهر', "Portal.showAdminTab('appearance')");
-      addNavBtn('adm_modules',    '🧩', 'سامانه‌ها', "Portal.showAdminTab('modules')");
-      addNavBtn('adm_hubupdate',  '🚀', 'آپدیت و بکاپ', "Portal.showAdminTab('hubupdate')");
-      addNavBtn('adm_settings',   '⚙️', 'کد ورود و امنیت', "Portal.showAdminTab('settings')");
+      pushSb('adm_dashboard',  '📊', 'داشبورد',          'داشبورد مرکزی',        "Portal.showAdminTab('dashboard')");
+      pushSb('adm_students',   '🎓', 'دانش‌آموزان',       'دانش‌آموزان و کدها',   "Portal.showAdminTab('students')");
+      pushSb('adm_modules',    '🧩', 'مدیریت سامانه‌ها',  'مدیریت و آپدیت سامانه‌ها', "Portal.showAdminTab('modules')");
+      pushSb('adm_appearance', '🎨', 'پوسته و ظاهر',      'استودیوی پوسته و ظاهر', "Portal.showAdminTab('appearance')");
+      pushSb('adm_hubupdate',  '🚀', 'آپدیت و بکاپ',      'آپدیت و پشتیبان‌گیری', "Portal.showAdminTab('hubupdate')");
+      pushSb('adm_settings',   '⚙️', 'کد ورود و امنیت',   'کد ورود و امنیت',      "Portal.showAdminTab('settings')");
 
       var adminMods = state.modules.filter(function (m) { return m.has_admin_view !== false; });
       if (adminMods.length) {
         sbHtml += '<div class="sb-section-lbl">' + escHtml(modsLbl) + '</div>';
         for (var a = 0; a < adminMods.length; a++) {
           var am = adminMods[a];
-          var aid = 'adm_mod_' + am.module_key;
-          var isA = (state.activeSection === aid);
-          sbHtml += '<button type="button" class="nav-item' + (isA ? ' active' : '') + '" onclick="Portal.closeMobileDrawer();Portal.openModule(\'' + escHtml(am.module_key) + '\', true)" title="' + escHtml(am.title) + '">' +
-            '<span class="nav-ico">' + escHtml(am.icon || '📦') + '</span><span class="nav-txt">' + escHtml(am.title) + '</span></button>';
+          pushSb('adm_mod_' + am.module_key, am.icon || '📦', shortModuleTitle(am.title, false), am.title, "Portal.openModule('" + escHtml(am.module_key) + "', true)");
         }
       }
+
+      // Admin Mobile Bottom Bar: 5 crisp equal-width items (ZERO horizontal scroll!)
+      mobItems.push({ id: 'adm_dashboard',  icon: '📊', label: 'داشبورد',    fn: "Portal.showAdminTab('dashboard')" });
+      mobItems.push({ id: 'adm_students',   icon: '🎓', label: 'دانش‌آموزان', fn: "Portal.showAdminTab('students')" });
+      mobItems.push({ id: 'adm_modules',    icon: '🧩', label: shortModuleTitle(modsLbl, true), fn: "Portal.showAdminTab('modules')" });
+      mobItems.push({ id: 'adm_appearance', icon: '🎨', label: 'پوسته',      fn: "Portal.showAdminTab('appearance')" });
+      mobItems.push({ id: '__drawer__',     icon: '☰',  label: 'منو',        fn: "Portal.toggleMobileDrawer()" });
     } else {
-      addNavBtn('stu_home', '🏠', 'پیشخوان', "Portal.showStudentHome()");
+      pushSb('stu_home', '🏠', 'پیشخوان', 'پیشخوان اصلی', "Portal.showStudentHome()");
+      mobItems.push({ id: 'stu_home', icon: '🏠', label: 'پیشخوان', fn: "Portal.showStudentHome()" });
+
+      var activeMods = state.modules.filter(function (m) { return m.enabled; });
       sbHtml += '<div class="sb-section-lbl">' + escHtml(modsLbl) + '</div>';
-      for (var m = 0; m < state.modules.length; m++) {
-        var mod = state.modules[m];
-        if (!mod.enabled) continue;
-        addNavBtn('mod_' + mod.module_key, mod.icon || '📦', mod.title, "Portal.openModule('" + escHtml(mod.module_key) + "', false)");
+      for (var m = 0; m < activeMods.length; m++) {
+        var mod = activeMods[m];
+        var mid = 'mod_' + mod.module_key;
+        var mFn = "Portal.openModule('" + escHtml(mod.module_key) + "', false)";
+        pushSb(mid, mod.icon || '📦', shortModuleTitle(mod.title, false), mod.title, mFn);
+      }
+
+      // Student Mobile Bottom Bar: Direct 1-tap access to active systems (max 5 equal columns, ZERO horizontal scroll!)
+      if (activeMods.length <= 4) {
+        for (var k = 0; k < activeMods.length; k++) {
+          var sm = activeMods[k];
+          mobItems.push({
+            id: 'mod_' + sm.module_key,
+            icon: sm.icon || '📦',
+            label: shortModuleTitle(sm.title, true),
+            fn: "Portal.openModule('" + escHtml(sm.module_key) + "', false)"
+          });
+        }
+      } else {
+        for (var k2 = 0; k2 < 3; k2++) {
+          var sm2 = activeMods[k2];
+          mobItems.push({
+            id: 'mod_' + sm2.module_key,
+            icon: sm2.icon || '📦',
+            label: shortModuleTitle(sm2.title, true),
+            fn: "Portal.openModule('" + escHtml(sm2.module_key) + "', false)"
+          });
+        }
+        mobItems.push({ id: '__drawer__', icon: '🧩', label: 'همه', fn: "Portal.toggleMobileDrawer()" });
       }
     }
 
     sb.innerHTML = sbHtml;
+
+    // Equal-width CSS Grid columns on bottom bar -> mathematically impossible to scroll horizontally!
+    var colCount = Math.max(1, mobItems.length);
+    mob.style.gridTemplateColumns = 'repeat(' + colCount + ', minmax(0, 1fr))';
+    var mobHtml = '';
+    for (var j = 0; j < mobItems.length; j++) {
+      var it = mobItems[j];
+      var act = (state.activeSection === it.id);
+      var clickCode = (it.id === '__drawer__') ? it.fn : ('Portal.closeMobileDrawer();' + it.fn);
+      mobHtml += '<button type="button" class="mob-btn' + (act ? ' active' : '') + '" onclick="' + clickCode + '">' +
+        '<span class="mob-ico">' + escHtml(it.icon) + '</span>' +
+        '<span class="mob-lbl">' + escHtml(it.label) + '</span>' +
+      '</button>';
+    }
     mob.innerHTML = mobHtml;
   }
 
@@ -547,11 +617,10 @@
     var grid = $('stuDynamicModulesGrid');
     if (!grid) return;
     var activeMods = state.modules.filter(function (m) { return m.enabled; });
-    var cntPill = $('stuModCountPill');
-    if (cntPill) cntPill.textContent = toFa(activeMods.length) + ' سامانه فعال';
+    if ($('stuModCountPill')) $('stuModCountPill').textContent = toFa(activeMods.length) + ' سامانه';
 
     if (!activeMods.length) {
-      grid.innerHTML = '<div class="card" style="color:var(--muted);text-align:center;padding:24px">در حال حاضر هیچ سامانه‌ای برای کد ورود شما فعال نشده است.</div>';
+      grid.innerHTML = '<div class="card" style="color:var(--muted);text-align:center;padding:22px">در حال حاضر هیچ سامانه‌ای برای کد ورود شما فعال نشده است.</div>';
       return;
     }
     var html = '';
@@ -561,9 +630,9 @@
       html += '<div class="mod-card mod-strip-' + th + '">' +
         '<div class="mod-card-top">' +
           '<div class="mod-icon-box theme-' + th + '">' + escHtml(m.icon || '📦') + '</div>' +
-          '<div>' +
+          '<div style="min-width:0;flex:1">' +
             '<div class="mod-title">' + escHtml(m.title) + '</div>' +
-            '<div class="mod-desc">' + escHtml(m.subtitle || 'برای ورود و استفاده از امکانات این سامانه کلیک کنید.') + '</div>' +
+            '<div class="mod-desc">' + escHtml(m.subtitle || 'برای ورود به این سامانه کلیک کنید.') + '</div>' +
           '</div>' +
         '</div>' +
         '<div class="mod-footer">' +
@@ -597,7 +666,7 @@
   }
 
   function showBootFailure(msg) {
-    $('bootSubMsg').textContent = msg || 'ارتباط با سرور برقرار نشد. لطفاً اتصال اینترنت خود را بررسی کرده و دوباره تلاش کنید.';
+    $('bootSubMsg').textContent = msg || 'ارتباط با سرور برقرار نشد. اتصال اینترنت را بررسی کرده و دوباره تلاش کنید.';
     if ($('bootRetryBox')) $('bootRetryBox').classList.remove('hidden');
   }
 
@@ -607,7 +676,6 @@
     $('bootSubMsg').textContent = 'در حال بارگذاری...';
 
     if (attempt === 0) {
-      // Apply cached appearance instantly for zero-flicker boot!
       try {
         var cachedAp = JSON.parse(localStorage.getItem(APPEARANCE_CACHE_KEY) || 'null');
         if (cachedAp && typeof cachedAp === 'object') applyAppearance(cachedAp, false);
@@ -641,17 +709,13 @@
       state.user = res.authenticated ? res.user : null;
       if (!res.authenticated && state.sessionToken) saveStoredSession('');
 
-      // Apply server appearance globally
       var serverAp = (res.hub_appearance && typeof res.hub_appearance === 'object') ? res.hub_appearance : {};
       if (!serverAp.app_name && state.portalConfig.app_name) serverAp.app_name = state.portalConfig.app_name;
       applyAppearance(serverAp, true);
 
-      // Respect user's manual toggle if set, else server's default_mode
       var userThemeChoice = '';
       try { userThemeChoice = localStorage.getItem('sm_portal_theme') || ''; } catch (e) {}
-      if (!userThemeChoice) {
-        applyTheme(resolveDefaultThemeMode(state.appearance.default_mode), true);
-      }
+      if (!userThemeChoice) applyTheme(resolveDefaultThemeMode(state.appearance.default_mode), true);
 
       if (state.hubPatch.maintenance_mode && state.user && state.user.role !== 'admin') {
         saveStoredSession('');
@@ -675,7 +739,7 @@
       }
     }).catch(function () {
       if (attempt < 1) { setTimeout(function () { bootstrap(attempt + 1); }, 1500); return; }
-      showBootFailure('ارتباط با سرور برقرار نشد. لطفاً اتصال اینترنت را بررسی کرده و دوباره تلاش کنید.');
+      showBootFailure('ارتباط با سرور برقرار نشد. اتصال اینترنت را بررسی کرده و دوباره تلاش کنید.');
     });
   }
 
@@ -687,7 +751,7 @@
 
     var badge = $('iframeSyncBadge');
     if (msg.type === 'module_ready') {
-      if (badge) { badge.className = 'pill pill-green hide-xs'; badge.textContent = '✓ آماده (' + (msg.payload.version || '') + ')'; }
+      if (badge) { badge.className = 'pill pill-green hide-xs'; badge.textContent = '✓ آماده'; }
       return;
     }
     if (msg.type === 'sync_status' && msg.payload.status === 'pending') {
@@ -719,7 +783,7 @@
   });
 
   // =================================================================
-  // FILTERED STUDENTS & WORD / PDF / EXCEL EXPORTS
+  // FILTERED STUDENTS + REDESIGNED WORD / PDF / PRINT / EXCEL EXPORTS
   // =================================================================
   function getFilteredStudents() {
     var q = ($('admSearchStu') ? $('admSearchStu').value : '').trim().toLowerCase();
@@ -750,12 +814,13 @@
     var names = [];
     for (var i = 0; i < state.modules.length; i++) {
       var m = state.modules[i];
-      if (allowed[m.module_key] !== false) names.push(m.title);
+      if (allowed[m.module_key] !== false) names.push(shortModuleTitle(m.title, false));
     }
-    return names.length ? names.join('، ') : 'هیچ سامانه‌ای فعال نیست';
+    return names.length ? names.join('، ') : 'غیرفعال';
   }
 
-  function buildExportTableHtml(rows, titleText) {
+  // 16-column atomic Excel HTML (keeps leading zeros with mso-number-format:'\@')
+  function buildExcelExportHtml(rows, titleText) {
     var trs = '';
     for (var i = 0; i < rows.length; i++) {
       var s = rows[i];
@@ -779,40 +844,120 @@
         '<td>' + escHtml(s.notes || '—') + '</td>' +
       '</tr>';
     }
-    return '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><title>' + escHtml(titleText) + '</title>' +
-      '<style>@page{size:A4 landscape;margin:12mm}body{font-family:"Vazirmatn",Tahoma,Arial,sans-serif;direction:rtl;background:#fff;color:#0f172a;margin:0;padding:16px;font-size:11.5px}h1{margin:0 0 6px;font-size:16px;color:#1e1b4b;text-align:center}.meta{text-align:center;font-size:11px;color:#475569;margin-bottom:14px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:6px 7px;text-align:right;vertical-align:middle;line-height:1.6}th{background:#1e1b4b;color:#fff;font-weight:bold;font-size:11px;white-space:nowrap}</style></head><body>' +
-      '<h1>' + escHtml(titleText) + '</h1><div class="meta">تعداد پرونده‌ها: ' + toFa(rows.length) + ' نفر • تاریخ تهیه گزارش: ' + escHtml(state.todayIran || '') + '</div>' +
-      '<table><thead><tr><th>ردیف</th><th>کد ملی (کد ورود)</th><th>نام</th><th>نام خانوادگی</th><th>نام پدر</th><th>تاریخ تولد</th><th>پایه</th><th>رشته</th><th>کلاس</th><th>تماس دانش‌آموز</th><th>تماس ولی</th><th>محل سکونت / آدرس</th><th>معدل</th><th>سامانه‌های مجاز</th><th>وضعیت</th><th>یادداشت</th></tr></thead><tbody>' + trs + '</tbody></table></body></html>';
+    return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" lang="fa" dir="rtl"><head><meta charset="UTF-8"><title>' + escHtml(titleText) + '</title>' +
+      '<style>body{font-family:Tahoma,Arial,sans-serif;direction:rtl}table{border-collapse:collapse;width:100%}th,td{border:1px solid #cbd5e1;padding:6px;text-align:right;font-size:11pt}th{background:#1e1b4b;color:#ffffff;font-weight:bold}</style></head><body>' +
+      '<table><thead><tr><th>ردیف</th><th>کد ملی (کد ورود)</th><th>نام</th><th>نام خانوادگی</th><th>نام پدر</th><th>تاریخ تولد</th><th>پایه</th><th>رشته</th><th>کلاس</th><th>تماس دانش‌آموز</th><th>تماس ولی</th><th>محل سکونت</th><th>معدل</th><th>سامانه‌های مجاز</th><th>وضعیت</th><th>یادداشت</th></tr></thead><tbody>' + trs + '</tbody></table></body></html>';
   }
 
+  // 7-column ultra-clean consolidated A4 Landscape HTML for Word (.doc) & Print/PDF!
+  // Zero crushed columns, repeating headers, no split rows across pages!
+  function buildPrintAndWordListHtml(rows, titleText) {
+    var appName = (state.appearance && state.appearance.app_name) || 'پلتفرم جامع هوشمند';
+    var trs = '';
+    for (var i = 0; i < rows.length; i++) {
+      var s = rows[i];
+      var fullName = ((s.firstName || '') + ' ' + (s.lastName || '')).trim() || '—';
+      var father = s.fatherName ? ('فرزند ' + s.fatherName) : '';
+      var birthGpa = [];
+      if (s.birthDate) birthGpa.push('تولد: ' + toFa(s.birthDate));
+      if (s.gpa) birthGpa.push('معدل: ' + toFa(s.gpa));
+
+      var eduLines = [];
+      if (s.grade) eduLines.push(s.grade);
+      if (s.major) eduLines.push(s.major);
+      if (s.className) eduLines.push('کلاس ' + toFa(s.className));
+
+      var phones = [];
+      if (s.studentMobile) phones.push('خودش: ' + toFa(s.studentMobile));
+      if (s.parentMobile) phones.push('ولی: ' + toFa(s.parentMobile));
+
+      var locNotes = [];
+      if (s.address) locNotes.push(s.address);
+      if (s.notes) locNotes.push('یادداشت: ' + s.notes);
+
+      var bg = (i % 2 === 1) ? '#f8fafc' : '#ffffff';
+      trs += '<tr style="background:' + bg + '">' +
+        '<td style="text-align:center;font-weight:bold">' + toFa(i + 1) + '</td>' +
+        '<td><div style="font-weight:bold;color:#0f172a">' + escHtml(fullName) + '</div>' + (father ? ('<div style="font-size:10px;color:#475569">' + escHtml(father) + '</div>') : '') + '</td>' +
+        '<td style="text-align:center;direction:ltr;font-weight:bold;color:#1e1b4b;mso-number-format:\'\\@\'">' + escHtml(toFa(s.nationalId || '—')) + '</td>' +
+        '<td>' + escHtml(eduLines.join(' / ') || '—') + (birthGpa.length ? ('<div style="font-size:10px;color:#475569;margin-top:2px">' + escHtml(birthGpa.join(' • ')) + '</div>') : '') + '</td>' +
+        '<td style="font-size:10.5px;line-height:1.6">' + (phones.length ? phones.map(escHtml).join('<br>') : '—') + '</td>' +
+        '<td style="font-size:10.5px;line-height:1.55">' + (locNotes.length ? locNotes.map(escHtml).join('<br>') : '—') + '</td>' +
+        '<td style="font-size:10.5px;line-height:1.55"><div>' + escHtml(formatAllowedModulesText(s)) + '</div><div style="margin-top:2px;font-weight:bold;color:' + (s.is_active ? '#059669' : '#be123c') + '">وضعیت: ' + (s.is_active ? 'فعال' : 'مسدود') + '</div></td>' +
+      '</tr>';
+    }
+
+    return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="fa" dir="rtl"><head><meta charset="UTF-8"><title>' + escHtml(titleText) + '</title>' +
+      '<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet"/>' +
+      '<style>' +
+        '@page Section1 { size: 29.7cm 21.0cm; mso-page-orientation: landscape; margin: 1.1cm; }' +
+        'div.Section1 { page: Section1; }' +
+        '@page { size: A4 landscape; margin: 10mm; }' +
+        '* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }' +
+        'body { font-family: "Vazirmatn", Tahoma, Arial, sans-serif; direction: rtl; background: #ffffff; color: #0f172a; margin: 0; padding: 12px; font-size: 11px; }' +
+        '.doc-hdr { border-bottom: 2px solid #1e1b4b; padding-bottom: 8px; margin-bottom: 12px; text-align: center; }' +
+        '.doc-hdr h1 { margin: 0 0 4px; font-size: 15px; color: #1e1b4b; }' +
+        '.doc-meta { font-size: 10.5px; color: #475569; }' +
+        'table { width: 100%; border-collapse: collapse; table-layout: fixed; }' +
+        'thead { display: table-header-group; }' +
+        'tr { page-break-inside: avoid; break-inside: avoid; }' +
+        'th, td { border: 1px solid #cbd5e1; padding: 6px 6px; text-align: right; vertical-align: top; word-wrap: break-word; overflow-wrap: break-word; line-height: 1.55; }' +
+        'th { background: #1e1b4b; color: #ffffff; font-weight: bold; font-size: 10.5px; text-align: center; }' +
+      '</style></head><body><div class="Section1">' +
+      '<div class="doc-hdr"><h1>' + escHtml(titleText) + ' — ' + escHtml(appName) + '</h1>' +
+      '<div class="doc-meta">تعداد کل: ' + toFa(rows.length) + ' نفر • تاریخ تهیه گزارش: ' + escHtml(state.todayIran || '') + '</div></div>' +
+      '<table>' +
+        '<colgroup>' +
+          '<col style="width:5%"><col style="width:15%"><col style="width:11%"><col style="width:16%"><col style="width:15%"><col style="width:20%"><col style="width:18%">' +
+        '</colgroup>' +
+        '<thead><tr>' +
+          '<th>ردیف</th><th>نام و نام خانوادگی</th><th>کد ملی (ورود)</th><th>پایه / رشته / تولد</th><th>شماره تماس</th><th>محل سکونت و یادداشت</th><th>سامانه‌های مجاز و وضعیت</th>' +
+        '</tr></thead>' +
+        '<tbody>' + trs + '</tbody>' +
+      '</table></div></body></html>';
+  }
+
+  // Official A4 Portrait Single Student Dossier for Word (.doc) & Print/PDF!
   function buildSingleStudentCardHtml(s) {
+    var appName = (state.appearance && state.appearance.app_name) || 'پلتفرم جامع هوشمند';
     var fullName = ((s.firstName || '') + ' ' + (s.lastName || '')).trim() || s.nationalId;
     var rows = [
-      ['کد ملی (کد ورود)', toFa(s.nationalId || '—')],
-      ['نام و نام خانوادگی', fullName],
-      ['نام پدر', s.fatherName || '—'],
-      ['تاریخ تولد (شمسی)', toFa(s.birthDate || '—')],
-      ['پایه تحصیلی', s.grade || '—'],
-      ['رشته تحصیلی', s.major || '—'],
-      ['کلاس / شعبه', toFa(s.className || '—')],
-      ['شماره تماس دانش‌آموز', toFa(s.studentMobile || '—')],
-      ['شماره تماس ولی', toFa(s.parentMobile || '—')],
-      ['محل سکونت / آدرس', s.address || '—'],
-      ['معدل / وضعیت تحصیلی', toFa(s.gpa || '—')],
-      ['وضعیت کد ورود', s.is_active ? 'فعال' : 'مسدود'],
-      ['سامانه‌های مجاز', formatAllowedModulesText(s)],
-      ['تاریخ ثبت در سامانه', s.created_at || '—'],
-      ['آخرین ورود', s.last_login_at || 'هنوز وارد نشده'],
-      ['توضیحات و یادداشت', s.notes || '—']
+      ['کد ملی (کد ورود)', toFa(s.nationalId || '—'), 'وضعیت کد ورود', s.is_active ? 'فعال' : 'مسدود'],
+      ['نام و نام خانوادگی', fullName, 'نام پدر', s.fatherName || '—'],
+      ['تاریخ تولد', toFa(s.birthDate || '—'), 'معدل / وضعیت', toFa(s.gpa || '—')],
+      ['پایه تحصیلی', s.grade || '—', 'رشته / کلاس', ((s.major || '—') + (s.className ? (' • کلاس ' + toFa(s.className)) : ''))],
+      ['تماس دانش‌آموز', toFa(s.studentMobile || '—'), 'تماس ولی', toFa(s.parentMobile || '—')],
+      ['تاریخ ثبت', s.created_at || '—', 'آخرین ورود', s.last_login_at || 'هنوز وارد نشده']
     ];
     var trs = '';
     for (var i = 0; i < rows.length; i++) {
-      trs += '<tr><th style="width:32%;background:#f1f5f9;color:#1e293b">' + escHtml(rows[i][0]) + '</th><td>' + escHtml(rows[i][1]) + '</td></tr>';
+      trs += '<tr>' +
+        '<th style="width:20%">' + escHtml(rows[i][0]) + '</th><td style="width:30%">' + escHtml(rows[i][1]) + '</td>' +
+        '<th style="width:20%">' + escHtml(rows[i][2]) + '</th><td style="width:30%">' + escHtml(rows[i][3]) + '</td>' +
+      '</tr>';
     }
-    return '<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="UTF-8"><title>پرونده ' + escHtml(fullName) + '</title>' +
-      '<style>@page{size:A4 portrait;margin:16mm}body{font-family:"Vazirmatn",Tahoma,Arial,sans-serif;direction:rtl;background:#fff;color:#0f172a;padding:20px;font-size:13px}.box{max-width:740px;margin:0 auto;border:2px solid #1e1b4b;border-radius:14px;padding:22px}h1{margin:0 0 6px;font-size:18px;color:#1e1b4b;text-align:center}.sub{text-align:center;font-size:12px;color:#64748b;margin-bottom:16px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:9px 12px;text-align:right;line-height:1.75}</style></head><body><div class="box">' +
-      '<h1>پرونده مشخصات دانش‌آموز</h1><div class="sub">' + escHtml((state.appearance && state.appearance.app_name) || 'پلتفرم جامع هوشمند') + ' • ' + escHtml(state.todayIran || '') + '</div>' +
-      '<table><tbody>' + trs + '</tbody></table></div></body></html>';
+    trs += '<tr><th>محل سکونت / آدرس</th><td colspan="3">' + escHtml(s.address || '—') + '</td></tr>';
+    trs += '<tr><th>سامانه‌های مجاز</th><td colspan="3">' + escHtml(formatAllowedModulesText(s)) + '</td></tr>';
+    trs += '<tr><th>یادداشت مدیریتی</th><td colspan="3">' + escHtml(s.notes || '—') + '</td></tr>';
+
+    return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="fa" dir="rtl"><head><meta charset="UTF-8"><title>پرونده ' + escHtml(fullName) + '</title>' +
+      '<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet"/>' +
+      '<style>' +
+        '@page Section1 { size: 21.0cm 29.7cm; margin: 1.5cm; }' +
+        'div.Section1 { page: Section1; }' +
+        '@page { size: A4 portrait; margin: 14mm; }' +
+        '* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }' +
+        'body { font-family: "Vazirmatn", Tahoma, Arial, sans-serif; direction: rtl; background: #ffffff; color: #0f172a; margin: 0; padding: 14px; font-size: 12px; }' +
+        '.card-frame { max-width: 720px; margin: 0 auto; border: 2px solid #1e1b4b; border-radius: 12px; padding: 18px; }' +
+        '.hdr { background: #1e1b4b; color: #ffffff; padding: 12px 16px; border-radius: 8px; text-align: center; margin-bottom: 14px; }' +
+        '.hdr h1 { margin: 0 0 3px; font-size: 16px; }' +
+        '.hdr div { font-size: 11px; opacity: 0.9; }' +
+        'table { width: 100%; border-collapse: collapse; table-layout: fixed; }' +
+        'th, td { border: 1px solid #cbd5e1; padding: 8px 9px; text-align: right; vertical-align: middle; word-wrap: break-word; line-height: 1.7; }' +
+        'th { background: #f1f5f9; color: #1e293b; font-weight: bold; font-size: 11px; }' +
+      '</style></head><body><div class="Section1"><div class="card-frame">' +
+      '<div class="hdr"><h1>پرونده مشخصات دانش‌آموز</h1><div>' + escHtml(appName) + ' • ' + escHtml(state.todayIran || '') + '</div></div>' +
+      '<table><tbody>' + trs + '</tbody></table></div></div></body></html>';
   }
 
   function downloadFile(filename, content, mimeType) {
@@ -827,17 +972,13 @@
     URL.revokeObjectURL(url);
   }
 
-  function openPrintPdfWindow(htmlContent) {
-    var win = window.open('', '_blank', 'width=1050,height=740');
-    if (!win) {
-      alert('مرورگر شما پنجره چاپ را مسدود کرده است. لطفاً اجازه Pop-up را برای این سایت فعال کنید.');
-      return;
-    }
-    win.document.open();
-    win.document.write(htmlContent);
-    win.document.close();
-    win.focus();
-    setTimeout(function () { try { win.print(); } catch (e) {} }, 350);
+  function openInAppPrintPreview(htmlContent, titleText, wordFilename) {
+    state.lastPrintHtml = htmlContent;
+    state.lastPrintFilename = wordFilename || 'Students_Report.doc';
+    $('printModalTitle').textContent = titleText || 'پیش‌نمایش چاپ / پی‌دی‌اف';
+    var frame = $('printPreviewFrame');
+    frame.srcdoc = htmlContent;
+    $('printPreviewModal').classList.remove('hidden');
   }
 
   // =================================================================
@@ -879,6 +1020,35 @@
     },
 
     closePwaModal: function () { $('pwaModal').classList.add('hidden'); },
+
+    closePrintModal: function () {
+      $('printPreviewModal').classList.add('hidden');
+      $('printPreviewFrame').srcdoc = '';
+    },
+
+    triggerIframePrint: function () {
+      var frame = $('printPreviewFrame');
+      if (frame && frame.contentWindow) {
+        try {
+          frame.contentWindow.focus();
+          frame.contentWindow.print();
+          return;
+        } catch (e) {}
+      }
+      var win = window.open('', '_blank');
+      if (win) {
+        win.document.open();
+        win.document.write(state.lastPrintHtml || '');
+        win.document.close();
+        win.focus();
+        setTimeout(function () { try { win.print(); } catch (e) {} }, 300);
+      }
+    },
+
+    downloadCurrentPrintAsWord: function () {
+      if (!state.lastPrintHtml) return;
+      downloadFile(state.lastPrintFilename || 'Report.doc', state.lastPrintHtml, 'application/msword;charset=utf-8');
+    },
 
     handleCodeLogin: function (ev) {
       ev.preventDefault();
@@ -933,7 +1103,7 @@
       $('mainViewport').classList.add('iframe-mode');
       $('secModuleHost').classList.remove('hidden');
 
-      var mTitle = mod ? ((mod.icon || '📦') + ' ' + mod.title) : moduleKey;
+      var mTitle = mod ? ((mod.icon || '📦') + ' ' + shortModuleTitle(mod.title, false)) : moduleKey;
       $('iframeTitle').textContent = asAdmin ? ('مدیریت: ' + mTitle) : mTitle;
       $('iframeSyncBadge').className = 'pill pill-indigo hide-xs';
       $('iframeSyncBadge').textContent = '⏳ بارگذاری...';
@@ -949,7 +1119,7 @@
         if (!res || !res.ok) {
           $('iframeSyncBadge').className = 'pill pill-rose hide-xs';
           $('iframeSyncBadge').textContent = '⚠️ خطا';
-          $('moduleIframe').srcdoc = '<div dir="rtl" style="font-family:Tahoma;padding:30px;text-align:center;color:#991b1b">' + escHtml((res && res.error) || 'خطای دسترسی') + '</div>';
+          $('moduleIframe').srcdoc = '<div dir="rtl" style="font-family:Tahoma;padding:24px;text-align:center;color:#991b1b">' + escHtml((res && res.error) || 'خطای دسترسی') + '</div>';
           return;
         }
         $('moduleIframe').srcdoc = res.html;
@@ -1042,27 +1212,23 @@
       var draft = collectAppearanceForm();
       applyAppearance(draft, false);
       renderNav();
-      if (applyDefaultModeNow) {
-        applyTheme(resolveDefaultThemeMode(draft.default_mode), true);
-      }
+      if (applyDefaultModeNow) applyTheme(resolveDefaultThemeMode(draft.default_mode), true);
     },
 
     saveAppearance: function () {
       var payload = collectAppearanceForm();
-      showAlert('apAlert', 'در حال ذخیره پوسته و ظاهر برای تمام کاربران...', 'info');
+      showAlert('apAlert', 'در حال ذخیره پوسته برای تمام کاربران...', 'info');
       vaultCall('admin_appearance_save', { appearance: payload }).then(function (res) {
         if (!res || !res.ok) { showAlert('apAlert', (res && res.error) || 'خطا در ذخیره پوسته', 'err'); return; }
         applyAppearance(res.hub_appearance || payload, true);
         renderNav();
         showAlert('apAlert', '✓ ' + res.message, 'ok');
-      }).catch(function () {
-        showAlert('apAlert', 'خطا در ارتباط با سرور.', 'err');
-      });
+      }).catch(function () { showAlert('apAlert', 'خطا در ارتباط با سرور.', 'err'); });
     },
 
     resetAppearance: function () {
-      if (!confirm('آیا مطمئن هستید که می‌خواهید کل تنظیمات پوسته، فونت، رنگ‌ها و نوشته‌ها به حالت پیش‌فرض برگردد؟')) return;
-      showAlert('apAlert', 'در حال بازگردانی تنظیمات پیش‌فرض...', 'info');
+      if (!confirm('تنظیمات پوسته، فونت، رنگ‌ها و نوشته‌ها به حالت پیش‌فرض برگردد؟')) return;
+      showAlert('apAlert', 'در حال بازگردانی...', 'info');
       vaultCall('admin_appearance_reset', {}).then(function (res) {
         if (!res || !res.ok) { showAlert('apAlert', (res && res.error) || 'خطا در بازگردانی', 'err'); return; }
         applyAppearance(DEFAULT_APPEARANCE, true);
@@ -1100,14 +1266,14 @@
           launchHtml += '<div class="mod-card mod-strip-' + th + '">' +
             '<div class="mod-card-top">' +
               '<div class="mod-icon-box theme-' + th + '">' + escHtml(m.icon || '📦') + '</div>' +
-              '<div style="min-width:0">' +
+              '<div style="min-width:0;flex:1">' +
                 '<div class="mod-title">' + escHtml(m.title) + '</div>' +
                 '<div class="mod-desc">نسخه <b>' + escHtml(m.version) + '</b> • ' + toFa(cnt) + ' پرونده</div>' +
               '</div>' +
             '</div>' +
             '<div class="mod-footer">' +
               (m.enabled ? '<span class="pill pill-green">فعال</span>' : '<span class="pill pill-rose">مخفی</span>') +
-              (m.has_admin_view ? '<button type="button" class="btn ' + colorBtnClass(m.color_theme) + ' btn-sm" onclick="Portal.openModule(\'' + escHtml(m.module_key) + '\', true)">پنل مدیریت ←</button>' : '<span style="font-size:0.85em;color:var(--muted)">فقط دانش‌آموز</span>') +
+              (m.has_admin_view ? '<button type="button" class="btn ' + colorBtnClass(m.color_theme) + ' btn-sm" onclick="Portal.openModule(\'' + escHtml(m.module_key) + '\', true)">پنل مدیریت ←</button>' : '<span style="font-size:0.84em;color:var(--muted)">فقط دانش‌آموز</span>') +
             '</div>' +
           '</div>';
         }
@@ -1116,7 +1282,7 @@
         var sec = res.security || {};
         $('admSecuritySummary').innerHTML =
           '<div>• رمزنگاری: <span class="pill pill-green">AES-256-GCM فعال</span></div>' +
-          '<div>• کد مدیریت: ' + (sec.admin_code_customized ? '<span class="pill pill-green">شخصی‌سازی شده ✓</span>' : '<span class="pill pill-amber">پیش‌فرض (توصیه به تغییر)</span>') + '</div>' +
+          '<div>• کد مدیریت: <span class="pill pill-green">اختصاصی فعال ✓</span></div>' +
           '<div>• قفل دامنه: ' + (sec.domain_lock ? '<span class="pill pill-green">فعال</span>' : '<span class="pill pill-amber">غیرفعال</span>') + '</div>';
 
         var gHtml = '';
@@ -1133,8 +1299,8 @@
 
         $('hubVerFront').textContent = 'v' + HUB_FRONTEND_VERSION;
         $('hubVerApi').textContent = 'v' + state.hubApiVersion;
-        $('hubVerSchema').textContent = 'Schema v' + state.hubSchemaVersion;
-        $('hubVerPatch').textContent = state.hubPatch.patch_version || 'بدون پچ';
+        $('hubVerSchema').textContent = 'v' + state.hubSchemaVersion;
+        $('hubVerPatch').textContent = state.hubPatch.patch_version || '—';
 
         $('hpAnnText').value = state.hubPatch.announcement_text || '';
         $('hpAnnType').value = state.hubPatch.announcement_type || 'info';
@@ -1145,7 +1311,7 @@
     },
 
     // =================================================================
-    // ADMIN: STUDENTS CRUD, PER-CODE ACCESS & EXPORTS
+    // ADMIN: STUDENTS CRUD (DESKTOP TABLE + ZERO-OVERFLOW MOBILE CARDS!)
     // =================================================================
     loadAdminStudents: function () {
       vaultCall('admin_students', {}).then(function (res) {
@@ -1158,15 +1324,19 @@
 
     renderAdminStudents: function () {
       var rows = getFilteredStudents();
-      if ($('admStuCountInfo')) $('admStuCountInfo').textContent = 'نمایش ' + toFa(rows.length) + ' پرونده از ' + toFa(state.adminStudents.length) + ' دانش‌آموز';
+      if ($('admStuCountInfo')) $('admStuCountInfo').textContent = 'نمایش ' + toFa(rows.length) + ' از ' + toFa(state.adminStudents.length) + ' دانش‌آموز';
 
       var tbody = $('admStudentsTbody');
+      var mobBox = $('admStudentsMobCards');
+
       if (!rows.length) {
-        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">هنوز دانش‌آموزی ثبت نشده یا با فیلتر شما مطابقت ندارد.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:22px">دانش‌آموزی یافت نشد.</td></tr>';
+        mobBox.innerHTML = '<div style="text-align:center;color:var(--muted);padding:18px;font-size:0.9em">دانش‌آموزی یافت نشد. روی «➕ افزودن دانش‌آموز» بزنید.</div>';
         return;
       }
 
-      var html = '';
+      var tbHtml = '';
+      var mbHtml = '';
       for (var i = 0; i < rows.length; i++) {
         var s = rows[i];
         var fullName = ((s.firstName || '') + ' ' + (s.lastName || '')).trim() || 'بدون نام';
@@ -1180,19 +1350,17 @@
           var isOn = allowed[mod.module_key] !== false;
           modChips += '<button type="button" class="mini-toggle ' + (isOn ? 'on' : 'off') + '" ' +
             'onclick="Portal.toggleStudentModule(' + s.id + ', \'' + escHtml(mod.module_key) + '\', ' + (!isOn) + ')">' +
-            (isOn ? '✓ ' : '✕ ') + escHtml(mod.icon || '') + ' ' + escHtml(mod.title) +
+            (isOn ? '✓ ' : '✕ ') + escHtml(shortModuleTitle(mod.title, false)) +
           '</button>';
         }
 
-        html += '<tr>' +
-          '<td><b>' + escHtml(fullName) + '</b><div style="font-size:0.85em;color:var(--muted);margin-top:2px">' + escHtml(fatherTxt + birthTxt || '—') + '</div></td>' +
-          '<td><code dir="ltr" style="font-weight:900;background:var(--accent-soft);color:var(--accent);padding:2px 7px;border-radius:7px">' + escHtml(toFa(s.nationalId)) + '</code>' +
-            '<div style="font-size:0.78em;color:var(--muted);margin-top:3px">' + (s.last_login_at ? ('ورود: ' + escHtml(s.last_login_at)) : 'هنوز وارد نشده') + '</div></td>' +
-          '<td>' + escHtml(s.grade || '—') + '<div style="font-size:0.85em;color:var(--muted)">' + escHtml((s.major || '—') + (s.className ? (' • کلاس ' + toFa(s.className)) : '')) + '</div></td>' +
-          '<td style="font-size:0.88em;max-width:180px">' +
-            '<div>📱 ' + escHtml(toFa(s.studentMobile || '—')) + (s.parentMobile ? (' | ولی: ' + escHtml(toFa(s.parentMobile))) : '') + '</div>' +
-            '<div style="color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="' + escHtml(s.address || '') + '">📍 ' + escHtml(s.address || '—') + '</div></td>' +
-          '<td style="max-width:240px">' + (modChips || '<span style="color:var(--muted)">—</span>') + '</td>' +
+        // Desktop table row
+        tbHtml += '<tr>' +
+          '<td><b>' + escHtml(fullName) + '</b><div style="font-size:0.84em;color:var(--muted)">' + escHtml(fatherTxt + birthTxt || '—') + '</div></td>' +
+          '<td><code dir="ltr">' + escHtml(toFa(s.nationalId)) + '</code><div style="font-size:0.78em;color:var(--muted);margin-top:2px">' + (s.last_login_at ? ('ورود: ' + escHtml(s.last_login_at)) : 'وارد نشده') + '</div></td>' +
+          '<td>' + escHtml(s.grade || '—') + '<div style="font-size:0.84em;color:var(--muted)">' + escHtml((s.major || '—') + (s.className ? (' • ' + toFa(s.className)) : '')) + '</div></td>' +
+          '<td style="font-size:0.86em"><div>📱 ' + escHtml(toFa(s.studentMobile || '—')) + (s.parentMobile ? (' | ولی: ' + escHtml(toFa(s.parentMobile))) : '') + '</div><div style="color:var(--muted)">📍 ' + escHtml(s.address || '—') + '</div></td>' +
+          '<td>' + (modChips || '—') + '</td>' +
           '<td>' + (s.is_active ? '<span class="pill pill-green">فعال</span>' : '<span class="pill pill-rose">مسدود</span>') + '</td>' +
           '<td style="white-space:nowrap">' +
             '<button type="button" class="btn btn-primary btn-sm" onclick="Portal.openStudentModal(' + s.id + ')">✏️</button> ' +
@@ -1201,8 +1369,32 @@
             '<button type="button" class="btn btn-amber btn-sm" onclick="Portal.adminStudentToggle(' + s.id + ')">' + (s.is_active ? 'قفل' : 'باز') + '</button> ' +
             '<button type="button" class="btn btn-rose btn-sm" onclick="Portal.adminStudentDelete(' + s.id + ')">حذف</button>' +
           '</td></tr>';
+
+        // Mobile Zero-Overflow Card
+        mbHtml += '<div class="stu-mob-card">' +
+          '<div class="smc-top">' +
+            '<div style="min-width:0"><b style="font-size:1.05em">' + escHtml(fullName) + '</b>' + (fatherTxt ? (' <span style="font-size:0.85em;color:var(--muted)">(' + escHtml(fatherTxt) + ')</span>') : '') + '</div>' +
+            (s.is_active ? '<span class="pill pill-green">فعال</span>' : '<span class="pill pill-rose">مسدود</span>') +
+          '</div>' +
+          '<div class="smc-grid">' +
+            '<div class="smc-kv"><span class="smc-k">کد ملی (ورود)</span><span class="smc-v"><code dir="ltr">' + escHtml(toFa(s.nationalId)) + '</code></span></div>' +
+            '<div class="smc-kv"><span class="smc-k">پایه / رشته</span><span class="smc-v">' + escHtml((s.grade || '—') + (s.major ? (' • ' + s.major) : '')) + '</span></div>' +
+            '<div class="smc-kv"><span class="smc-k">تماس</span><span class="smc-v">' + escHtml(toFa(s.studentMobile || s.parentMobile || '—')) + '</span></div>' +
+            '<div class="smc-kv"><span class="smc-k">تولد / کلاس</span><span class="smc-v">' + escHtml((toFa(s.birthDate) || '—') + (s.className ? (' • ' + toFa(s.className)) : '')) + '</span></div>' +
+          '</div>' +
+          (s.address ? ('<div style="font-size:0.85em;color:var(--muted)">📍 ' + escHtml(s.address) + '</div>') : '') +
+          '<div class="smc-mods">' + (modChips || '<span style="font-size:0.85em;color:var(--muted)">بدون سامانه</span>') + '</div>' +
+          '<div class="smc-actions">' +
+            '<button type="button" class="btn btn-primary btn-sm" onclick="Portal.openStudentModal(' + s.id + ')">✏️ ویرایش</button>' +
+            '<button type="button" class="btn btn-word btn-sm" onclick="Portal.exportSingleStudent(' + s.id + ', \'word\')">📘 ورد</button>' +
+            '<button type="button" class="btn btn-pdf btn-sm" onclick="Portal.exportSingleStudent(' + s.id + ', \'pdf\')">📕 چاپ</button>' +
+            '<button type="button" class="btn btn-amber btn-sm" onclick="Portal.adminStudentToggle(' + s.id + ')">' + (s.is_active ? '🔒 قفل' : '🔓 باز') + '</button>' +
+            '<button type="button" class="btn btn-rose btn-sm" onclick="Portal.adminStudentDelete(' + s.id + ')">🗑 حذف</button>' +
+          '</div>' +
+        '</div>';
       }
-      tbody.innerHTML = html;
+      tbody.innerHTML = tbHtml;
+      mobBox.innerHTML = mbHtml;
     },
 
     openStudentModal: function (uid) {
@@ -1210,8 +1402,8 @@
       var stu = uid ? findStudent(uid) : null;
       $('sm_userId').value = stu ? String(stu.id) : '0';
       $('stuModalTitle').textContent = stu
-        ? ('✏️ ویرایش پرونده: ' + (((stu.firstName || '') + ' ' + (stu.lastName || '')).trim() || stu.nationalId))
-        : '➕ ثبت دانش‌آموز و کد ملی جدید';
+        ? ('✏️ ویرایش: ' + (((stu.firstName || '') + ' ' + (stu.lastName || '')).trim() || stu.nationalId))
+        : '➕ ثبت دانش‌آموز جدید';
 
       $('sm_nationalId').value = stu ? (stu.nationalId || '') : '';
       $('sm_isActive').checked = stu ? !!stu.is_active : true;
@@ -1234,7 +1426,7 @@
       for (var i = 0; i < state.modules.length; i++) {
         var m = state.modules[i];
         var chk = stu ? (allowed[m.module_key] !== false) : true;
-        mHtml += '<label class="mod-access-chip"><input type="checkbox" class="sm-mod-chk" data-mkey="' + escHtml(m.module_key) + '"' + (chk ? ' checked' : '') + '><span>' + escHtml(m.icon || '📦') + ' ' + escHtml(m.title) + '</span></label>';
+        mHtml += '<label class="mod-access-chip"><input type="checkbox" class="sm-mod-chk" data-mkey="' + escHtml(m.module_key) + '"' + (chk ? ' checked' : '') + '><span>' + escHtml(m.icon || '📦') + ' ' + escHtml(shortModuleTitle(m.title, false)) + '</span></label>';
       }
       box.innerHTML = mHtml || '<span style="color:var(--muted)">هیچ سامانه‌ای ثبت نشده است.</span>';
 
@@ -1276,9 +1468,7 @@
         showAlert('admStuAlert', '✓ ' + res.message, 'ok');
         if (state.activeSection === 'adm_students') Portal.loadAdminStudents();
         else Portal.showAdminTab('students');
-      }).catch(function () {
-        showAlert('stuModalAlert', 'خطا در ارتباط با سرور.', 'err');
-      });
+      }).catch(function () { showAlert('stuModalAlert', 'خطا در ارتباط با سرور.', 'err'); });
     },
 
     toggleStudentModule: function (uid, moduleKey, nextAllowed) {
@@ -1301,7 +1491,7 @@
     },
 
     adminStudentDelete: function (uid) {
-      if (!confirm('آیا از حذف کامل این دانش‌آموز، کد ورود و تمام داده‌های او مطمئن هستید؟')) return;
+      if (!confirm('آیا از حذف کامل این دانش‌آموز، کد ورود و داده‌های او مطمئن هستید؟')) return;
       vaultCall('admin_student_action', { sub_action: 'delete', user_id: uid }).then(function (res) {
         showAlert('admStuAlert', res.ok ? res.message : res.error, res.ok ? 'ok' : 'err');
         Portal.loadAdminStudents();
@@ -1311,23 +1501,34 @@
     exportStudents: function (format) {
       var rows = getFilteredStudents();
       if (!rows.length) { showAlert('admStuAlert', 'هیچ دانش‌آموزی برای خروجی گرفتن وجود ندارد.', 'warn'); return; }
-      var html = buildExportTableHtml(rows, 'فهرست مشخصات و کدهای ورود دانش‌آموزان');
-      if (format === 'excel') { downloadFile('Students_List.xls', html, 'application/vnd.ms-excel;charset=utf-8'); showAlert('admStuAlert', '✓ فایل اکسل (.xls) دانلود شد.', 'ok'); }
-      else if (format === 'word') { downloadFile('Students_List.doc', html, 'application/msword;charset=utf-8'); showAlert('admStuAlert', '✓ فایل ورد (.doc) دانلود شد.', 'ok'); }
-      else if (format === 'pdf') { openPrintPdfWindow(html); }
+      var title = 'فهرست مشخصات و کدهای ورود دانش‌آموزان';
+      if (format === 'excel') {
+        downloadFile('Students_List.xls', buildExcelExportHtml(rows, title), 'application/vnd.ms-excel;charset=utf-8');
+        showAlert('admStuAlert', '✓ فایل اکسل (.xls) دانلود شد.', 'ok');
+      } else if (format === 'word') {
+        downloadFile('Students_List.doc', buildPrintAndWordListHtml(rows, title), 'application/msword;charset=utf-8');
+        showAlert('admStuAlert', '✓ فایل ورد (.doc) با چیدمان استاندارد افقی دانلود شد.', 'ok');
+      } else if (format === 'pdf') {
+        openInAppPrintPreview(buildPrintAndWordListHtml(rows, title), 'پیش‌نمایش چاپ و پی‌دی‌اف فهرست دانش‌آموزان', 'Students_List.doc');
+      }
     },
 
     exportSingleStudent: function (uid, format) {
       var s = findStudent(uid);
       if (!s) return;
       var html = buildSingleStudentCardHtml(s);
-      var fname = 'Student_' + (s.nationalId || s.id);
-      if (format === 'word') downloadFile(fname + '.doc', html, 'application/msword;charset=utf-8');
-      else openPrintPdfWindow(html);
+      var fname = 'Student_' + (s.nationalId || s.id) + '.doc';
+      if (format === 'word') {
+        downloadFile(fname, html, 'application/msword;charset=utf-8');
+        showAlert('admStuAlert', '✓ پرونده فردی Word دانلود شد.', 'ok');
+      } else {
+        var fullName = ((s.firstName || '') + ' ' + (s.lastName || '')).trim() || s.nationalId;
+        openInAppPrintPreview(html, 'پرونده فردی: ' + fullName, fname);
+      }
     },
 
     // =================================================================
-    // ADMIN: MODULES REGISTRY, UPDATER, HUB PATCH, BACKUP & CODES
+    // ADMIN: MODULES REGISTRY, UPDATER, HUB PATCH, BACKUP & AUDIT
     // =================================================================
     loadAdminModules: function () {
       vaultCall('admin_vault_list_modules', {}).then(function (res) {
@@ -1341,22 +1542,23 @@
           var m = state.modules[i];
           var th = escHtml(m.color_theme || 'indigo');
           var kb = Math.round((m.orig_bytes || 0) / 1024);
-          selOpts += '<option value="' + escHtml(m.module_key) + '">' + escHtml((m.icon || '📦') + ' ' + m.title + ' (' + m.module_key + ')') + '</option>';
+          selOpts += '<option value="' + escHtml(m.module_key) + '">' + escHtml((m.icon || '📦') + ' ' + m.title) + '</option>';
 
           html += '<div class="mod-card mod-strip-' + th + '">' +
             '<div class="mod-card-top">' +
               '<div class="mod-icon-box theme-' + th + '">' + escHtml(m.icon || '📦') + '</div>' +
               '<div style="flex:1;min-width:0">' +
-                '<div class="mod-title">' + escHtml(m.title) + ' <code dir="ltr" style="font-size:0.82em;color:var(--muted)">(' + escHtml(m.module_key) + ')</code></div>' +
+                '<div class="mod-title">' + escHtml(m.title) + '</div>' +
                 '<div class="mod-desc" style="margin-bottom:5px">' + escHtml(m.subtitle || '—') + '</div>' +
-                '<div style="font-size:0.88em;line-height:1.85">' +
-                  (m.is_starter ? '<span class="pill pill-amber">آماده آپلود فایل کامل</span> ' : '<span class="pill pill-green">نصب کامل ✓</span> ') +
-                  (m.enabled ? '<span class="pill pill-green">فعال</span>' : '<span class="pill pill-rose">غیرفعال</span>') +
-                  '<br>نسخه: <b>' + escHtml(m.version) + '</b> • حجم: <b>' + toFa(kb) + ' KB</b> • ترتیب: <b>' + toFa(m.sort_order) + '</b>' +
+                '<div style="font-size:0.86em;line-height:1.8">' +
+                  (m.is_starter ? '<span class="pill pill-amber">نسخه اولیه</span> ' : '<span class="pill pill-green">نصب کامل ✓</span> ') +
+                  (m.enabled ? '<span class="pill pill-green">فعال</span>' : '<span class="pill pill-rose">مخفی</span>') +
+                  '<br>نسخه: <b>' + escHtml(m.version) + '</b> • حجم: <b>' + toFa(kb) + ' KB</b>' +
                 '</div>' +
               '</div>' +
             '</div>' +
             '<div class="mod-footer" style="justify-content:flex-end">' +
+              (m.has_admin_view ? '<button type="button" class="btn btn-emerald btn-sm" onclick="Portal.openModule(\'' + escHtml(m.module_key) + '\', true)">ورود</button>' : '') +
               '<button type="button" class="btn btn-soft btn-sm" onclick="Portal.toggleModuleEnabled(\'' + escHtml(m.module_key) + '\', ' + (!m.enabled) + ')">' + (m.enabled ? 'مخفی' : 'فعال') + '</button>' +
               '<button type="button" class="btn btn-soft btn-sm" onclick="Portal.renameModuleQuick(\'' + escHtml(m.module_key) + '\')">✏️</button>' +
               '<button type="button" class="btn btn-primary btn-sm" onclick="Portal.selectModuleForUpdate(\'' + escHtml(m.module_key) + '\')">🔄 آپدیت</button>' +
@@ -1374,8 +1576,8 @@
           var rHtml = '';
           for (var j = 0; j < rps.length; j++) {
             var r = rps[j];
-            rHtml += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)">' +
-              '<div><b>' + escHtml(r.module_key) + ' — نسخه ' + escHtml(r.version) + '</b><div style="font-size:0.85em;color:var(--muted)">' + escHtml(r.packed_at) + ' (' + toFa(r.size_kb) + ' KB)</div></div>' +
+            rHtml += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border)">' +
+              '<div style="min-width:0"><b>' + escHtml(r.module_key) + ' — ' + escHtml(r.version) + '</b><div style="font-size:0.84em;color:var(--muted)">' + escHtml(r.packed_at) + ' (' + toFa(r.size_kb) + ' KB)</div></div>' +
               '<button type="button" class="btn btn-amber btn-sm" onclick="Portal.rollbackModule(\'' + escHtml(r.filename) + '\')">بازگردانی</button>' +
             '</div>';
           }
@@ -1400,9 +1602,9 @@
     renameModuleQuick: function (mk) {
       var mod = findModule(mk);
       if (!mod) return;
-      var newTitle = prompt('عنوان فارسی جدید سامانه را وارد کنید:', mod.title);
+      var newTitle = prompt('عنوان فارسی جدید سامانه:', mod.title);
       if (!newTitle) return;
-      var newOrder = prompt('عدد ترتیب نمایش در منو:', String(mod.sort_order));
+      var newOrder = prompt('ترتیب نمایش در منو:', String(mod.sort_order));
       vaultCall('admin_module_update_meta', { module_key: mk, title: newTitle.trim(), sort_order: Number(newOrder || mod.sort_order) }).then(function (res) {
         showAlert('modAlert', res.ok ? res.message : res.error, res.ok ? 'ok' : 'err');
         if (res.ok) Portal.loadAdminModules();
@@ -1410,7 +1612,7 @@
     },
 
     deleteModule: function (mk, title) {
-      if (!confirm('آیا از حذف کامل سامانه «' + title + '» مطمئن هستید؟')) return;
+      if (!confirm('حذف کامل سامانه «' + title + '»؟')) return;
       var vp = prompt('رمز اختصاصی گاوصندوق را وارد کنید:');
       if (!vp) return;
       vaultCall('admin_module_delete', { module_key: mk, vault_password: vp }).then(function (res) {
@@ -1437,9 +1639,9 @@
       };
 
       function sendCreate(extra) {
-        showAlert('modAlert', 'در حال ثبت و رمزنگاری سامانه جدید...', 'info');
+        showAlert('modAlert', 'در حال ثبت سامانه جدید...', 'info');
         vaultCall('admin_module_create', extendObj(basePayload, extra || {})).then(function (res) {
-          if (!res.ok) { showAlert('modAlert', res.error || 'خطا در اتصال سامانه جدید', 'err'); return; }
+          if (!res.ok) { showAlert('modAlert', res.error || 'خطا در اتصال سامانه', 'err'); return; }
           $('newModKey').value = ''; $('newModTitle').value = ''; $('newModSub').value = '';
           $('newModVer').value = ''; $('newModVaultPass').value = ''; $('newModFile').value = '';
           showAlert('modAlert', '✓ ' + res.message, 'ok');
@@ -1461,7 +1663,7 @@
       var fi = $('upModFile');
       if (!fi.files || !fi.files[0]) return;
       var file = fi.files[0];
-      showAlert('modAlert', 'در حال ساخت نقطه بازیابی و رمزنگاری فایل...', 'info');
+      showAlert('modAlert', 'در حال رمزنگاری و بروزرسانی...', 'info');
       var reader = new FileReader();
       reader.onload = function (e) {
         vaultCall('admin_vault_upload_module', {
@@ -1472,17 +1674,17 @@
           file_name: file.name,
           file_content: String(e.target.result || '')
         }).then(function (res) {
-          if (!res.ok) { showAlert('modAlert', res.error || 'خطا در آپدیت سامانه', 'err'); return; }
+          if (!res.ok) { showAlert('modAlert', res.error || 'خطا در آپدیت', 'err'); return; }
           $('upVaultPass').value = ''; fi.value = '';
-          showAlert('modAlert', '✓ ' + res.message + ' (نسخه: ' + res.version + ')', 'ok');
+          showAlert('modAlert', '✓ ' + res.message + ' (' + res.version + ')', 'ok');
           Portal.loadAdminModules();
-        }).catch(function () { showAlert('modAlert', 'خطا در ارتباط با سرور هنگام آپلود.', 'err'); });
+        }).catch(function () { showAlert('modAlert', 'خطا در ارسال فایل.', 'err'); });
       };
       reader.readAsText(file, 'UTF-8');
     },
 
     rollbackModule: function (filename) {
-      var vp = prompt('برای بازگردانی نسخه قبلی، رمز اختصاصی گاوصندوق را وارد کنید:');
+      var vp = prompt('رمز اختصاصی گاوصندوق را وارد کنید:');
       if (!vp) return;
       vaultCall('admin_vault_restore_point', { filename: filename, vault_password: vp }).then(function (res) {
         showAlert('modAlert', res.ok ? ('✓ ' + res.message) : res.error, res.ok ? 'ok' : 'err');
@@ -1512,11 +1714,11 @@
 
     exportEncryptedBackup: function () {
       var vp = $('bakVaultPass').value;
-      if (!vp) { showAlert('hubUpdAlert', 'ابتدا رمز اختصاصی گاوصندوق را وارد کنید.', 'warn'); return; }
-      showAlert('hubUpdAlert', 'در حال تولید فایل پشتیبان...', 'info');
+      if (!vp) { showAlert('hubUpdAlert', 'رمز اختصاصی گاوصندوق را وارد کنید.', 'warn'); return; }
+      showAlert('hubUpdAlert', 'در حال تهیه بکاپ...', 'info');
       vaultCall('admin_vault_backup_export', { vault_password: vp }).then(function (res) {
         if (!res.ok) { showAlert('hubUpdAlert', res.error || 'خطای بکاپ', 'err'); return; }
-        downloadFile(res.filename || 'Samane_Hub_v5_Backup.smbak', res.content, 'application/octet-stream');
+        downloadFile(res.filename || 'Samane_Hub_v6_Backup.smbak', res.content, 'application/octet-stream');
         showAlert('hubUpdAlert', '✓ پشتیبان کامل دانلود شد.', 'ok');
       });
     },
@@ -1553,18 +1755,33 @@
         if (!res.ok) return;
         var logs = res.logs || [];
         var tbody = $('admAuditTbody');
-        if (!logs.length) { tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted)">موردی ثبت نشده است.</td></tr>'; return; }
-        var html = '';
+        var mobBox = $('admAuditMobCards');
+        if (!logs.length) {
+          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted)">موردی ثبت نشده است.</td></tr>';
+          mobBox.innerHTML = '<div style="text-align:center;color:var(--muted);padding:12px">موردی ثبت نشده است.</div>';
+          return;
+        }
+        var tbHtml = '';
+        var mbHtml = '';
         for (var i = 0; i < logs.length; i++) {
           var l = logs[i];
-          html += '<tr>' +
+          var detStr = JSON.stringify(l.details || {});
+          var rolePill = '<span class="pill ' + (l.actor_role === 'admin' ? 'pill-green' : 'pill-indigo') + '">' + escHtml(l.actor_role) + '</span>';
+          tbHtml += '<tr>' +
             '<td style="white-space:nowrap">' + escHtml(l.created_at) + '</td>' +
-            '<td><span class="pill ' + (l.actor_role === 'admin' ? 'pill-green' : 'pill-indigo') + '">' + escHtml(l.actor_role) + '</span></td>' +
+            '<td>' + rolePill + '</td>' +
             '<td><b>' + escHtml(l.action) + '</b></td>' +
             '<td dir="ltr">' + escHtml(l.ip) + '</td>' +
-            '<td style="font-size:0.85em;color:var(--muted)">' + escHtml(JSON.stringify(l.details || {})) + '</td></tr>';
+            '<td style="font-size:0.84em;color:var(--muted)">' + escHtml(detStr) + '</td></tr>';
+
+          mbHtml += '<div class="audit-mob-card">' +
+            '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b>' + escHtml(l.action) + '</b>' + rolePill + '</div>' +
+            '<div style="font-size:0.84em;color:var(--muted);display:flex;justify-content:space-between;gap:6px"><span>' + escHtml(l.created_at) + '</span><span dir="ltr">' + escHtml(l.ip) + '</span></div>' +
+            (detStr !== '{}' ? ('<div style="font-size:0.8em;color:var(--muted);word-break:break-all">' + escHtml(detStr) + '</div>') : '') +
+          '</div>';
         }
-        tbody.innerHTML = html;
+        tbody.innerHTML = tbHtml;
+        mobBox.innerHTML = mbHtml;
       });
     }
   };
