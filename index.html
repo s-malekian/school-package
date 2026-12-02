@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
   <link id="dynamicFontCss" rel="stylesheet" href="">
-  <link rel="stylesheet" href="assets/portal.css?v=8.1">
+  <link rel="stylesheet" href="assets/portal.css?v=8.2">
   <style id="hubRuntimeCustomCss"></style>
 </head>
 <body class="mode-light auto-compact-mobile density-normal fields-normal radius-rounded">
@@ -700,7 +700,6 @@
                 <label class="toggle-chip"><input type="checkbox" id="sec_text_select" onchange="Portal.updateSecurityScorePreview()"><span>جلوگیری از انتخاب و کپی متن (به‌جز کادرهای تایپ پاسخ)</span></label>
                 <label class="toggle-chip"><input type="checkbox" id="sec_devtools" onchange="Portal.updateSecurityScorePreview()"><span>تشخیص باز شدن DevTools ← تار و قفل صفحه + ثبت هشدار در لاگ</span></label>
                 <label class="toggle-chip"><input type="checkbox" id="sec_privacy_blur" onchange="Portal.updateSecurityScorePreview()"><span>تار کردن صفحه هنگام PrintScreen یا خروج موقت از تب</span></label>
-                <label class="toggle-chip"><input type="checkbox" id="sec_watermark" onchange="Portal.updateSecurityScorePreview()"><span>واترمارک محو و پویا (نام + کد ملی + تاریخ) روی پس‌زمینه</span></label>
                 <label class="toggle-chip"><input type="checkbox" id="sec_sandbox" onchange="Portal.updateSecurityScorePreview()"><span>اجرای سامانه‌های داخلی در محیط ایزوله (Iframe Sandbox)</span></label>
               </div>
 
@@ -850,12 +849,15 @@
   <!-- MODAL 2: IN-APP MOBILE-FRIENDLY PRINT & PDF PREVIEW MODAL -->
   <div id="printPreviewModal" class="modal-backdrop hidden" onclick="if(event.target===this) Portal.closePrintModal()">
     <div class="modal-box modal-print">
-      <div class="modal-hdr" style="margin-bottom:8px;padding-bottom:7px">
-        <strong id="printModalTitle" style="font-size:1em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">پیش‌نمایش چاپ / پی‌دی‌اف</strong>
-        <div style="display:flex;align-items:center;gap:5px;flex-shrink:0">
-          <button type="button" class="btn btn-pdf btn-sm" onclick="Portal.triggerIframePrint()">🖨️ چاپ / PDF</button>
-          <button type="button" class="btn btn-word btn-sm" onclick="Portal.downloadCurrentPrintAsWord()">📘 ورد</button>
+      <div class="print-modal-hdr">
+        <div class="print-modal-top">
+          <strong id="printModalTitle" style="font-size:1em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">پیش‌نمایش چاپ / پی‌دی‌اف</strong>
           <button type="button" class="modal-close" onclick="Portal.closePrintModal()">✕</button>
+        </div>
+        <div class="print-modal-actions">
+          <button type="button" class="btn btn-pdf btn-sm" onclick="Portal.triggerIframePrint()">🖨️ چاپ / PDF</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="Portal.openPrintInNewTab()" title="مناسب مرورگرهای موبایل">↗️ تب چاپ</button>
+          <button type="button" class="btn btn-word btn-sm" onclick="Portal.downloadCurrentPrintAsWord()">📘 ورد</button>
         </div>
       </div>
       <iframe id="printPreviewFrame" class="print-preview-frame" title="پیش‌نمایش چاپ"></iframe>
@@ -878,8 +880,8 @@
     </div>
   </div>
 
-  <script src="config.js?v=8.1"></script>
-  <script src="assets/security-shield.js?v=8.1"></script>
-  <script src="assets/portal.js?v=8.1"></script>
+  <script src="config.js?v=8.2"></script>
+  <script src="assets/security-shield.js?v=8.2"></script>
+  <script src="assets/portal.js?v=8.2"></script>
 </body>
 </html>

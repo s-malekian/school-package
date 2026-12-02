@@ -2,14 +2,12 @@
   'use strict';
 
   var activePolicy = null;
-  var activeWatermark = '';
   var reportCallback = null;
   var initialized = false;
   var devtoolsTimer = null;
   var lastReported = {};
   var devtoolsLocked = false;
   var privacyBlurred = false;
-  var wmObserver = null;
 
   function isEditableTarget(el) {
     if (!el) return false;
@@ -34,7 +32,6 @@
     st.textContent =
       'body.sm-shield-noselect, body.sm-shield-noselect * { -webkit-user-select: none !important; -moz-user-select: none !important; -ms-user-select: none !important; user-select: none !important; -webkit-touch-callout: none !important; }' +
       'body.sm-shield-noselect input, body.sm-shield-noselect textarea, body.sm-shield-noselect select, body.sm-shield-noselect option, body.sm-shield-noselect [contenteditable="true"] { -webkit-user-select: text !important; -moz-user-select: text !important; -ms-user-select: text !important; user-select: text !important; }' +
-      '#smShieldWatermark { position: fixed; inset: 0; pointer-events: none !important; z-index: 9998; background-repeat: repeat; opacity: 0.085; }' +
       '#smShieldOverlay { position: fixed; inset: 0; z-index: 2147483640; background: rgba(6, 11, 24, 0.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #f8fafc; display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; font-family: Vazirmatn, Tahoma, sans-serif; direction: rtl; }' +
       '#smShieldOverlay.show { display: flex !important; }' +
       '#smShieldOverlay .sm-sh-card { max-width: 390px; width: 100%; background: #0f172a; border: 1.5px solid rgba(251, 113, 133, 0.48); border-radius: 20px; padding: 22px 20px; box-shadow: 0 24px 60px rgba(0,0,0,0.75); }' +
@@ -86,37 +83,6 @@
     if (ov) ov.classList.remove('show');
   }
 
-  function removeWatermark() {
-    if (wmObserver) { try { wmObserver.disconnect(); } catch (e) {} wmObserver = null; }
-    var el = document.getElementById('smShieldWatermark');
-    if (el && el.parentNode) el.parentNode.removeChild(el);
-  }
-
-  function applyWatermark() {
-    removeWatermark();
-    if (!activePolicy || !activePolicy.student_watermark || !activeWatermark || !document.body) return;
-    var safeText = String(activeWatermark).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    var svg = '<svg xmlns="http://www.w3.org/2000/svg" width="300" height="190">' +
-      '<text x="150" y="95" text-anchor="middle" fill="#64748b" font-family="Tahoma, sans-serif" font-size="13" font-weight="700" transform="rotate(-24 150 95)">' + safeText + '</text>' +
-      '</svg>';
-    var dataUri = 'url("data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) + '")';
-
-    var div = document.createElement('div');
-    div.id = 'smShieldWatermark';
-    div.style.backgroundImage = dataUri;
-    document.body.appendChild(div);
-
-    // Anti-tamper observer: immediately restores watermark if removed via inspect
-    if (typeof MutationObserver !== 'undefined') {
-      wmObserver = new MutationObserver(function () {
-        if (activePolicy && activePolicy.student_watermark && activeWatermark && !document.getElementById('smShieldWatermark')) {
-          applyWatermark();
-        }
-      });
-      wmObserver.observe(document.body, { childList: true });
-    }
-  }
-
   function onContextMenu(e) {
     if (!activePolicy || !activePolicy.block_right_click) return;
     if (isEditableTarget(e.target)) return;
@@ -137,7 +103,6 @@
     var ctrl = !!(e.ctrlKey || e.metaKey);
     var shift = !!e.shiftKey;
 
-    // PrintScreen detection
     if (activePolicy.privacy_blur && (key === 'printscreen' || code === 44)) {
       privacyBlurred = true;
       showOverlay('🔒', 'محافظت از محرمانگی صفحه', 'تلاش برای ثبت تصویر صفحه شناسایی شد. این رویداد در تاریخچه امنیتی ثبت گردید.', true);
@@ -148,28 +113,24 @@
 
     if (!activePolicy.block_shortcuts) return;
 
-    // F12
     if (key === 'f12' || code === 123) {
       e.preventDefault();
       e.stopPropagation();
       reportEvent('shortcut_blocked');
       return;
     }
-    // Ctrl+Shift+I / J / C / K
     if (ctrl && shift && (key === 'i' || key === 'j' || key === 'c' || key === 'k' || code === 73 || code === 74 || code === 67)) {
       e.preventDefault();
       e.stopPropagation();
       reportEvent('shortcut_blocked');
       return;
     }
-    // Ctrl+U (View Source), Ctrl+S (Save Page), Ctrl+P (Print)
     if (ctrl && (key === 'u' || key === 's' || key === 'p' || code === 85 || code === 83 || code === 80)) {
       e.preventDefault();
       e.stopPropagation();
       reportEvent('shortcut_blocked');
       return;
     }
-    // Ctrl+C / Ctrl+A outside editable inputs
     if (ctrl && (key === 'c' || key === 'a' || code === 67 || code === 65) && !isEditableTarget(e.target)) {
       e.preventDefault();
       e.stopPropagation();
@@ -193,7 +154,6 @@
 
   function checkDevToolsLoop() {
     if (!activePolicy || !activePolicy.devtools_guard) return;
-    // Skip mobile phones to avoid false positives from virtual keyboards or browser toolbars
     var isDesktop = (window.screen && window.screen.width >= 920) && (window.outerWidth >= 900);
     if (!isDesktop) return;
 
@@ -224,13 +184,12 @@
   }
 
   window.SMShield = {
-    activate: function (policy, watermarkText, onReportFn) {
+    activate: function (policy, onReportFn) {
       if (!policy || typeof policy !== 'object') {
         this.deactivate();
         return;
       }
       activePolicy = policy;
-      activeWatermark = watermarkText || '';
       reportCallback = typeof onReportFn === 'function' ? onReportFn : null;
 
       ensureShieldStyle();
@@ -239,7 +198,6 @@
       if (document.body) {
         document.body.classList.toggle('sm-shield-noselect', !!activePolicy.block_text_select);
       }
-      applyWatermark();
 
       if (devtoolsTimer) { clearInterval(devtoolsTimer); devtoolsTimer = null; }
       if (activePolicy.devtools_guard) {
@@ -249,12 +207,10 @@
 
     deactivate: function () {
       activePolicy = null;
-      activeWatermark = '';
       devtoolsLocked = false;
       privacyBlurred = false;
       if (devtoolsTimer) { clearInterval(devtoolsTimer); devtoolsTimer = null; }
       if (document.body) document.body.classList.remove('sm-shield-noselect');
-      removeWatermark();
       hideOverlay();
     }
   };

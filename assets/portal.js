@@ -1,9 +1,9 @@
 (function () {
   'use strict';
 
-  var HUB_FRONTEND_VERSION = '8.1.0';
+  var HUB_FRONTEND_VERSION = '8.2.0';
   var SESSION_KEY = 'sm_gh_vault_session_v4';
-  var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v8_1';
+  var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v8_2';
 
   var FONT_CDN_MAP = {
     Vazirmatn: '',
@@ -80,7 +80,6 @@
     block_text_select: true,
     devtools_guard: true,
     privacy_blur: true,
-    student_watermark: true,
     iframe_sandbox_strict: true,
     global_session_not_before: 0
   };
@@ -587,8 +586,7 @@
   function applyClientSecurityShield() {
     if (!window.SMShield) return;
     if (state.user && state.user.role === 'student') {
-      var wm = (state.user.display_name || state.user.username || '') + ' • ' + toFa(state.user.nationalId || state.user.username || '') + ' • ' + (state.todayIran || '');
-      window.SMShield.activate(state.securityPolicy || DEFAULT_SECURITY_POLICY, wm, function (evtType) {
+      window.SMShield.activate(state.securityPolicy || DEFAULT_SECURITY_POLICY, function (evtType) {
         vaultCall('report_security_event', { event_type: evtType, module_key: state.currentModule || 'portal' }).catch(function () {});
       });
     } else {
@@ -1099,8 +1097,10 @@
         '<td>' + escHtml(s.notes || '—') + '</td>' +
       '</tr>';
     }
-    return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" lang="fa" dir="rtl"><head><meta charset="UTF-8"><title>' + escHtml(titleText) + '</title>' +
-      '<style>body{font-family:Tahoma,Arial,sans-serif;direction:rtl}table{border-collapse:collapse;width:100%}th,td{border:1px solid #cbd5e1;padding:6px;text-align:right;font-size:11pt}th{background:#1e1b4b;color:#ffffff;font-weight:bold}</style></head><body>' +
+    return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" lang="fa" dir="rtl"><head><meta charset="UTF-8">' +
+      '<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Students</x:Name><x:WorksheetOptions><x:DisplayRightToLeft/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->' +
+      '<title>' + escHtml(titleText) + '</title>' +
+      '<style>html,body{color-scheme:light;background:#ffffff;color:#0f172a;font-family:Tahoma,Arial,sans-serif;direction:rtl}table{border-collapse:collapse;width:100%}th,td{border:1px solid #cbd5e1;padding:6px;text-align:right;font-size:11pt;color:#0f172a}th{background:#1e1b4b;color:#ffffff;font-weight:bold}</style></head><body>' +
       '<table><thead><tr><th>ردیف</th><th>کد ملی</th><th>نام</th><th>نام خانوادگی</th><th>نام پدر</th><th>تاریخ تولد</th><th>پایه</th><th>رشته</th><th>کلاس</th><th>تماس دانش‌آموز</th><th>تماس ولی</th><th>محل سکونت</th><th>معدل</th><th>سامانه‌های مجاز</th><th>وضعیت</th><th>تعداد ورود</th><th>آخرین ورود</th><th>تعداد خروج</th><th>آخرین خروج</th><th>یادداشت</th></tr></thead><tbody>' + trs + '</tbody></table></body></html>';
   }
 
@@ -1148,8 +1148,10 @@
         '@page Section1 { size: 29.7cm 21.0cm; mso-page-orientation: landscape; margin: 1.0cm; }' +
         'div.Section1 { page: Section1; }' +
         '@page { size: A4 landscape; margin: 10mm; }' +
+        'html, body { color-scheme: light !important; background: #ffffff !important; color: #0f172a !important; }' +
         '* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }' +
-        'body { font-family: "Vazirmatn", Tahoma, Arial, sans-serif; direction: rtl; background: #ffffff; color: #0f172a; margin: 0; padding: 12px; font-size: 10.5px; }' +
+        'body { font-family: "Vazirmatn", Tahoma, Arial, sans-serif; direction: rtl; margin: 0; padding: 12px; font-size: 11px; }' +
+        '@media screen and (max-width: 640px) { body { padding: 8px; font-size: 10px; } .Section1 { overflow-x: auto; } table { min-width: 680px; } }' +
         '.doc-hdr { border-bottom: 2px solid #1e1b4b; padding-bottom: 7px; margin-bottom: 10px; text-align: center; }' +
         '.doc-hdr h1 { margin: 0 0 3px; font-size: 14.5px; color: #1e1b4b; }' +
         '.doc-meta { font-size: 10px; color: #475569; }' +
@@ -1190,7 +1192,7 @@
 
     return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="fa" dir="rtl"><head><meta charset="UTF-8"><title>پرونده ' + escHtml(fullName) + '</title>' +
       '<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet"/>' +
-      '<style>@page Section1{size:21.0cm 29.7cm;margin:1.5cm}div.Section1{page:Section1}@page{size:A4 portrait;margin:14mm}*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}body{font-family:"Vazirmatn",Tahoma,Arial,sans-serif;direction:rtl;background:#fff;color:#0f172a;margin:0;padding:14px;font-size:12px}.card-frame{max-width:720px;margin:0 auto;border:2px solid #1e1b4b;border-radius:12px;padding:18px}.hdr{background:#1e1b4b;color:#fff;padding:12px 16px;border-radius:8px;text-align:center;margin-bottom:14px}.hdr h1{margin:0 0 3px;font-size:16px}.hdr div{font-size:11px;opacity:.9}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #cbd5e1;padding:8px 9px;text-align:right;vertical-align:middle;word-wrap:break-word;line-height:1.7}th{background:#f1f5f9;color:#1e293b;font-weight:bold;font-size:11px}</style></head><body><div class="Section1"><div class="card-frame">' +
+      '<style>@page Section1{size:21.0cm 29.7cm;margin:1.5cm}div.Section1{page:Section1}@page{size:A4 portrait;margin:14mm}html,body{color-scheme:light!important;background:#ffffff!important;color:#0f172a!important}*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}body{font-family:"Vazirmatn",Tahoma,Arial,sans-serif;direction:rtl;margin:0;padding:14px;font-size:12.5px}.card-frame{max-width:720px;margin:0 auto;border:2px solid #1e1b4b;border-radius:12px;padding:18px;background:#ffffff}.hdr{background:#1e1b4b;color:#ffffff;padding:12px 16px;border-radius:8px;text-align:center;margin-bottom:14px}.hdr h1{margin:0 0 3px;font-size:16px;color:#ffffff}.hdr div{font-size:11.5px;opacity:.92;color:#e2e8f0}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #cbd5e1;padding:8px 9px;text-align:right;vertical-align:middle;word-wrap:break-word;line-height:1.7;color:#0f172a}th{background:#f1f5f9;color:#1e293b;font-weight:bold;font-size:11.5px}@media screen and (max-width:560px){body{padding:8px;font-size:11.5px}.card-frame{padding:10px}th,td{padding:6px 5px;font-size:11px}}</style></head><body><div class="Section1"><div class="card-frame">' +
       '<div class="hdr"><h1>پرونده مشخصات دانش‌آموز</h1><div>' + escHtml(appName) + ' • ' + escHtml(state.todayIran || '') + '</div></div>' +
       '<table><tbody>' + trs + '</tbody></table></div></div></body></html>';
   }
@@ -1263,12 +1265,37 @@
     triggerIframePrint: function () {
       var frame = $('printPreviewFrame');
       if (frame && frame.contentWindow) {
-        try { frame.contentWindow.focus(); frame.contentWindow.print(); return; } catch (e) {}
+        try {
+          frame.contentWindow.focus();
+          frame.contentWindow.print();
+          return;
+        } catch (e) {}
       }
+      Portal.openPrintInNewTab();
+    },
+
+    openPrintInNewTab: function () {
+      if (!state.lastPrintHtml) return;
+      var autoBar = '<div class="no-print" style="position:sticky;top:0;z-index:50;background:#1e1b4b;color:#fff;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-family:Vazirmatn,Tahoma,sans-serif;direction:rtl;margin-bottom:10px;border-radius:10px">' +
+        '<span style="font-size:12.5px;font-weight:800">صفحه آماده چاپ و ذخیره PDF</span>' +
+        '<button onclick="window.print()" style="border:none;border-radius:8px;padding:7px 14px;background:#10b981;color:#fff;font-family:inherit;font-weight:800;font-size:12.5px;cursor:pointer">🖨️ چاپ / ذخیره PDF</button>' +
+      '</div><style>@media print{.no-print{display:none!important}}</style>';
+      var printable = state.lastPrintHtml.replace('<body>', '<body>' + autoBar);
+      try {
+        var blob = new Blob([printable], { type: 'text/html;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var w = window.open(url, '_blank');
+        if (w) {
+          setTimeout(function () { try { URL.revokeObjectURL(url); } catch (e) {} }, 60000);
+          return;
+        }
+      } catch (e) {}
       var win = window.open('', '_blank');
       if (win) {
-        win.document.open(); win.document.write(state.lastPrintHtml || ''); win.document.close();
-        win.focus(); setTimeout(function () { try { win.print(); } catch (e) {} }, 300);
+        win.document.open(); win.document.write(printable); win.document.close();
+        win.focus();
+      } else {
+        alert('لطفاً اجازه باز شدن پنجره جدید (Pop-up) را بدهید یا از دکمه «📘 ورد» استفاده کنید.');
       }
     },
 
@@ -1415,7 +1442,8 @@
         if (!res || !res.ok) {
           $('iframeSyncBadge').className = 'pill pill-rose hide-xs';
           $('iframeSyncBadge').textContent = '⚠️ خطا';
-          $('moduleIframe').srcdoc = '<div dir="rtl" style="font-family:Tahoma;padding:24px;text-align:center;color:#991b1b">' + escHtml((res && res.error) || 'خطای دسترسی') + '</div>';
+          var isDk = (state.theme === 'dark');
+          $('moduleIframe').srcdoc = '<!DOCTYPE html><html lang="fa" dir="rtl"><body style="margin:0;padding:28px;font-family:Vazirmatn,Tahoma,sans-serif;text-align:center;background:' + (isDk ? '#070c1b' : '#f8fafc') + ';color:' + (isDk ? '#fda4af' : '#991b1b') + '"><div style="max-width:420px;margin:20px auto;padding:18px;border-radius:14px;border:1px solid ' + (isDk ? 'rgba(251,113,133,0.4)' : '#fecdd3') + ';background:' + (isDk ? '#0f172a' : '#fff1f2') + '">' + escHtml((res && res.error) || 'خطای دسترسی') + '</div></body></html>';
           return;
         }
         $('moduleIframe').srcdoc = res.html;
@@ -1618,7 +1646,6 @@
       $('sec_text_select').checked = !!sp.block_text_select;
       $('sec_devtools').checked = !!sp.devtools_guard;
       $('sec_privacy_blur').checked = !!sp.privacy_blur;
-      $('sec_watermark').checked = !!sp.student_watermark;
       $('sec_sandbox').checked = !!sp.iframe_sandbox_strict;
       Portal.updateSecurityScorePreview();
     },
@@ -1638,7 +1665,6 @@
         block_text_select: $('sec_text_select').checked,
         devtools_guard: $('sec_devtools').checked,
         privacy_blur: $('sec_privacy_blur').checked,
-        student_watermark: $('sec_watermark').checked,
         iframe_sandbox_strict: $('sec_sandbox').checked
       };
     },
@@ -1657,8 +1683,7 @@
       if (s.block_text_select) score += 3;
       if (s.devtools_guard) score += 3;
       if (s.privacy_blur) score += 2;
-      if (s.student_watermark) score += 2;
-      if (s.iframe_sandbox_strict) score += 2;
+      if (s.iframe_sandbox_strict) score += 4;
       if (score > 100) score = 100;
       var level = score >= 90 ? 'فوق‌امنیتی' : (score >= 75 ? 'بسیار بالا' : 'متوسط');
       if ($('secScoreBadge')) $('secScoreBadge').textContent = 'امتیاز امنیتی: ' + toFa(score) + '٪ (' + level + ')';

@@ -110,7 +110,7 @@
   window.addEventListener('beforeunload', function () { if (autoSaveEnabled) pushToParent(false); });
 
   var sdk = {
-    hubVersion: ctx.hub_version || '8.1.0',
+    hubVersion: ctx.hub_version || '8.2.0',
     moduleKey: ctx.module_key,
     moduleVersion: ctx.module_version,
     context: ctx,
@@ -199,7 +199,7 @@
 
     // Activate Student Security Shield inside embedded module automatically!
     if (!ctx.as_admin && ctx.security_policy && window.SMShield) {
-      window.SMShield.activate(ctx.security_policy, ctx.watermark_text || '', function (evtType) {
+      window.SMShield.activate(ctx.security_policy, function (evtType) {
         postToParent('security_event', { event_type: evtType, module_key: ctx.module_key });
       });
     }
