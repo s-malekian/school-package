@@ -1,5 +1,5 @@
 /* =====================================================================
- * Samane Cloud Hub v8.2 — Harmonized Proportional Scaling, Mobile Header Fix & Full Light/Dark Audit — Zero-Horizontal-Scroll, Ultra-Compact Mobile
+ * Samane Cloud Hub v8.3 — Harmonized Proportional Scaling, Mobile Header Fix & Full Light/Dark Audit — Zero-Horizontal-Scroll, Ultra-Compact Mobile
  * + Razor-Thin Vertical Scrollbar + 100% Light & Dark Mode Verified
  * ===================================================================== */
 :root {
@@ -1715,4 +1715,109 @@ body.mode-dark .switch-pill {
   align-items: center;
   gap: 6px;
   flex-wrap: wrap;
+}
+
+
+/* =====================================================================
+ * V8.3 INLINE LIVE STATUS BADGE (SPINNER / GREEN CHECK / RED CROSS)
+ * + PASSWORD VISIBILITY EYE WRAP (LIGHT + DARK + MOBILE VERIFIED)
+ * ===================================================================== */
+.inline-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+.inline-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  font-size: 0.88em;
+  font-weight: 800;
+  line-height: 1.5;
+  max-width: 100%;
+  word-break: break-word;
+  animation: smFadeIn 0.18s ease;
+}
+.inline-status.is-loading {
+  background: var(--accent-soft);
+  border: 1.5px solid rgba(99, 102, 241, 0.45);
+  color: var(--accent);
+}
+.inline-status.is-ok {
+  background: var(--emerald-soft);
+  border: 1.5px solid rgba(16, 185, 129, 0.55);
+  color: var(--emerald);
+}
+.inline-status.is-err {
+  background: var(--rose-soft);
+  border: 1.5px solid rgba(244, 63, 94, 0.55);
+  color: var(--rose);
+}
+.sm-spin-ico {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  border: 2.5px solid currentColor;
+  border-top-color: transparent;
+  display: inline-block;
+  flex-shrink: 0;
+  animation: smSpin 0.72s linear infinite;
+}
+.sm-st-ico {
+  font-size: 1.15em;
+  line-height: 1;
+  flex-shrink: 0;
+}
+@keyframes smSpin {
+  to { transform: rotate(360deg); }
+}
+@keyframes smFadeIn {
+  from { opacity: 0; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.pw-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.pw-wrap input {
+  padding-left: 38px !important;
+}
+.pw-eye {
+  position: absolute;
+  left: 6px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+  font-size: 15px;
+  padding: 4px 6px;
+  border-radius: 7px;
+  line-height: 1;
+}
+.pw-eye:hover {
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+@media (max-width: 640px) {
+  .inline-action-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .inline-action-row .btn {
+    width: 100%;
+  }
+  .inline-status {
+    width: 100%;
+    justify-content: center;
+    padding: 8px 10px;
+    font-size: 0.9em;
+  }
 }

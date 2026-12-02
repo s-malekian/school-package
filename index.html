@@ -12,7 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
   <link id="dynamicFontCss" rel="stylesheet" href="">
-  <link rel="stylesheet" href="assets/portal.css?v=8.2">
+  <link rel="stylesheet" href="assets/portal.css?v=8.3">
   <style id="hubRuntimeCustomCss"></style>
 </head>
 <body class="mode-light auto-compact-mobile density-normal fields-normal radius-rounded">
@@ -517,8 +517,8 @@
             <h2 class="card-title">➕ اتصال سامانه جدید</h2>
             <form onsubmit="Portal.createNewModule(event)">
               <div class="grid-3" style="margin-bottom:10px">
-                <div class="field"><label>شناسه انگلیسی <span class="req">*</span></label><input type="text" id="newModKey" dir="ltr" required placeholder="exam_builder"></div>
-                <div class="field"><label>عنوان فارسی <span class="req">*</span></label><input type="text" id="newModTitle" required placeholder="آزمون‌ساز هوشمند"></div>
+                <div class="field"><label>عنوان فارسی سامانه <span class="req">*</span></label><input type="text" id="newModTitle" required placeholder="مثلاً: آزمون‌ساز هوشمند"></div>
+                <div class="field"><label>شناسه انگلیسی (اختیاری — خودکار ساخته می‌شود)</label><input type="text" id="newModKey" dir="ltr" placeholder="خالی بگذارید تا خودکار ساخته شود"></div>
                 <div class="field">
                   <label>آیکون و رنگ</label>
                   <div style="display:flex;gap:6px">
@@ -537,7 +537,13 @@
               </div>
               <div class="grid-2" style="margin-bottom:10px">
                 <div class="field"><label>فایل HTML (اختیاری)</label><input type="file" id="newModFile" accept=".html,.htm,.smvault"></div>
-                <div class="field"><label>رمز گاوصندوق <span class="req">*</span></label><input type="password" id="newModVaultPass" required placeholder="رمز گاوصندوق..."></div>
+                <div class="field">
+                  <label>رمز گاوصندوق (یا کد مدیریت) <span class="req">*</span></label>
+                  <div class="pw-wrap">
+                    <input type="password" id="newModVaultPass" required placeholder="رمز گاوصندوق یا کد مدیریت...">
+                    <button type="button" class="pw-eye" onclick="Portal.toggleFieldEye('newModVaultPass', this)" title="نمایش/مخفی">👁️</button>
+                  </div>
+                </div>
               </div>
               <div style="margin-bottom:10px;font-size:0.9em;font-weight:700">
                 <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="newModHasAdm" checked> دارای نمای مدیریت مجزا</label>
@@ -549,7 +555,10 @@
                   <input type="text" id="fm_hide" dir="ltr" placeholder="btnSwitchAdmin, headerModeSwitcher">
                 </div>
               </details>
-              <button type="submit" class="btn btn-emerald btn-sm">➕ ثبت و اتصال سامانه</button>
+              <div class="inline-action-row">
+                <button type="submit" id="btnCreateModSubmit" class="btn btn-emerald btn-sm">➕ ثبت و اتصال سامانه</button>
+                <span id="newModInlineStatus" class="inline-status hidden"></span>
+              </div>
             </form>
           </div>
 
@@ -559,13 +568,22 @@
               <div class="grid-3" style="margin-bottom:10px">
                 <div class="field"><label>سامانه مقصد</label><select id="upModKey" required></select></div>
                 <div class="field"><label>شماره نسخه</label><input type="text" id="upModVer" placeholder="v41.6 یا v34.2"></div>
-                <div class="field"><label>رمز گاوصندوق <span class="req">*</span></label><input type="password" id="upVaultPass" required placeholder="رمز گاوصندوق..."></div>
+                <div class="field">
+                  <label>رمز گاوصندوق (یا کد مدیریت) <span class="req">*</span></label>
+                  <div class="pw-wrap">
+                    <input type="password" id="upVaultPass" required placeholder="رمز گاوصندوق یا کد مدیریت...">
+                    <button type="button" class="pw-eye" onclick="Portal.toggleFieldEye('upVaultPass', this)" title="نمایش/مخفی">👁️</button>
+                  </div>
+                </div>
               </div>
               <div class="grid-2" style="margin-bottom:10px">
                 <div class="field"><label>فایل سامانه (.html / .smvault) <span class="req">*</span></label><input type="file" id="upModFile" accept=".html,.htm,.smvault" required></div>
                 <div class="field"><label>توضیحات بروزرسانی</label><input type="text" id="upModNotes" placeholder="نصب نسخه جدید..."></div>
               </div>
-              <button type="submit" class="btn btn-primary btn-sm">🛡️ رمزنگاری و بروزرسانی</button>
+              <div class="inline-action-row">
+                <button type="submit" id="btnUpdateModSubmit" class="btn btn-primary btn-sm">🛡️ رمزنگاری و بروزرسانی</button>
+                <span id="upModInlineStatus" class="inline-status hidden"></span>
+              </div>
             </form>
           </div>
 
@@ -616,18 +634,18 @@
                   <label style="display:flex;align-items:center;gap:7px;font-size:0.88em;font-weight:800;margin-bottom:9px;color:var(--amber);cursor:pointer">
                     <input type="checkbox" id="hpMaint"> 🛠️ حالت تعمیر و نگهداری (قفل موقت ورود دانش‌آموز)
                   </label>
-                  <div class="field" style="margin-bottom:9px"><label>رمز گاوصندوق <span class="req">*</span></label><input type="password" id="hpVaultPass" required placeholder="رمز گاوصندوق..."></div>
-                  <button type="submit" class="btn btn-emerald btn-sm" style="width:100%">⚡ اعمال فوری</button>
+                  <div class="field" style="margin-bottom:9px"><label>رمز گاوصندوق (یا کد مدیریت) <span class="req">*</span></label><div class="pw-wrap"><input type="password" id="hpVaultPass" required placeholder="رمز گاوصندوق یا کد مدیریت..."><button type="button" class="pw-eye" onclick="Portal.toggleFieldEye('hpVaultPass', this)">👁️</button></div></div>
+                  <div class="inline-action-row"><button type="submit" id="btnHubPatchSubmit" class="btn btn-emerald btn-sm" style="width:100%">⚡ اعمال فوری</button><span id="hpInlineStatus" class="inline-status hidden"></span></div>
                 </form>
               </div>
 
               <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:13px">
                 <h3 class="card-title">💾 بکاپ و بازیابی ابری (.smbak)</h3>
                 <p class="card-sub">تمامی پرونده‌ها، آمار ورود/خروج، دسترسی‌ها، پوسته و سامانه‌ها رمزنگاری و ذخیره می‌شوند.</p>
-                <div class="field" style="margin-bottom:9px"><label>رمز گاوصندوق <span class="req">*</span></label><input type="password" id="bakVaultPass" placeholder="رمز گاوصندوق..."></div>
+                <div class="field" style="margin-bottom:9px"><label>رمز گاوصندوق (یا کد مدیریت) <span class="req">*</span></label><div class="pw-wrap"><input type="password" id="bakVaultPass" placeholder="رمز گاوصندوق یا کد مدیریت..."><button type="button" class="pw-eye" onclick="Portal.toggleFieldEye('bakVaultPass', this)">👁️</button></div></div>
                 <button type="button" class="btn btn-primary btn-sm" style="width:100%;margin-bottom:12px" onclick="Portal.exportEncryptedBackup()">⬇️ دانلود بکاپ کامل از فضای ابری</button>
                 <div class="field" style="margin-bottom:8px"><label>فایل پشتیبان (.smbak)</label><input type="file" id="bakRestoreFile" accept=".smbak"></div>
-                <button type="button" class="btn btn-amber btn-sm" style="width:100%" onclick="Portal.restoreEncryptedBackup()">⬆️ بازیابی دیتابیس ابری</button>
+                <div class="inline-action-row"><button type="button" class="btn btn-amber btn-sm" style="width:100%" onclick="Portal.restoreEncryptedBackup()">⬆️ بازیابی دیتابیس ابری</button><span id="bakInlineStatus" class="inline-status hidden"></span></div>
               </div>
             </div>
           </div>
@@ -736,7 +754,7 @@
                 </div>
                 <div class="field" style="margin-bottom:9px"><label>کد فعلی <span class="req">*</span></label><input type="password" id="chgPassCur" required placeholder="کد فعلی..."></div>
                 <div class="field" style="margin-bottom:11px"><label>کد جدید <span class="req">*</span></label><input type="password" id="chgPassNew" required placeholder="حداقل ۵ کاراکتر..."></div>
-                <button type="submit" class="btn btn-amber btn-sm" style="width:100%">ثبت کد جدید</button>
+                <div class="inline-action-row"><button type="submit" id="btnChgPassSubmit" class="btn btn-amber btn-sm" style="width:100%">ثبت کد جدید</button><span id="passInlineStatus" class="inline-status hidden"></span></div>
               </form>
             </div>
 
@@ -880,8 +898,8 @@
     </div>
   </div>
 
-  <script src="config.js?v=8.2"></script>
-  <script src="assets/security-shield.js?v=8.2"></script>
-  <script src="assets/portal.js?v=8.2"></script>
+  <script src="config.js?v=8.3"></script>
+  <script src="assets/security-shield.js?v=8.3"></script>
+  <script src="assets/portal.js?v=8.3"></script>
 </body>
 </html>

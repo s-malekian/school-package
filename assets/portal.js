@@ -1,9 +1,9 @@
 (function () {
   'use strict';
 
-  var HUB_FRONTEND_VERSION = '8.2.0';
+  var HUB_FRONTEND_VERSION = '8.3.0';
   var SESSION_KEY = 'sm_gh_vault_session_v4';
-  var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v8_2';
+  var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v8_3';
 
   var FONT_CDN_MAP = {
     Vazirmatn: '',
@@ -240,6 +240,26 @@
     el.className = 'alert alert-' + (type || 'info');
     el.textContent = msg;
     el.classList.remove('hidden');
+  }
+
+  function setInlineStatus(elId, mode, msg) {
+    var el = $(elId);
+    if (!el) return;
+    if (!mode || !msg) {
+      el.className = 'inline-status hidden';
+      el.innerHTML = '';
+      return;
+    }
+    if (mode === 'loading') {
+      el.className = 'inline-status is-loading';
+      el.innerHTML = '<span class="sm-spin-ico"></span><span>' + escHtml(msg) + '</span>';
+    } else if (mode === 'ok') {
+      el.className = 'inline-status is-ok';
+      el.innerHTML = '<span class="sm-st-ico">✅</span><span>' + escHtml(msg) + '</span>';
+    } else {
+      el.className = 'inline-status is-err';
+      el.innerHTML = '<span class="sm-st-ico">❌</span><span>' + escHtml(msg) + '</span>';
+    }
   }
 
   function vaultCall(action, payload, opts) {
@@ -1244,6 +1264,13 @@
       if (!inp) return;
       if (inp.type === 'password') { inp.type = 'text'; if (btn) btn.textContent = '🙈'; }
       else { inp.type = 'password'; if (btn) btn.textContent = '👁️'; }
+    },
+
+    toggleFieldEye: function (inputId, btnEl) {
+      var inp = $(inputId);
+      if (!inp) return;
+      if (inp.type === 'password') { inp.type = 'text'; if (btnEl) btnEl.textContent = '🙈'; }
+      else { inp.type = 'password'; if (btnEl) btnEl.textContent = '👁️'; }
     },
 
     installPwa: function () {
@@ -2274,10 +2301,11 @@
 
     createNewModule: function (ev) {
       ev.preventDefault();
+      var btn = $('btnCreateModSubmit');
       var hideRaw = ($('fm_hide').value || '').trim();
       var hideArr = hideRaw ? hideRaw.split(/[,\s،]+/).filter(Boolean) : [];
       var basePayload = {
-        module_key: $('newModKey').value.trim().toLowerCase(),
+        module_key: toEn($('newModKey').value.trim()).toLowerCase(),
         title: $('newModTitle').value.trim(),
         subtitle: $('newModSub').value.trim(),
         icon: $('newModIcon').value.trim() || '📦',
@@ -2285,26 +2313,36 @@
         sort_order: Number($('newModOrder').value || 10),
         version: $('newModVer').value.trim(),
         has_admin_view: $('newModHasAdm').checked,
-        vault_password: $('newModVaultPass').value,
+        vault_password: toEn($('newModVaultPass').value).trim(),
         hide_for_student: hideArr
       };
 
       function sendCreate(extra) {
-        showAlert('modAlert', 'در حال ثبت سامانه جدید...', 'info');
+        if (btn) btn.disabled = true;
+        setInlineStatus('newModInlineStatus', 'loading', 'در حال ثبت و اتصال سامانه...');
         vaultCall('admin_module_create', extendObj(basePayload, extra || {})).then(function (res) {
-          if (!res.ok) { showAlert('modAlert', res.error || 'خطا در اتصال سامانه', 'err'); return; }
+          if (btn) btn.disabled = false;
+          if (!res || !res.ok) {
+            setInlineStatus('newModInlineStatus', 'err', (res && res.error) || 'خطا در اتصال سامانه');
+            return;
+          }
           $('newModKey').value = ''; $('newModTitle').value = ''; $('newModSub').value = '';
           $('newModVer').value = ''; $('newModVaultPass').value = ''; $('newModFile').value = '';
-          showAlert('modAlert', '✓ ' + res.message, 'ok');
+          setInlineStatus('newModInlineStatus', 'ok', res.message || 'سامانه با موفقیت متصل شد.');
           Portal.loadAdminModules();
-        }).catch(function () { showAlert('modAlert', 'خطا در ارتباط با سرور.', 'err'); });
+        }).catch(function () {
+          if (btn) btn.disabled = false;
+          setInlineStatus('newModInlineStatus', 'err', 'خطا در ارتباط با سرور.');
+        });
       }
 
       var fi = $('newModFile');
       if (fi.files && fi.files[0]) {
         var file = fi.files[0];
+        setInlineStatus('newModInlineStatus', 'loading', 'در حال خواندن فایل...');
         var reader = new FileReader();
         reader.onload = function (e) { sendCreate({ file_name: file.name, file_content: String(e.target.result || '') }); };
+        reader.onerror = function () { setInlineStatus('newModInlineStatus', 'err', 'خطا در خواندن فایل انتخاب‌شده.'); };
         reader.readAsText(file, 'UTF-8');
       } else { sendCreate({}); }
     },
@@ -2312,24 +2350,40 @@
     uploadModuleToVault: function (ev) {
       ev.preventDefault();
       var fi = $('upModFile');
-      if (!fi.files || !fi.files[0]) return;
+      if (!fi.files || !fi.files[0]) {
+        setInlineStatus('upModInlineStatus', 'err', 'لطفاً فایل سامانه را انتخاب کنید.');
+        return;
+      }
+      var btn = $('btnUpdateModSubmit');
+      if (btn) btn.disabled = true;
       var file = fi.files[0];
-      showAlert('modAlert', 'در حال رمزنگاری و بروزرسانی...', 'info');
+      setInlineStatus('upModInlineStatus', 'loading', 'در حال رمزنگاری و بروزرسانی سامانه...');
       var reader = new FileReader();
       reader.onload = function (e) {
         vaultCall('admin_vault_upload_module', {
           module_key: $('upModKey').value,
           version: $('upModVer').value.trim(),
           notes: $('upModNotes').value.trim(),
-          vault_password: $('upVaultPass').value,
+          vault_password: toEn($('upVaultPass').value).trim(),
           file_name: file.name,
           file_content: String(e.target.result || '')
         }).then(function (res) {
-          if (!res.ok) { showAlert('modAlert', res.error || 'خطا در آپدیت', 'err'); return; }
+          if (btn) btn.disabled = false;
+          if (!res || !res.ok) {
+            setInlineStatus('upModInlineStatus', 'err', (res && res.error) || 'خطا در بروزرسانی سامانه');
+            return;
+          }
           $('upVaultPass').value = ''; fi.value = '';
-          showAlert('modAlert', '✓ ' + res.message + ' (' + res.version + ')', 'ok');
+          setInlineStatus('upModInlineStatus', 'ok', (res.message || 'بروزرسانی انجام شد.') + (res.version ? (' (' + res.version + ')') : ''));
           Portal.loadAdminModules();
-        }).catch(function () { showAlert('modAlert', 'خطا در ارسال فایل.', 'err'); });
+        }).catch(function () {
+          if (btn) btn.disabled = false;
+          setInlineStatus('upModInlineStatus', 'err', 'خطا در ارسال فایل به سرور.');
+        });
+      };
+      reader.onerror = function () {
+        if (btn) btn.disabled = false;
+        setInlineStatus('upModInlineStatus', 'err', 'خطا در خواندن فایل.');
       };
       reader.readAsText(file, 'UTF-8');
     },
@@ -2345,59 +2399,73 @@
 
     saveHubLivePatch: function (ev) {
       ev.preventDefault();
-      showAlert('hubUpdAlert', 'در حال اعمال تغییرات زنده...', 'info');
+      var btn = $('btnHubPatchSubmit');
+      if (btn) btn.disabled = true;
+      setInlineStatus('hpInlineStatus', 'loading', 'در حال اعمال تغییرات زنده...');
       vaultCall('admin_hub_patch_save', {
         patch_version: $('hpVer').value.trim(),
         announcement_text: $('hpAnnText').value.trim(),
         announcement_type: $('hpAnnType').value,
         custom_css: $('hpCss').value,
         maintenance_mode: $('hpMaint').checked,
-        vault_password: $('hpVaultPass').value
+        vault_password: toEn($('hpVaultPass').value).trim()
       }).then(function (res) {
-        if (!res.ok) { showAlert('hubUpdAlert', res.error || 'خطا در اعمال پچ', 'err'); return; }
+        if (btn) btn.disabled = false;
+        if (!res || !res.ok) { setInlineStatus('hpInlineStatus', 'err', (res && res.error) || 'خطا در اعمال پچ'); return; }
         $('hpVaultPass').value = '';
         state.hubPatch = res.hub_patch || {};
         applyHubRuntimePatch();
         $('hubVerPatch').textContent = state.hubPatch.patch_version || '—';
-        showAlert('hubUpdAlert', '✓ ' + res.message, 'ok');
-      }).catch(function () { showAlert('hubUpdAlert', 'خطا در ارتباط با سرور.', 'err'); });
-    },
-
-    exportEncryptedBackup: function () {
-      var vp = $('bakVaultPass').value;
-      if (!vp) { showAlert('hubUpdAlert', 'رمز اختصاصی گاوصندوق را وارد کنید.', 'warn'); return; }
-      showAlert('hubUpdAlert', 'در حال تهیه بکاپ...', 'info');
-      vaultCall('admin_vault_backup_export', { vault_password: vp }).then(function (res) {
-        if (!res.ok) { showAlert('hubUpdAlert', res.error || 'خطای بکاپ', 'err'); return; }
-        downloadFile(res.filename || 'Samane_Hub_v8_Backup.smbak', res.content, 'application/octet-stream');
-        showAlert('hubUpdAlert', '✓ پشتیبان کامل از فضای ابری دانلود شد.', 'ok');
+        setInlineStatus('hpInlineStatus', 'ok', res.message || 'اعمال شد.');
+      }).catch(function () {
+        if (btn) btn.disabled = false;
+        setInlineStatus('hpInlineStatus', 'err', 'خطا در ارتباط با سرور.');
       });
     },
 
+    exportEncryptedBackup: function () {
+      var vp = toEn($('bakVaultPass').value).trim();
+      if (!vp) { setInlineStatus('bakInlineStatus', 'err', 'رمز گاوصندوق یا کد مدیریت را وارد کنید.'); return; }
+      setInlineStatus('bakInlineStatus', 'loading', 'در حال تهیه بکاپ کامل...');
+      vaultCall('admin_vault_backup_export', { vault_password: vp }).then(function (res) {
+        if (!res || !res.ok) { setInlineStatus('bakInlineStatus', 'err', (res && res.error) || 'خطای بکاپ'); return; }
+        downloadFile(res.filename || 'Samane_Hub_v8_3_Backup.smbak', res.content, 'application/octet-stream');
+        setInlineStatus('bakInlineStatus', 'ok', 'پشتیبان کامل با موفقیت دانلود شد.');
+      }).catch(function () { setInlineStatus('bakInlineStatus', 'err', 'خطا در ارتباط با سرور.'); });
+    },
+
     restoreEncryptedBackup: function () {
-      var vp = $('bakVaultPass').value;
+      var vp = toEn($('bakVaultPass').value).trim();
       var fi = $('bakRestoreFile');
-      if (!vp || !fi.files || !fi.files[0]) { showAlert('hubUpdAlert', 'رمز گاوصندوق و فایل پشتیبان هر دو الزامی هستند.', 'warn'); return; }
+      if (!vp || !fi.files || !fi.files[0]) { setInlineStatus('bakInlineStatus', 'err', 'رمز و فایل پشتیبان (.smbak) هر دو الزامی هستند.'); return; }
       if (!confirm('بازیابی پشتیبان کل دیتابیس فعلی را جایگزین می‌کند. ادامه می‌دهید؟')) return;
+      setInlineStatus('bakInlineStatus', 'loading', 'در حال بازیابی دیتابیس...');
       var reader = new FileReader();
       reader.onload = function (e) {
         vaultCall('admin_vault_backup_restore', { vault_password: vp, backup_content: String(e.target.result || '') }).then(function (res) {
-          showAlert('hubUpdAlert', res.ok ? ('✓ ' + res.message) : res.error, res.ok ? 'ok' : 'err');
-          if (res.ok) { Portal.loadAdminOverview(); Portal.loadAdminStudents(false); }
-        });
+          setInlineStatus('bakInlineStatus', res && res.ok ? 'ok' : 'err', (res && (res.message || res.error)) || 'خطا');
+          if (res && res.ok) { Portal.loadAdminOverview(); Portal.loadAdminStudents(false); }
+        }).catch(function () { setInlineStatus('bakInlineStatus', 'err', 'خطا در ارتباط با سرور.'); });
       };
       reader.readAsText(fi.files[0], 'UTF-8');
     },
 
     changeAdminPassword: function (ev) {
       ev.preventDefault();
+      var btn = $('btnChgPassSubmit');
+      if (btn) btn.disabled = true;
+      setInlineStatus('passInlineStatus', 'loading', 'در حال ثبت کد / رمز جدید...');
       vaultCall('admin_change_passwords', {
         target_type: $('chgPassType').value,
-        current_password: $('chgPassCur').value,
-        new_password: $('chgPassNew').value
+        current_password: toEn($('chgPassCur').value).trim(),
+        new_password: toEn($('chgPassNew').value).trim()
       }).then(function (res) {
-        showAlert('passAlert', res.ok ? ('✓ ' + res.message) : res.error, res.ok ? 'ok' : 'err');
-        if (res.ok) { $('chgPassCur').value = ''; $('chgPassNew').value = ''; }
+        if (btn) btn.disabled = false;
+        setInlineStatus('passInlineStatus', res && res.ok ? 'ok' : 'err', (res && (res.message || res.error)) || 'خطا');
+        if (res && res.ok) { $('chgPassCur').value = ''; $('chgPassNew').value = ''; }
+      }).catch(function () {
+        if (btn) btn.disabled = false;
+        setInlineStatus('passInlineStatus', 'err', 'خطا در ارتباط با سرور.');
       });
     },
 
