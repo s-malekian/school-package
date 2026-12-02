@@ -1,9 +1,9 @@
 (function () {
   'use strict';
 
-  var HUB_FRONTEND_VERSION = '8.3.0';
+  var HUB_FRONTEND_VERSION = '8.4.0';
   var SESSION_KEY = 'sm_gh_vault_session_v4';
-  var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v8_3';
+  var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v8_4';
 
   var FONT_CDN_MAP = {
     Vazirmatn: '',
@@ -233,18 +233,61 @@
     return map[theme] || 'btn-primary';
   }
 
-  function showAlert(elId, msg, type) {
-    var el = $(elId);
-    if (!el) return;
-    if (!msg) { el.classList.add('hidden'); return; }
-    el.className = 'alert alert-' + (type || 'info');
-    el.textContent = msg;
-    el.classList.remove('hidden');
+  var alertTimers = {};
+  var inlineTimers = {};
+
+  function clearAlertTimer(elId) {
+    if (alertTimers[elId]) {
+      clearTimeout(alertTimers[elId]);
+      delete alertTimers[elId];
+    }
   }
 
-  function setInlineStatus(elId, mode, msg) {
+  function clearInlineTimer(elId) {
+    if (inlineTimers[elId]) {
+      clearTimeout(inlineTimers[elId]);
+      delete inlineTimers[elId];
+    }
+  }
+
+  function showAlert(elId, msg, type, customMs) {
     var el = $(elId);
     if (!el) return;
+    clearAlertTimer(elId);
+    if (!msg) {
+      el.classList.add('hidden');
+      el.classList.remove('is-fading');
+      el.innerHTML = '';
+      return;
+    }
+    var t = type || 'info';
+    el.className = 'alert alert-' + t;
+    var ico = t === 'info'
+      ? '<span class="sm-spin-ico"></span>'
+      : (t === 'ok' ? '<span class="sm-st-ico">✅</span>' : (t === 'err' ? '<span class="sm-st-ico">❌</span>' : '<span class="sm-st-ico">⚠️</span>'));
+    el.innerHTML =
+      '<span class="alert-body">' + ico + '<span>' + escHtml(msg) + '</span></span>' +
+      '<button type="button" class="alert-close" onclick="Portal.dismissAlert('' + escHtml(elId) + '')" title="بستن">✕</button>';
+    el.classList.remove('hidden', 'is-fading');
+
+    // Auto-hide non-loading alerts cleanly so they never stay stuck!
+    var duration = (typeof customMs === 'number') ? customMs : (t === 'info' ? 0 : (t === 'ok' ? 4000 : 6500));
+    if (duration > 0) {
+      alertTimers[elId] = setTimeout(function () {
+        el.classList.add('is-fading');
+        alertTimers[elId] = setTimeout(function () {
+          el.classList.add('hidden');
+          el.classList.remove('is-fading');
+          delete alertTimers[elId];
+        }, 280);
+      }, duration);
+    }
+  }
+
+  function setInlineStatus(elId, mode, msg, customMs) {
+    var el = $(elId);
+    if (!el) return;
+    clearInlineTimer(elId);
     if (!mode || !msg) {
       el.className = 'inline-status hidden';
       el.innerHTML = '';
@@ -259,6 +302,18 @@
     } else {
       el.className = 'inline-status is-err';
       el.innerHTML = '<span class="sm-st-ico">❌</span><span>' + escHtml(msg) + '</span>';
+    }
+
+    var duration = (typeof customMs === 'number') ? customMs : (mode === 'loading' ? 0 : (mode === 'ok' ? 4500 : 7000));
+    if (duration > 0) {
+      inlineTimers[elId] = setTimeout(function () {
+        el.classList.add('is-fading');
+        inlineTimers[elId] = setTimeout(function () {
+          el.className = 'inline-status hidden';
+          el.innerHTML = '';
+          delete inlineTimers[elId];
+        }, 280);
+      }, duration);
     }
   }
 
@@ -1242,6 +1297,7 @@
   // =================================================================
   window.Portal = {
     retryBoot: function () { bootstrap(0); },
+    dismissAlert: function (elId) { showAlert(elId, ''); },
     toggleTheme: function () { applyTheme(state.theme === 'dark' ? 'light' : 'dark', false); },
 
     toggleMobileDrawer: function () {
@@ -1543,8 +1599,8 @@
           showAlert('admDashAlert', (res && res.error) || 'خطا در تغییر حالت ذخیره', 'err');
           return;
         }
-        showAlert('admDashAlert', '✓ ' + res.message, 'ok');
-        showAlert('hubUpdAlert', '✓ ' + res.message, 'ok');
+        showAlert('admDashAlert', res.message, 'ok');
+        showAlert('hubUpdAlert', res.message, 'ok');
       }).catch(function () {
         state.autoSaveEnabled = prev;
         syncAutoSaveUi();
@@ -1651,7 +1707,7 @@
         populateAppearanceForm();
         applyTheme('light', false);
         renderNav();
-        showAlert('apAlert', '✓ ' + res.message, 'ok');
+        showAlert('apAlert', res.message, 'ok');
       });
     },
 
@@ -1727,7 +1783,7 @@
         }
         startIdleMonitor();
         Portal.updateSecurityScorePreview();
-        showAlert('secShieldAlert', '✓ ' + res.message, 'ok');
+        showAlert('secShieldAlert', res.message, 'ok');
       }).catch(function () {
         showAlert('secShieldAlert', 'خطا در ارتباط با سرور.', 'err');
       });
@@ -1739,7 +1795,7 @@
       vaultCall('admin_revoke_all_sessions', {}).then(function (res) {
         if (!res || !res.ok) { showAlert('secShieldAlert', (res && res.error) || 'خطا در ابطال نشست‌ها', 'err'); return; }
         if (res.hub_security) state.securityPolicy = extendObj(DEFAULT_SECURITY_POLICY, res.hub_security);
-        showAlert('secShieldAlert', '✓ ' + res.message, 'ok');
+        showAlert('secShieldAlert', res.message, 'ok');
       });
     },
 
@@ -2023,7 +2079,7 @@
           Portal.loadAdminStudents(false);
           return;
         }
-        showAlert('admStuAlert', '✓ ' + res.message, 'ok');
+        showAlert('admStuAlert', res.message, 'ok');
       }).catch(function () {
         showAlert('admStuAlert', 'خطا در ارتباط با سرور.', 'err');
         Portal.loadAdminStudents(false);
@@ -2131,7 +2187,7 @@
       vaultCall('admin_student_save', payload).then(function (res) {
         if (!res || !res.ok) { showAlert('stuModalAlert', (res && res.error) || 'خطا در ذخیره پرونده.', 'err'); return; }
         Portal.closeStudentModal();
-        showAlert('admStuAlert', '✓ ' + res.message, 'ok');
+        showAlert('admStuAlert', res.message, 'ok');
         if (state.activeSection === 'adm_students') Portal.loadAdminStudents(false);
         else Portal.showAdminTab('students');
         Portal.loadAdminOverview();
@@ -2167,7 +2223,7 @@
           showAlert('admStuAlert', (res && res.error) || 'خطا در حذف', 'err');
           return;
         }
-        showAlert('admStuAlert', '✓ ' + res.message, 'ok');
+        showAlert('admStuAlert', res.message, 'ok');
         Portal.loadAdminOverview();
       }).catch(function () {
         state.adminStudents = backupList;
@@ -2320,19 +2376,25 @@
       function sendCreate(extra) {
         if (btn) btn.disabled = true;
         setInlineStatus('newModInlineStatus', 'loading', 'در حال ثبت و اتصال سامانه...');
+        showAlert('modAlert', 'در حال ثبت و اتصال سامانه جدید...', 'info');
         vaultCall('admin_module_create', extendObj(basePayload, extra || {})).then(function (res) {
           if (btn) btn.disabled = false;
           if (!res || !res.ok) {
-            setInlineStatus('newModInlineStatus', 'err', (res && res.error) || 'خطا در اتصال سامانه');
+            var errMsg = (res && res.error) || 'خطا در اتصال سامانه';
+            setInlineStatus('newModInlineStatus', 'err', errMsg);
+            showAlert('modAlert', errMsg, 'err');
             return;
           }
+          var okMsg = res.message || 'سامانه با موفقیت متصل شد.';
           $('newModKey').value = ''; $('newModTitle').value = ''; $('newModSub').value = '';
           $('newModVer').value = ''; $('newModVaultPass').value = ''; $('newModFile').value = '';
-          setInlineStatus('newModInlineStatus', 'ok', res.message || 'سامانه با موفقیت متصل شد.');
+          setInlineStatus('newModInlineStatus', 'ok', okMsg);
+          showAlert('modAlert', okMsg, 'ok');
           Portal.loadAdminModules();
         }).catch(function () {
           if (btn) btn.disabled = false;
           setInlineStatus('newModInlineStatus', 'err', 'خطا در ارتباط با سرور.');
+          showAlert('modAlert', 'خطا در ارتباط با سرور.', 'err');
         });
       }
 
@@ -2340,9 +2402,13 @@
       if (fi.files && fi.files[0]) {
         var file = fi.files[0];
         setInlineStatus('newModInlineStatus', 'loading', 'در حال خواندن فایل...');
+        showAlert('modAlert', 'در حال خواندن فایل سامانه...', 'info');
         var reader = new FileReader();
         reader.onload = function (e) { sendCreate({ file_name: file.name, file_content: String(e.target.result || '') }); };
-        reader.onerror = function () { setInlineStatus('newModInlineStatus', 'err', 'خطا در خواندن فایل انتخاب‌شده.'); };
+        reader.onerror = function () {
+          setInlineStatus('newModInlineStatus', 'err', 'خطا در خواندن فایل انتخاب‌شده.');
+          showAlert('modAlert', 'خطا در خواندن فایل انتخاب‌شده.', 'err');
+        };
         reader.readAsText(file, 'UTF-8');
       } else { sendCreate({}); }
     },
@@ -2352,12 +2418,14 @@
       var fi = $('upModFile');
       if (!fi.files || !fi.files[0]) {
         setInlineStatus('upModInlineStatus', 'err', 'لطفاً فایل سامانه را انتخاب کنید.');
+        showAlert('modAlert', 'لطفاً فایل سامانه را انتخاب کنید.', 'err');
         return;
       }
       var btn = $('btnUpdateModSubmit');
       if (btn) btn.disabled = true;
       var file = fi.files[0];
       setInlineStatus('upModInlineStatus', 'loading', 'در حال رمزنگاری و بروزرسانی سامانه...');
+      showAlert('modAlert', 'در حال رمزنگاری و بروزرسانی سامانه...', 'info');
       var reader = new FileReader();
       reader.onload = function (e) {
         vaultCall('admin_vault_upload_module', {
@@ -2370,20 +2438,26 @@
         }).then(function (res) {
           if (btn) btn.disabled = false;
           if (!res || !res.ok) {
-            setInlineStatus('upModInlineStatus', 'err', (res && res.error) || 'خطا در بروزرسانی سامانه');
+            var errMsg = (res && res.error) || 'خطا در بروزرسانی سامانه';
+            setInlineStatus('upModInlineStatus', 'err', errMsg);
+            showAlert('modAlert', errMsg, 'err');
             return;
           }
+          var okMsg = (res.message || 'بروزرسانی انجام شد.') + (res.version ? (' (' + res.version + ')') : '');
           $('upVaultPass').value = ''; fi.value = '';
-          setInlineStatus('upModInlineStatus', 'ok', (res.message || 'بروزرسانی انجام شد.') + (res.version ? (' (' + res.version + ')') : ''));
+          setInlineStatus('upModInlineStatus', 'ok', okMsg);
+          showAlert('modAlert', okMsg, 'ok');
           Portal.loadAdminModules();
         }).catch(function () {
           if (btn) btn.disabled = false;
           setInlineStatus('upModInlineStatus', 'err', 'خطا در ارسال فایل به سرور.');
+          showAlert('modAlert', 'خطا در ارسال فایل به سرور.', 'err');
         });
       };
       reader.onerror = function () {
         if (btn) btn.disabled = false;
         setInlineStatus('upModInlineStatus', 'err', 'خطا در خواندن فایل.');
+        showAlert('modAlert', 'خطا در خواندن فایل.', 'err');
       };
       reader.readAsText(file, 'UTF-8');
     },
@@ -2411,12 +2485,12 @@
         vault_password: toEn($('hpVaultPass').value).trim()
       }).then(function (res) {
         if (btn) btn.disabled = false;
-        if (!res || !res.ok) { setInlineStatus('hpInlineStatus', 'err', (res && res.error) || 'خطا در اعمال پچ'); return; }
+        if (!res || !res.ok) { var em = (res && res.error) || 'خطا در اعمال پچ'; setInlineStatus('hpInlineStatus', 'err', em); showAlert('hubUpdAlert', em, 'err'); return; }
         $('hpVaultPass').value = '';
         state.hubPatch = res.hub_patch || {};
         applyHubRuntimePatch();
         $('hubVerPatch').textContent = state.hubPatch.patch_version || '—';
-        setInlineStatus('hpInlineStatus', 'ok', res.message || 'اعمال شد.');
+        setInlineStatus('hpInlineStatus', 'ok', res.message || 'اعمال شد.'); showAlert('hubUpdAlert', res.message || 'اعمال شد.', 'ok');
       }).catch(function () {
         if (btn) btn.disabled = false;
         setInlineStatus('hpInlineStatus', 'err', 'خطا در ارتباط با سرور.');
@@ -2430,7 +2504,7 @@
       vaultCall('admin_vault_backup_export', { vault_password: vp }).then(function (res) {
         if (!res || !res.ok) { setInlineStatus('bakInlineStatus', 'err', (res && res.error) || 'خطای بکاپ'); return; }
         downloadFile(res.filename || 'Samane_Hub_v8_3_Backup.smbak', res.content, 'application/octet-stream');
-        setInlineStatus('bakInlineStatus', 'ok', 'پشتیبان کامل با موفقیت دانلود شد.');
+        setInlineStatus('bakInlineStatus', 'ok', 'پشتیبان کامل با موفقیت دانلود شد.'); showAlert('hubUpdAlert', 'پشتیبان کامل با موفقیت دانلود شد.', 'ok');
       }).catch(function () { setInlineStatus('bakInlineStatus', 'err', 'خطا در ارتباط با سرور.'); });
     },
 
@@ -2461,7 +2535,7 @@
         new_password: toEn($('chgPassNew').value).trim()
       }).then(function (res) {
         if (btn) btn.disabled = false;
-        setInlineStatus('passInlineStatus', res && res.ok ? 'ok' : 'err', (res && (res.message || res.error)) || 'خطا');
+        var pm = (res && (res.message || res.error)) || 'خطا'; setInlineStatus('passInlineStatus', res && res.ok ? 'ok' : 'err', pm); showAlert('passAlert', pm, res && res.ok ? 'ok' : 'err');
         if (res && res.ok) { $('chgPassCur').value = ''; $('chgPassNew').value = ''; }
       }).catch(function () {
         if (btn) btn.disabled = false;
