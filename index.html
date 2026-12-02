@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
   <link id="dynamicFontCss" rel="stylesheet" href="">
-  <link rel="stylesheet" href="assets/portal.css?v=8.5">
+  <link rel="stylesheet" href="assets/portal.css?v=8.6">
   <style id="hubRuntimeCustomCss"></style>
 </head>
 <body class="mode-light auto-compact-mobile density-normal fields-normal radius-rounded">
@@ -98,7 +98,7 @@
     <!-- ULTRA-COMPACT TOP HEADER -->
     <header class="top-header">
       <div class="hdr-brand">
-        <button type="button" id="btnMobileDrawer" class="hdr-menu-btn" onclick="Portal.toggleMobileDrawer()" title="منو">☰</button>
+        <button type="button" id="btnMobileDrawer" class="hdr-menu-btn" onclick="Portal.toggleMobileDrawer()" title="باز / بسته کردن منوی سمت راست">☰</button>
         <div class="hdr-logo" id="hdrLogoWrap"><img id="hdrLogoImg" src="assets/icon.svg" alt="لوگو"></div>
         <div class="hdr-title" id="hdrAppTitle">پلتفرم جامع هوشمند</div>
       </div>
@@ -510,17 +510,40 @@
           <div id="modAlert" class="alert hidden"></div>
 
           <div class="card">
-            <h2 class="card-title">🧩 سامانه‌های متصل (ورود و آپدیت مجزا)</h2>
-            <p class="card-sub">می‌توانید مستقیم وارد پنل مدیریت هر سامانه شوید یا هرکدام را جداگانه بروزرسانی و بازگردانی کنید.</p>
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">🧩 سامانه‌های متصل (ورود، ویرایش و آپدیت مجزا)</h2>
+                <p class="card-sub" style="margin-bottom:0">می‌توانید مستقیم وارد پنل مدیریت هر سامانه شوید یا هرکدام را جداگانه ویرایش، بروزرسانی یا حذف کنید.</p>
+              </div>
+              <button type="button" class="btn btn-rose btn-sm" onclick="Portal.clearAllModules()">🗑️ حذف همه سامانه‌های قبلی</button>
+            </div>
             <div id="admModulesManagerList" class="grid-2"></div>
           </div>
 
           <div class="card">
-            <h2 class="card-title">➕ اتصال سامانه جدید</h2>
+            <h2 class="card-title">➕ اتصال سامانه جدید (استخراج خودکار مشخصات از فایل)</h2>
+            <p class="card-sub">ابتدا فایل HTML اوپن‌سورس سامانه را انتخاب کنید تا عنوان فارسی، توضیح کوتاه، شناسه انگلیسی، نسخه، آیکون و تنظیمات آن <b>به‌طور خودکار پر شوند</b>؛ سپس در صورت نیاز هر فیلدی را ویرایش و ثبت کنید.</p>
             <form onsubmit="Portal.createNewModule(event)">
+              <div class="smart-file-box">
+                <div class="grid-2" style="align-items:end">
+                  <div class="field">
+                    <label>۱. انتخاب فایل HTML اوپن‌سورس سامانه (تکمیل خودکار تمام فیلدها)</label>
+                    <input type="file" id="newModFile" accept=".html,.htm,.smvault" onchange="Portal.handleNewModFileSelected(event)">
+                  </div>
+                  <div class="field">
+                    <label>رمز گاوصندوق (یا کد مدیریت) <span class="req">*</span></label>
+                    <div class="pw-wrap">
+                      <input type="password" id="newModVaultPass" required placeholder="رمز گاوصندوق یا کد مدیریت...">
+                      <button type="button" class="pw-eye" onclick="Portal.toggleFieldEye('newModVaultPass', this)" title="نمایش/مخفی">👁️</button>
+                    </div>
+                  </div>
+                </div>
+                <div id="newModAutoInspectBox" class="smart-file-meta hidden"></div>
+              </div>
+
               <div class="grid-3" style="margin-bottom:10px">
-                <div class="field"><label>عنوان فارسی سامانه <span class="req">*</span></label><input type="text" id="newModTitle" required placeholder="مثلاً: آزمون‌ساز هوشمند"></div>
-                <div class="field"><label>شناسه انگلیسی (اختیاری — خودکار ساخته می‌شود)</label><input type="text" id="newModKey" dir="ltr" placeholder="خالی بگذارید تا خودکار ساخته شود"></div>
+                <div class="field"><label>عنوان فارسی سامانه <span class="req">*</span></label><input type="text" id="newModTitle" required placeholder="با انتخاب فایل خودکار پر می‌شود (قابل ویرایش)"></div>
+                <div class="field"><label>شناسه انگلیسی (تولید خودکار — قابل ویرایش)</label><input type="text" id="newModKey" dir="ltr" placeholder="با انتخاب فایل خودکار پر می‌شود"></div>
                 <div class="field">
                   <label>آیکون و رنگ</label>
                   <div style="display:flex;gap:6px">
@@ -533,28 +556,18 @@
                 </div>
               </div>
               <div class="grid-3" style="margin-bottom:10px">
-                <div class="field"><label>توضیح کوتاه</label><input type="text" id="newModSub" placeholder="توضیح یک خطی..."></div>
-                <div class="field"><label>ترتیب نمایش</label><input type="number" id="newModOrder" value="3" min="1" max="99"></div>
-                <div class="field"><label>نسخه اولیه</label><input type="text" id="newModVer" placeholder="v1.0"></div>
-              </div>
-              <div class="grid-2" style="margin-bottom:10px">
-                <div class="field"><label>فایل HTML (اختیاری)</label><input type="file" id="newModFile" accept=".html,.htm,.smvault"></div>
-                <div class="field">
-                  <label>رمز گاوصندوق (یا کد مدیریت) <span class="req">*</span></label>
-                  <div class="pw-wrap">
-                    <input type="password" id="newModVaultPass" required placeholder="رمز گاوصندوق یا کد مدیریت...">
-                    <button type="button" class="pw-eye" onclick="Portal.toggleFieldEye('newModVaultPass', this)" title="نمایش/مخفی">👁️</button>
-                  </div>
-                </div>
+                <div class="field"><label>توضیح کوتاه سامانه</label><input type="text" id="newModSub" placeholder="با انتخاب فایل خودکار پر می‌شود (قابل ویرایش)"></div>
+                <div class="field"><label>ترتیب نمایش در منو</label><input type="number" id="newModOrder" value="1" min="1" max="99"></div>
+                <div class="field"><label>نسخه اولیه</label><input type="text" id="newModVer" placeholder="با انتخاب فایل خودکار پر می‌شود (مثلاً v34.5)"></div>
               </div>
               <div style="margin-bottom:10px;font-size:0.9em;font-weight:700">
                 <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="newModHasAdm" checked> دارای نمای مدیریت مجزا</label>
               </div>
               <details class="adv-box">
-                <summary>⚙️ مخفی‌سازی دکمه‌های مدیریت داخلی (اختیاری)</summary>
+                <summary>⚙️ مخفی‌سازی دکمه‌های مدیریت داخلی برای دانش‌آموز (تشخیص خودکار)</summary>
                 <div class="field" style="margin-top:8px">
-                  <label>آیدی دکمه‌ها (با کاما)</label>
-                  <input type="text" id="fm_hide" dir="ltr" placeholder="btnSwitchAdmin, headerModeSwitcher">
+                  <label>آیدی دکمه‌های مدیریت داخلی (با کاما)</label>
+                  <input type="text" id="fm_hide" dir="ltr" placeholder="btnSwitchAdmin, headerModeSwitcher, adminPanelView">
                 </div>
               </details>
               <div class="inline-action-row">
@@ -579,7 +592,7 @@
                 </div>
               </div>
               <div class="grid-2" style="margin-bottom:10px">
-                <div class="field"><label>فایل سامانه (.html / .smvault) <span class="req">*</span></label><input type="file" id="upModFile" accept=".html,.htm,.smvault" required></div>
+                <div class="field"><label>فایل سامانه (.html / .smvault) <span class="req">*</span></label><input type="file" id="upModFile" accept=".html,.htm,.smvault" required onchange="Portal.handleUpdateModFileSelected(event, 'upModVer', 'upModInlineStatus')"></div>
                 <div class="field"><label>توضیحات بروزرسانی</label><input type="text" id="upModNotes" placeholder="نصب نسخه جدید..."></div>
               </div>
               <div class="inline-action-row">
@@ -914,7 +927,7 @@
         <div style="background:var(--surface-2);border:1px dashed var(--border-strong);border-radius:12px;padding:11px;margin-bottom:12px">
           <div style="font-size:0.9em;font-weight:800;margin-bottom:8px;color:var(--text)">🔄 جایگزینی یا نصب فایل اصلی HTML (اختیاری)</div>
           <div class="grid-2" style="margin-bottom:8px">
-            <div class="field"><label>فایل اوپن‌سورس (.html) یا بسته (.smvault)</label><input type="file" id="em_file" accept=".html,.htm,.smvault"></div>
+            <div class="field"><label>فایل اوپن‌سورس (.html) یا بسته (.smvault)</label><input type="file" id="em_file" accept=".html,.htm,.smvault" onchange="Portal.handleUpdateModFileSelected(event, 'em_version', 'emInlineStatus')"></div>
             <div class="field">
               <label>رمز گاوصندوق / کد مدیریت (فقط در صورت انتخاب فایل)</label>
               <div class="pw-wrap">
@@ -971,8 +984,8 @@
     </div>
   </div>
 
-  <script src="config.js?v=8.5"></script>
-  <script src="assets/security-shield.js?v=8.5"></script>
-  <script src="assets/portal.js?v=8.5"></script>
+  <script src="config.js?v=8.6"></script>
+  <script src="assets/security-shield.js?v=8.6"></script>
+  <script src="assets/portal.js?v=8.6"></script>
 </body>
 </html>

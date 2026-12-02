@@ -110,7 +110,7 @@
   window.addEventListener('beforeunload', function () { if (autoSaveEnabled) pushToParent(false); });
 
   var sdk = {
-    hubVersion: ctx.hub_version || '8.5.0',
+    hubVersion: ctx.hub_version || '8.6.0',
     moduleKey: ctx.module_key,
     moduleVersion: ctx.module_version,
     context: ctx,
@@ -208,7 +208,7 @@
     document.addEventListener('keydown', pingActivity, true);
     document.addEventListener('touchstart', pingActivity, true);
 
-    setTimeout(applyStudentIsolation, 350);
+    setTimeout(function () { applyStudentIsolation(); applyTheme(ctx.theme || 'light'); }, 380);
     if (typeof MutationObserver !== 'undefined') {
       var moTimer = null;
       var observer = new MutationObserver(function () {

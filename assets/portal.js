@@ -1,9 +1,9 @@
 (function () {
   'use strict';
 
-  var HUB_FRONTEND_VERSION = '8.5.0';
+  var HUB_FRONTEND_VERSION = '8.6.0';
   var SESSION_KEY = 'sm_gh_vault_session_v4';
-  var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v8_5';
+  var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v8_6';
 
   var FONT_CDN_MAP = {
     Vazirmatn: '',
@@ -376,6 +376,162 @@
     }
     return Promise.resolve({ file_name: fileName, file_content: textStr });
   }
+
+  // Smart HTML Metadata Extractor (auto-fills Persian title, subtitle, English key, version, icon, color & admin hide list)
+  function extractModuleMetaFromHtml(fileName, htmlText) {
+    var txt = String(htmlText || '');
+    var fn = String(fileName || '');
+    var isSmVault = /\.smvault$/i.test(fn);
+
+    var res = {
+      valid: true,
+      error: '',
+      title: '',
+      subtitle: '',
+      module_key: '',
+      version: '',
+      icon: '📦',
+      color_theme: 'indigo',
+      has_admin_view: true,
+      hide_for_student: [],
+      checks: { hasStudent: false, hasAdmin: false, hasTheme: false, sizeKb: Math.round(txt.length / 1024) }
+    };
+
+    if (isSmVault) {
+      try {
+        var env = JSON.parse(txt);
+        res.module_key = String(env.module_key || 'module_pkg');
+        res.version = String(env.version || 'v1.0');
+        res.title = String(env.notes || env.module_key || 'بسته سامانه');
+        res.subtitle = 'بسته رمزنگاری‌شده آماده نصب در گاوصندوق';
+        return res;
+      } catch (e) {
+        res.valid = false;
+        res.error = 'فایل .smvault انتخاب‌شده معتبر نیست.';
+        return res;
+      }
+    }
+
+    if (txt.length < 200 || !/<html|<!doctype/i.test(txt)) {
+      res.valid = false;
+      res.error = 'فایل انتخاب‌شده یک فایل HTML معتبر نیست.';
+      return res;
+    }
+    if (txt.indexOf('id="APP_CORE_VAULT"') !== -1 && txt.indexOf('id="studentPanelView"') === -1) {
+      res.valid = false;
+      res.error = 'این فایل نسخه قفل‌شده پرتابل (Portable) است. لطفاً فایل نسخه کدباز (OpenSource / Source_Editable) را انتخاب کنید.';
+      return res;
+    }
+
+    var stripTags = function (s) {
+      return String(s || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+    };
+    var cleanTitle = function (s) {
+      return stripTags(s)
+        .replace(/^سورس\s*باز\s+/i, '')
+        .replace(/\s*[—\-–]\s*نسخه.*$/i, '')
+        .replace(/\s*\(نسخه[^)]*\)/g, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+    };
+
+    // 1. Extract Persian Title (prefer dedicated student H1, then first H1, then <title>)
+    var titleMatch =
+      txt.match(/<h1[^>]*id=["'](?:headerStudentTitleText|studentHeaderMainTitle)["'][^>]*>([\s\S]*?)<\/h1>/i) ||
+      txt.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) ||
+      txt.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+    if (titleMatch && titleMatch[1]) {
+      res.title = cleanTitle(titleMatch[1]).slice(0, 80);
+    }
+    if (!res.title) {
+      res.title = fn.replace(/\.[^.]+$/, '').replace(/[_-]+/g, ' ').trim().slice(0, 60) || 'سامانه جدید';
+    }
+
+    // 2. Extract Version (from <title>, filename, or version markers)
+    var rawTitleTag = (txt.match(/<title[^>]*>([\s\S]*?)<\/title>/i) || ['', ''])[1];
+    var vFromTitle = rawTitleTag.match(/نسخه\s*([0-9۰-۹]+(?:[.\-/_][0-9۰-۹]+)*)/i);
+    var vFromFnComplex = fn.match(/v([0-9]+)[-_]v?([0-9]+)[-_]([0-9]+)/i);
+    var vFromFnSimple = fn.match(/v([0-9]+(?:[._][0-9]+)*)/i);
+    if (vFromTitle && vFromTitle[1]) {
+      res.version = 'v' + toEn(vFromTitle[1]).replace(/[_/]/g, '.');
+    } else if (vFromFnComplex) {
+      res.version = 'v' + vFromFnComplex[1] + '.' + vFromFnComplex[3];
+    } else if (vFromFnSimple) {
+      res.version = 'v' + vFromFnSimple[1].replace(/_/g, '.');
+    } else {
+      res.version = 'v1.0';
+    }
+
+    // 3. Extract Short Description / Subtitle
+    var metaDesc = txt.match(/<meta[^>]*name=["']description["'][^>]*content=["']([^"']+)["']/i);
+    var heroP = txt.match(/data-cms-key=["']stu_heroDesc["'][^>]*>([\s\S]*?)<\/p>/i) ||
+                txt.match(/id=["']studentJourneyHeading["'][^>]*>([\s\S]*?)<\/h2>/i) ||
+                txt.match(/<h2[^>]*>([\s\S]*?)<\/h2>/i);
+    if (metaDesc && metaDesc[1]) {
+      res.subtitle = stripTags(metaDesc[1]).slice(0, 130);
+    } else if (res.title.indexOf('شناختی') !== -1 || res.title.indexOf('ارزیابی') !== -1) {
+      res.subtitle = 'تکمیل پرونده دانش‌آموزی، ارزیابی شناختی–تربیتی و دریافت کارنامه تحلیلی';
+    } else if (res.title.indexOf('مطالعه') !== -1 || res.title.indexOf('مطالعاتی') !== -1 || res.title.indexOf('برنامه‌ریزی') !== -1) {
+      res.subtitle = 'طراحی هوشمند برنامه مطالعه هفتگی، ثبت گزارش مطالعه و پایش پیشرفت درسی';
+    } else if (heroP && heroP[1]) {
+      var subTxt = stripTags(heroP[1]);
+      res.subtitle = subTxt.length > 120 ? (subTxt.slice(0, 117) + '...') : subTxt;
+    } else {
+      res.subtitle = 'سامانه آموزشی متصل به پلتفرم جامع هوشمند';
+    }
+
+    // 4. Smart Unique English Key + Icon + Color Theme
+    var baseKey = '';
+    if (res.title.indexOf('شناختی') !== -1 || res.title.indexOf('ارزیابی') !== -1 || /v41/i.test(fn)) {
+      baseKey = 'assessment';
+      res.icon = '🧠';
+      res.color_theme = 'indigo';
+    } else if (res.title.indexOf('مطالعه') !== -1 || res.title.indexOf('مطالعاتی') !== -1 || /motaleati|barname|planner/i.test(fn)) {
+      baseKey = 'planner';
+      res.icon = '📅';
+      res.color_theme = 'emerald';
+    } else if (res.title.indexOf('آزمون') !== -1 || /exam|quiz|test/i.test(fn)) {
+      baseKey = 'exam_studio';
+      res.icon = '📝';
+      res.color_theme = 'sky';
+    } else if (res.title.indexOf('مشاوره') !== -1 || /counsel/i.test(fn)) {
+      baseKey = 'counseling';
+      res.icon = '💬';
+      res.color_theme = 'purple';
+    } else {
+      baseKey = toEn(fn).replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 24);
+      if (baseKey.length < 3) baseKey = 'sys_' + String(Date.now()).slice(-4);
+    }
+
+    // Ensure English key does not collide with an already connected module!
+    var existingKeys = {};
+    for (var i = 0; i < (state.modules || []).length; i++) {
+      existingKeys[state.modules[i].module_key] = true;
+    }
+    var finalKey = baseKey;
+    var suffix = 2;
+    while (existingKeys[finalKey]) {
+      finalKey = baseKey + '_' + suffix;
+      suffix++;
+    }
+    res.module_key = finalKey;
+
+    // 5. Auto-detect internal student/admin/theme capabilities & admin elements to hide for students
+    res.checks.hasStudent = txt.indexOf('id="studentPanelView"') !== -1;
+    res.checks.hasAdmin = txt.indexOf('id="adminPanelView"') !== -1;
+    res.checks.hasTheme = /function\s+setDisplayThemeMode\b/.test(txt);
+    res.has_admin_view = res.checks.hasAdmin;
+
+    var candidateHideIds = ['btnSwitchAdmin', 'headerModeSwitcher', 'adminPanelView', 'portableControlBar', 'adminLoginModal', 'adminPasswordModal'];
+    for (var h = 0; h < candidateHideIds.length; h++) {
+      if (txt.indexOf('id="' + candidateHideIds[h] + '"') !== -1 || txt.indexOf("id='" + candidateHideIds[h] + "'") !== -1) {
+        res.hide_for_student.push(candidateHideIds[h]);
+      }
+    }
+
+    return res;
+  }
+
 
   function vaultCall(action, payload, opts) {
     var ep = getEndpointConfig();
@@ -1028,6 +1184,11 @@
       var savedTheme = '';
       try { savedTheme = localStorage.getItem('sm_portal_theme') || ''; } catch (e) {}
       applyTheme(savedTheme || resolveDefaultThemeMode(state.appearance.default_mode), true);
+      try {
+        if (localStorage.getItem('sm_desktop_sb_collapsed') === '1') {
+          document.body.classList.add('desktop-sb-collapsed');
+        }
+      } catch (e) {}
       loadStoredSession();
     }
 
@@ -1363,7 +1524,14 @@
     toggleMobileDrawer: function () {
       var sb = $('rightSidebar');
       var bd = $('mobileDrawerBackdrop');
-      if (!sb || !bd) return;
+      if (!sb) return;
+      if (window.innerWidth > 900) {
+        var collapsed = !document.body.classList.contains('desktop-sb-collapsed');
+        document.body.classList.toggle('desktop-sb-collapsed', collapsed);
+        try { localStorage.setItem('sm_desktop_sb_collapsed', collapsed ? '1' : '0'); } catch (e) {}
+        return;
+      }
+      if (!bd) return;
       var open = !sb.classList.contains('drawer-open');
       sb.classList.toggle('drawer-open', open);
       bd.classList.toggle('open', open);
@@ -2486,6 +2654,95 @@
       }
     },
 
+    handleNewModFileSelected: function (ev) {
+      var fi = ev.target;
+      var box = $('newModAutoInspectBox');
+      if (!fi || !fi.files || !fi.files[0]) {
+        if (box) box.classList.add('hidden');
+        return;
+      }
+      var file = fi.files[0];
+      if (box) {
+        box.className = 'smart-file-meta';
+        box.textContent = '⏳ در حال خواندن و بررسی فنی فایل سامانه...';
+        box.classList.remove('hidden');
+      }
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        var meta = extractModuleMetaFromHtml(file.name, String(e.target.result || ''));
+        if (!meta.valid) {
+          if (box) {
+            box.className = 'smart-file-meta err';
+            box.textContent = '❌ ' + meta.error;
+          }
+          setInlineStatus('newModInlineStatus', 'err', meta.error);
+          return;
+        }
+        $('newModTitle').value = meta.title;
+        $('newModKey').value = meta.module_key;
+        $('newModSub').value = meta.subtitle;
+        $('newModVer').value = meta.version;
+        $('newModIcon').value = meta.icon;
+        $('newModColor').value = meta.color_theme;
+        $('newModOrder').value = String((state.modules ? state.modules.length : 0) + 1);
+        $('newModHasAdm').checked = !!meta.has_admin_view;
+        $('fm_hide').value = meta.hide_for_student.join(', ');
+
+        if (box) {
+          var badges = [];
+          badges.push('حجم خام: ' + toFa(meta.checks.sizeKb) + ' KB (ارسال فشرده Gzip)');
+          if (meta.checks.hasStudent) badges.push('پنل دانش‌آموز ✓');
+          if (meta.checks.hasAdmin) badges.push('پنل مدیریت ✓');
+          if (meta.checks.hasTheme) badges.push('هماهنگ با تم روز/شب ✓');
+          box.className = 'smart-file-meta ok';
+          box.innerHTML = '✅ <b>فایل سالم است و تمام مشخصات خودکار پر شد</b> (پیش از تأیید می‌توانید هر فیلد را ویرایش کنید)<br><span style="opacity:0.9">' + escHtml(badges.join(' • ')) + '</span>';
+        }
+        setInlineStatus('newModInlineStatus', '', '');
+      };
+      reader.onerror = function () {
+        if (box) {
+          box.className = 'smart-file-meta err';
+          box.textContent = '❌ خطا در خواندن فایل انتخاب‌شده.';
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    },
+
+    handleUpdateModFileSelected: function (ev, verInputId, statusElId) {
+      var fi = ev.target;
+      if (!fi || !fi.files || !fi.files[0]) return;
+      var file = fi.files[0];
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        var meta = extractModuleMetaFromHtml(file.name, String(e.target.result || ''));
+        if (!meta.valid) {
+          setInlineStatus(statusElId, 'err', meta.error);
+          return;
+        }
+        var verEl = $(verInputId);
+        if (verEl && meta.version) verEl.value = meta.version;
+        setInlineStatus(statusElId, 'ok', 'فایل بررسی و تأیید شد (نسخه ' + meta.version + ' — ' + toFa(meta.checks.sizeKb) + ' KB)');
+      };
+      reader.readAsText(file, 'UTF-8');
+    },
+
+    clearAllModules: function () {
+      if (!state.modules || !state.modules.length) {
+        showAlert('modAlert', 'در حال حاضر هیچ سامانه‌ای ثبت نشده است.', 'warn');
+        return;
+      }
+      if (!confirm('⚠️ آیا از حذف کامل تمام سامانه‌های فعلی (' + toFa(state.modules.length) + ' سامانه) مطمئن هستید؟\n(دانش‌آموزان، کدهای ورود و تنظیمات پوسته حفظ می‌شوند.)')) return;
+      var vp = prompt('برای تأیید، رمز گاوصندوق (یا کد مدیریت) را وارد کنید:');
+      if (!vp) return;
+      showAlert('modAlert', 'در حال حذف سامانه‌های قبلی...', 'info');
+      vaultCall('admin_modules_clear_all', { vault_password: toEn(vp).trim() }).then(function (res) {
+        showAlert('modAlert', res && res.ok ? res.message : ((res && res.error) || 'خطا در حذف'), res && res.ok ? 'ok' : 'err');
+        if (res && res.ok) { Portal.loadAdminModules(); Portal.loadAdminOverview(); }
+      }).catch(function () {
+        showAlert('modAlert', 'خطا در ارتباط با سرور.', 'err');
+      });
+    },
+
     deleteModule: function (mk, title) {
       if (!confirm('حذف کامل سامانه «' + title + '»؟')) return;
       var vp = prompt('رمز گاوصندوق (یا کد مدیریت) را وارد کنید:');
@@ -2529,7 +2786,7 @@
           }
           var okMsg = res.message || 'سامانه با موفقیت متصل شد.';
           $('newModKey').value = ''; $('newModTitle').value = ''; $('newModSub').value = '';
-          $('newModVer').value = ''; $('newModVaultPass').value = ''; $('newModFile').value = '';
+          $('newModVer').value = ''; $('newModVaultPass').value = ''; $('newModFile').value = ''; if ($('newModAutoInspectBox')) $('newModAutoInspectBox').classList.add('hidden');
           setInlineStatus('newModInlineStatus', 'ok', okMsg);
           showAlert('modAlert', okMsg, 'ok');
           Portal.loadAdminModules();

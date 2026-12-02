@@ -1,5 +1,5 @@
 /* =====================================================================
- * Samane Cloud Hub v8.5 — Harmonized Proportional Scaling, Mobile Header Fix & Full Light/Dark Audit — Zero-Horizontal-Scroll, Ultra-Compact Mobile
+ * Samane Cloud Hub v8.6 — Harmonized Proportional Scaling, Mobile Header Fix & Full Light/Dark Audit — Zero-Horizontal-Scroll, Ultra-Compact Mobile
  * + Razor-Thin Vertical Scrollbar + 100% Light & Dark Mode Verified
  * ===================================================================== */
 :root {
@@ -306,20 +306,21 @@ code {
   overflow: hidden;
 }
 .hdr-menu-btn {
-  display: none;
-  border: 1px solid rgba(255, 255, 255, 0.28);
+  display: inline-flex;
+  border: 1px solid rgba(255, 255, 255, 0.30);
   background: rgba(255, 255, 255, 0.15);
   color: #fff;
-  width: 28px;
-  height: 28px;
-  border-radius: 8px;
-  font-size: 14px;
+  width: 2.35em;
+  height: 2.35em;
+  border-radius: 0.62em;
+  font-size: 1.05em;
   font-weight: 800;
   cursor: pointer;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   padding: 0;
+  transition: background 0.16s ease, transform 0.16s ease;
 }
 .hdr-menu-btn:hover { background: rgba(255, 255, 255, 0.26); }
 .hdr-logo {
@@ -439,15 +440,15 @@ body.role-admin .sb-profile {
   background: linear-gradient(135deg, var(--emerald-soft), var(--surface-2));
 }
 .sb-avatar {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
+  width: 2.35em;
+  height: 2.35em;
+  border-radius: 0.68em;
   background: linear-gradient(135deg, var(--accent), var(--accent-2));
   color: #fff;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 14px;
+  font-size: 1.08em;
   font-weight: 800;
   flex-shrink: 0;
 }
@@ -488,13 +489,13 @@ body.role-admin .sb-profile {
   box-shadow: 0 5px 14px -6px rgba(79, 70, 229, 0.55);
 }
 .nav-ico {
-  width: 23px;
-  height: 23px;
-  border-radius: 7px;
+  width: 1.9em;
+  height: 1.9em;
+  border-radius: 0.55em;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 13px;
+  font-size: 1.02em;
   background: var(--surface-2);
   flex-shrink: 0;
 }
@@ -521,7 +522,7 @@ body.role-admin .sb-profile {
   padding: var(--card-pad);
 }
 .viewport.iframe-mode { padding: 0; display: flex; flex-direction: column; overflow: hidden; }
-.container { max-width: 1260px; margin: 0 auto; width: 100%; min-width: 0; }
+.container { max-width: 100%; margin: 0; width: 100%; min-width: 0; }
 
 .hero-banner {
   position: relative;
@@ -583,7 +584,7 @@ body.role-admin .sb-profile {
 .kpi-meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .kpi-lbl { font-size: 0.85em; color: var(--muted); font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .kpi-val { font-size: 1.4em; font-weight: var(--heading-weight); color: var(--text); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.kpi-icon { width: 38px; height: 38px; border-radius: 11px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.kpi-icon { width: 2.75em; height: 2.75em; border-radius: 0.78em; display: flex; align-items: center; justify-content: center; font-size: 1.28em; flex-shrink: 0; }
 
 .card {
   background: var(--surface);
@@ -653,7 +654,7 @@ body.role-admin .sb-profile {
 .mod-strip-sky::before     { background: linear-gradient(90deg, #0284c7, #38bdf8); }
 .mod-strip-purple::before  { background: linear-gradient(90deg, #7c3aed, #a855f7); }
 .mod-card-top { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
-.mod-icon-box { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 19px; flex-shrink: 0; border: 1px solid transparent; }
+.mod-icon-box { width: 2.95em; height: 2.95em; border-radius: 0.85em; display: flex; align-items: center; justify-content: center; font-size: 1.38em; flex-shrink: 0; border: 1px solid transparent; }
 .mod-title { font-size: 1.04em; font-weight: 800; color: var(--text); margin-bottom: 3px; line-height: 1.4; word-break: break-word; }
 .mod-desc { font-size: 0.88em; color: var(--muted); line-height: 1.65; word-break: break-word; }
 .mod-footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; padding-top: 9px; border-top: 1px solid var(--border); }
@@ -1934,5 +1935,156 @@ body.mode-dark .switch-pill {
     left: 10px;
     right: 10px;
     max-width: none;
+  }
+}
+
+
+/* =====================================================================
+ * V8.6 FULL-WIDTH DESKTOP FLUID SCALING, ALWAYS-ON DESKTOP MENU TOGGLE,
+ * AUTO-EXTRACT UPLOAD BOX & COMPLETE LIGHT/DARK/DISABLED AUDIT
+ * ===================================================================== */
+
+/* 1. Proportional Scaling on Wide / Large Desktop Windows (Zero Wasted Space!) */
+@media screen and (min-width: 1280px) {
+  body {
+    font-size: calc(var(--base-font) * 1.06);
+  }
+  .sidebar {
+    width: clamp(232px, calc(var(--sb-w) * 1.06), 285px);
+    flex: 0 0 clamp(232px, calc(var(--sb-w) * 1.06), 285px);
+  }
+  .top-header {
+    min-height: calc(var(--hdr-h) * 1.08);
+    padding: 0.48em 1.25em;
+  }
+  .hdr-logo {
+    width: calc(var(--logo-size) * 1.08);
+    height: calc(var(--logo-size) * 1.08);
+  }
+  .viewport {
+    padding: 1.2em 1.5em;
+  }
+}
+
+@media screen and (min-width: 1536px) {
+  body {
+    font-size: calc(var(--base-font) * 1.13);
+  }
+  .sidebar {
+    width: clamp(252px, calc(var(--sb-w) * 1.13), 308px);
+    flex: 0 0 clamp(252px, calc(var(--sb-w) * 1.13), 308px);
+  }
+  .top-header {
+    min-height: calc(var(--hdr-h) * 1.15);
+    padding: 0.52em 1.45em;
+  }
+  .hdr-logo {
+    width: calc(var(--logo-size) * 1.16);
+    height: calc(var(--logo-size) * 1.16);
+  }
+  .viewport {
+    padding: 1.35em 1.85em;
+  }
+}
+
+@media screen and (min-width: 1850px) {
+  body {
+    font-size: calc(var(--base-font) * 1.20);
+  }
+  .sidebar {
+    width: clamp(270px, calc(var(--sb-w) * 1.20), 330px);
+    flex: 0 0 clamp(270px, calc(var(--sb-w) * 1.20), 330px);
+  }
+  .viewport {
+    padding: 1.5em 2.15em;
+  }
+}
+
+/* 2. Desktop Sidebar Smooth Collapse/Expand via Always-Visible Header Menu Button */
+@media screen and (min-width: 901px) {
+  .sidebar {
+    transition: width 0.22s ease, flex-basis 0.22s ease, padding 0.22s ease, opacity 0.2s ease;
+  }
+  body.desktop-sb-collapsed .sidebar {
+    width: 0 !important;
+    flex: 0 0 0 !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+    border-left-width: 0 !important;
+    opacity: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  body.desktop-sb-collapsed .hdr-menu-btn {
+    background: rgba(255, 255, 255, 0.28);
+    border-color: rgba(255, 255, 255, 0.55);
+  }
+}
+
+/* 3. Smart Auto-Extract File Drop/Picker Box in Connect New System Form */
+.smart-file-box {
+  background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+  border: 1.5px dashed var(--accent);
+  border-radius: calc(var(--field-radius) + 2px);
+  padding: 0.85em 1em;
+  margin-bottom: 0.9em;
+}
+.smart-file-meta {
+  margin-top: 0.6em;
+  padding: 0.55em 0.8em;
+  border-radius: var(--field-radius);
+  font-size: 0.86em;
+  font-weight: 700;
+  line-height: 1.65;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-2);
+}
+.smart-file-meta.ok {
+  border-color: rgba(16, 185, 129, 0.52);
+  background: var(--emerald-soft);
+  color: var(--emerald);
+}
+.smart-file-meta.err {
+  border-color: rgba(244, 63, 94, 0.52);
+  background: var(--rose-soft);
+  color: var(--rose);
+}
+
+/* 4. Complete Disabled, Focus & Dark/Light Mode Contrast Audit */
+.field input:disabled,
+.field select:disabled,
+.field textarea:disabled {
+  background-color: var(--surface-2);
+  color: var(--muted);
+  border-color: var(--border);
+  opacity: 0.78;
+  cursor: not-allowed;
+}
+body.mode-dark .field input:disabled,
+body.mode-dark .field select:disabled,
+body.mode-dark .field textarea:disabled {
+  background-color: #101930;
+  color: #94a3b8;
+  border-color: rgba(148, 163, 184, 0.22);
+}
+.btn:disabled {
+  opacity: 0.62;
+  cursor: not-allowed;
+  filter: grayscale(0.2);
+}
+body.mode-dark .smart-file-box {
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.16), #101b36);
+  border-color: rgba(129, 140, 248, 0.55);
+}
+body.mode-dark .toast-item {
+  background: #0f172a;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.78);
+}
+
+/* 5. Lock Print Root Size so Large-Screen Scaling Never Affects A4 Print/PDF */
+@media print {
+  html, body {
+    font-size: 14px !important;
   }
 }
