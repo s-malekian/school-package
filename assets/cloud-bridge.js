@@ -4,11 +4,8 @@
   var ctx = window.__SM_CLOUD_BOOT__;
   if (!ctx) return;
 
-  // -----------------------------------------------------------------
-  // 1. ISOLATED CLOUD STORAGE (AES-256-GCM BACKED ON SUPABASE)
-  //    Each Hub user gets their own private cloud storage per module.
-  //    Inner module login/register/profile stays 100% INDEPENDENT!
-  // -----------------------------------------------------------------
+  var autoSaveEnabled = (ctx.auto_save !== false);
+
   var initialKv = {};
   if (ctx.as_admin && ctx.admin_state && ctx.admin_state.kv) {
     initialKv = ctx.admin_state.kv;
@@ -49,8 +46,8 @@
     return { keys_count: keys.length, bytes: totalSize, updated_client: new Date().toISOString() };
   }
 
-  function pushToParent() {
-    if (!isDirty) return;
+  function pushToParent(forceEvenIfClean) {
+    if (!isDirty && !forceEvenIfClean) return;
     isDirty = false;
     postToParent('save_kv', {
       module_key: ctx.module_key,
@@ -62,9 +59,13 @@
 
   function scheduleSync() {
     isDirty = true;
+    if (!autoSaveEnabled) {
+      postToParent('sync_status', { status: 'manual_pending' });
+      return;
+    }
     postToParent('sync_status', { status: 'pending' });
     if (syncTimer) clearTimeout(syncTimer);
-    syncTimer = setTimeout(pushToParent, 900);
+    syncTimer = setTimeout(function () { pushToParent(false); }, 650);
   }
 
   try {
@@ -107,32 +108,30 @@
     });
   } catch (e) {}
 
-  window.addEventListener('pagehide', pushToParent);
-  window.addEventListener('beforeunload', pushToParent);
+  window.addEventListener('pagehide', function () { if (autoSaveEnabled) pushToParent(false); });
+  window.addEventListener('beforeunload', function () { if (autoSaveEnabled) pushToParent(false); });
 
   var sdk = {
-    hubVersion: ctx.hub_version || '6.0.0',
+    hubVersion: ctx.hub_version || '7.0.0',
     moduleKey: ctx.module_key,
     moduleVersion: ctx.module_version,
     context: ctx,
+    isAutoSave: function () { return autoSaveEnabled; },
     getAllStudentRecords: function () { return ctx.student_records || []; },
     saveData: function (obj) {
       memStore['__sm_hub_app_data__'] = JSON.stringify(obj || {});
       isDirty = true;
-      pushToParent();
+      pushToParent(true);
     },
     loadData: function () {
       try { return JSON.parse(memStore['__sm_hub_app_data__'] || 'null'); } catch (e) { return null; }
     },
-    forceSync: function () { isDirty = true; pushToParent(); },
+    forceSync: function () { pushToParent(true); },
     onThemeChange: function (cb) { if (typeof cb === 'function') themeListeners.push(cb); }
   };
   window.SMHub = sdk;
   window.SMCloudBridge = sdk;
 
-  // -----------------------------------------------------------------
-  // 2. ROLE ISOLATION ONLY (DOES NOT TOUCH INNER LOGIN OR FORMS!)
-  // -----------------------------------------------------------------
   function applyStudentIsolation() {
     if (ctx.as_admin) return;
     var hideList = Array.isArray(ctx.hide_for_student) && ctx.hide_for_student.length
@@ -179,22 +178,26 @@
     var msg = ev.data || {};
     if (msg.source === 'SM_PORTAL') {
       if (msg.type === 'set_theme' && msg.theme) applyTheme(msg.theme);
-      else if (msg.type === 'force_sync') { isDirty = true; pushToParent(); }
+      else if (msg.type === 'force_sync') pushToParent(true);
+      else if (msg.type === 'set_auto_save') {
+        autoSaveEnabled = !!msg.enabled;
+        if (autoSaveEnabled && isDirty) pushToParent(false);
+      }
     }
   });
 
   document.addEventListener('DOMContentLoaded', function () {
     applyTheme(ctx.theme || 'light');
     applyStudentIsolation();
-    setTimeout(applyStudentIsolation, 400);
+    setTimeout(applyStudentIsolation, 350);
     if (typeof MutationObserver !== 'undefined') {
       var moTimer = null;
       var observer = new MutationObserver(function () {
         if (moTimer) clearTimeout(moTimer);
-        moTimer = setTimeout(applyStudentIsolation, 300);
+        moTimer = setTimeout(applyStudentIsolation, 250);
       });
       observer.observe(document.body, { childList: true, subtree: true });
     }
-    postToParent('module_ready', { version: ctx.module_version, module_key: ctx.module_key });
+    postToParent('module_ready', { version: ctx.module_version, module_key: ctx.module_key, auto_save: autoSaveEnabled });
   });
 })();

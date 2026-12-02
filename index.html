@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
   <link id="dynamicFontCss" rel="stylesheet" href="">
-  <link rel="stylesheet" href="assets/portal.css?v=6.0">
+  <link rel="stylesheet" href="assets/portal.css?v=7.0">
   <style id="hubRuntimeCustomCss"></style>
 </head>
 <body class="mode-light auto-compact-mobile density-compact fields-compact radius-rounded">
@@ -79,7 +79,7 @@
     <!-- ULTRA-COMPACT TOP HEADER -->
     <header class="top-header">
       <div class="hdr-brand">
-        <button type="button" id="btnMobileDrawer" class="hdr-menu-btn" onclick="Portal.toggleMobileDrawer()" title="فهرست منو">☰</button>
+        <button type="button" id="btnMobileDrawer" class="hdr-menu-btn" onclick="Portal.toggleMobileDrawer()" title="منو">☰</button>
         <div class="hdr-logo" id="hdrLogoWrap"><img id="hdrLogoImg" src="assets/icon.svg" alt="لوگو"></div>
         <div class="hdr-title" id="hdrAppTitle">پلتفرم جامع هوشمند</div>
       </div>
@@ -95,10 +95,10 @@
     <div class="shell-body">
       <div id="mobileDrawerBackdrop" class="drawer-backdrop" onclick="Portal.closeMobileDrawer()"></div>
 
-      <!-- COMPACT RIGHT SIDEBAR / SLIM MOBILE DRAWER -->
+      <!-- COMPACT RIGHT SIDEBAR / SLIM MOBILE DRAWER (Fixed title "منو" + Single-line Admin profile) -->
       <aside class="sidebar" id="rightSidebar">
         <div class="drawer-close-row">
-          <strong style="font-size:11.5px;color:var(--text)">فهرست منو</strong>
+          <strong style="font-size:11.5px;color:var(--text)">منو</strong>
           <button type="button" class="modal-close" style="width:24px;height:24px;font-size:12px" onclick="Portal.closeMobileDrawer()">✕</button>
         </div>
         <div class="sb-profile">
@@ -134,10 +134,10 @@
           <div class="iframe-toolbar">
             <div class="iframe-toolbar-title">
               <strong id="iframeTitle">در حال بارگذاری...</strong>
-              <span id="iframeSyncBadge" class="pill pill-green hide-xs">✓ متصل</span>
+              <span id="iframeSyncBadge" class="pill pill-green hide-xs">✓ ذخیره خودکار</span>
             </div>
             <div style="display:flex;align-items:center;gap:4px;flex-shrink:0">
-              <button type="button" class="btn btn-soft btn-sm" onclick="Portal.forceModuleSync()" title="ذخیره فوری">💾 <span class="hide-xs">ذخیره</span></button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="Portal.forceModuleSync()" title="ذخیره فوری در فضای ابری">💾 <span class="hide-xs">ذخیره</span></button>
               <button type="button" class="btn btn-soft btn-sm" onclick="Portal.reloadCurrentModule()" title="تازه‌سازی">🔄</button>
               <button type="button" class="btn btn-amber btn-sm" onclick="Portal.goHome()">بازگشت</button>
             </div>
@@ -147,15 +147,19 @@
 
         <!-- ADMIN TAB 1: CENTRAL DASHBOARD -->
         <section id="secAdmDashboard" class="container hidden">
+          <div id="admDashAlert" class="alert hidden"></div>
+
           <div class="hero-banner">
             <div class="hero-content">
               <div class="hero-eyebrow" id="admHeroDate">📅 داشبورد مرکزی</div>
               <h2 class="hero-title" id="admHeroTitle">داشبورد مرکزی پلتفرم هوشمند</h2>
-              <p class="hero-sub" id="admHeroSub">مدیریت دانش‌آموزان، کدهای ورود، سامانه‌ها، پوسته و خروجی‌ها.</p>
+              <p class="hero-sub" id="admHeroSub">مدیریت سریع دانش‌آموزان، دسترسی سامانه‌ها، فضای ابری، پوسته و آمار ورود و خروج.</p>
             </div>
             <div class="hero-actions">
-              <button type="button" class="btn btn-glass btn-sm" onclick="Portal.openStudentModal(null)">➕ دانش‌آموز جدید</button>
-              <button type="button" class="btn btn-glass btn-sm" onclick="Portal.showAdminTab('appearance')">🎨 پوسته</button>
+              <button type="button" class="btn btn-glass btn-sm" onclick="Portal.openStudentModal(null)">➕ ثبت دانش‌آموز</button>
+              <button type="button" class="btn btn-glass btn-sm" onclick="Portal.seedDemoStudents(1)">🧪 +۱ آزمایشی</button>
+              <button type="button" class="btn btn-glass btn-sm" onclick="Portal.seedDemoStudents(5)">🧪 +۵ آزمایشی</button>
+              <button type="button" class="btn btn-rose btn-sm" onclick="Portal.deleteAllStudents()">🗑️ پاک کردن همه</button>
             </div>
           </div>
 
@@ -173,8 +177,34 @@
               <div class="kpi-icon theme-purple">🧩</div>
             </div>
             <div class="kpi kpi-amber">
-              <div class="kpi-meta"><span class="kpi-lbl">پرونده‌های ثبت‌شده</span><span class="kpi-val" id="kpiRecTotal">۰</span></div>
-              <div class="kpi-icon theme-amber">🗂️</div>
+              <div class="kpi-meta"><span class="kpi-lbl">ورود / خروج دانش‌آموزان</span><span class="kpi-val" id="kpiIoTotal" style="font-size:1.15em">۰ / ۰</span></div>
+              <div class="kpi-icon theme-amber">📊</div>
+            </div>
+          </div>
+
+          <!-- LIVE CLOUD SPACE & AUTO-SAVE CONTROL CARD -->
+          <div class="cloud-card">
+            <div class="cloud-top-row">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <h3 class="card-title" style="margin:0">☁️ فضای ابری و ذخیره خودکار</h3>
+                <span id="cloudAutoSaveBadge" class="pill pill-green">✓ ذخیره خودکار فعال</span>
+              </div>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                <label class="switch-pill" title="تغییر بین ذخیره خودکار و ذخیره دستی در فضای ابری">
+                  <input type="checkbox" id="chkAutoSaveDash" checked onchange="Portal.toggleAutoSave(this.checked)">
+                  <span class="switch-track"></span>
+                  <span>ذخیره خودکار</span>
+                </label>
+                <button type="button" class="btn btn-soft btn-sm" onclick="Portal.refreshCloudStatus()">🔄 همگام‌سازی</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="Portal.showAdminTab('hubupdate')">💾 بکاپ ابری</button>
+              </div>
+            </div>
+            <div class="cloud-metrics-grid">
+              <div class="cloud-metric-box"><div class="cloud-metric-lbl">حجم سامانه‌ها</div><div class="cloud-metric-val" id="cmModKb">—</div></div>
+              <div class="cloud-metric-box"><div class="cloud-metric-lbl">پرونده‌های ابری</div><div class="cloud-metric-val" id="cmRecInfo">—</div></div>
+              <div class="cloud-metric-box"><div class="cloud-metric-lbl">نقاط بازیابی</div><div class="cloud-metric-val" id="cmRpCnt">—</div></div>
+              <div class="cloud-metric-box"><div class="cloud-metric-lbl">سرعت پاسخ سرور</div><div class="cloud-metric-val" id="cmPingMs">—</div></div>
+              <div class="cloud-metric-box"><div class="cloud-metric-lbl">آخرین همگام‌سازی</div><div class="cloud-metric-val" id="cmLastSync" style="font-size:0.86em">—</div></div>
             </div>
           </div>
 
@@ -196,19 +226,25 @@
           </div>
         </section>
 
-        <!-- ADMIN TAB 2: STUDENT DOSSIERS, ACCESS CODES & EXPORTS -->
+        <!-- ADMIN TAB 2: STUDENT DOSSIERS, ACCESS CODES, BULK MODULES, DEMO & EXPORTS -->
         <section id="secAdmStudents" class="container hidden">
           <div class="card">
             <div class="card-header-row">
               <div>
                 <h2 class="card-title">🎓 دانش‌آموزان و کدهای ورود</h2>
-                <p class="card-sub" style="margin-bottom:0">کد ملی هر دانش‌آموز کد ورود اوست. دسترسی سامانه‌ها را مدیریت کنید و خروجی بگیرید.</p>
+                <p class="card-sub" style="margin-bottom:0">مدیریت کد ملی، دسترسی گروهی یا تکی سامانه‌ها، آمار ورود و خروج و خروجی‌ها.</p>
               </div>
-              <button type="button" class="btn btn-emerald btn-sm" onclick="Portal.openStudentModal(null)">➕ افزودن دانش‌آموز</button>
+              <div class="demo-actions-bar">
+                <button type="button" class="btn btn-emerald btn-sm" onclick="Portal.openStudentModal(null)">➕ جدید</button>
+                <button type="button" class="btn btn-sky btn-sm" onclick="Portal.seedDemoStudents(1)">🧪 +۱ آزمایشی</button>
+                <button type="button" class="btn btn-purple btn-sm" onclick="Portal.seedDemoStudents(5)">🧪 +۵ آزمایشی</button>
+                <button type="button" class="btn btn-rose btn-sm" onclick="Portal.deleteAllStudents()">🗑️ پاک کردن همه</button>
+              </div>
             </div>
 
             <div class="students-toolbar">
-              <div class="st-toolbar-top">
+              <!-- Filters including Dynamic Module Filter -->
+              <div class="st-toolbar-top-5">
                 <input type="text" id="admSearchStu" class="filter-input st-search-box" oninput="Portal.renderAdminStudents()" placeholder="🔍 جستجو نام، کد ملی، موبایل...">
                 <select id="admFilterGrade" class="filter-input" onchange="Portal.renderAdminStudents()">
                   <option value="">همه پایه‌ها</option>
@@ -221,7 +257,21 @@
                 <select id="admFilterStatus" class="filter-input" onchange="Portal.renderAdminStudents()">
                   <option value="">همه وضعیت‌ها</option><option value="active">فعال</option><option value="locked">مسدود</option>
                 </select>
+                <select id="admFilterModule" class="filter-input" onchange="Portal.renderAdminStudents()">
+                  <option value="">فیلتر سامانه: همه</option>
+                </select>
               </div>
+
+              <!-- Dynamic Bulk Module Activation / Deactivation Bar -->
+              <div class="bulk-mod-bar">
+                <div style="font-size:0.86em;font-weight:800;color:var(--text-2)">🧩 دسترسی گروهی برای فهرست فعلی:</div>
+                <div class="bulk-mod-controls">
+                  <select id="admBulkModSelect" class="filter-input"></select>
+                  <button type="button" class="btn btn-emerald btn-sm" onclick="Portal.bulkSetModuleAccess(true)">✓ فعال برای همه</button>
+                  <button type="button" class="btn btn-rose btn-sm" onclick="Portal.bulkSetModuleAccess(false)">✕ غیرفعال برای همه</button>
+                </div>
+              </div>
+
               <div class="st-toolbar-bottom">
                 <span id="admStuCountInfo" style="font-size:0.86em;color:var(--muted);font-weight:700">در حال بارگذاری...</span>
                 <div class="export-btn-group">
@@ -240,7 +290,7 @@
                 <thead>
                   <tr>
                     <th>دانش‌آموز</th>
-                    <th>کد ملی (ورود)</th>
+                    <th>کد ملی و ورود/خروج</th>
                     <th>پایه / رشته</th>
                     <th>تماس و سکونت</th>
                     <th>دسترسی سامانه‌ها</th>
@@ -265,7 +315,7 @@
             <div class="card-header-row">
               <div>
                 <h2 class="card-title">🎨 استودیوی پوسته، فونت و ظاهر</h2>
-                <p class="card-sub" style="margin-bottom:0">تغییرات زنده اعمال می‌شوند؛ پس از ذخیره برای کل کاربران فعال می‌گردد.</p>
+                <p class="card-sub" id="apAutoSaveHint" style="margin-bottom:0">تغییرات زنده اعمال می‌شوند و در حالت ذخیره خودکار به‌صورت آنی در فضای ابری ثبت می‌گردند.</p>
               </div>
               <div style="display:flex;flex-wrap:wrap;gap:6px">
                 <button type="button" class="btn btn-soft btn-sm" onclick="Portal.resetAppearance()">↩️ پیش‌فرض</button>
@@ -506,16 +556,26 @@
           </div>
         </section>
 
-        <!-- ADMIN TAB 5: MAIN HUB UPDATE & BACKUP -->
+        <!-- ADMIN TAB 5: CLOUD SPACE, AUTO-SAVE, HUB UPDATE & BACKUP -->
         <section id="secAdmHubUpdate" class="container hidden">
           <div id="hubUpdAlert" class="alert hidden"></div>
           <div class="card">
-            <h2 class="card-title">🚀 آپدیت پلتفرم و پشتیبان‌گیری</h2>
+            <div class="card-header-row">
+              <div>
+                <h2 class="card-title">☁️ مدیریت فضای ابری، آپدیت و پشتیبان‌گیری</h2>
+                <p class="card-sub" style="margin-bottom:0">کنترل ذخیره خودکار ابری، بررسی فضای مصرفی، اطلاعیه سراسری و تهیه فایل پشتیبان رمزنگاری‌شده.</p>
+              </div>
+              <label class="switch-pill">
+                <input type="checkbox" id="chkAutoSaveHub" checked onchange="Portal.toggleAutoSave(this.checked)">
+                <span class="switch-track"></span>
+                <span>ذخیره خودکار ابری</span>
+              </label>
+            </div>
 
             <div class="kpi-grid" style="margin-bottom:12px">
               <div class="kpi kpi-indigo"><div class="kpi-meta"><span class="kpi-lbl">نسخه ظاهر</span><span class="kpi-val" id="hubVerFront">—</span></div><div class="kpi-icon theme-indigo">🎨</div></div>
               <div class="kpi kpi-emerald"><div class="kpi-meta"><span class="kpi-lbl">نسخه سرور</span><span class="kpi-val" id="hubVerApi">—</span></div><div class="kpi-icon theme-emerald">⚡</div></div>
-              <div class="kpi kpi-purple"><div class="kpi-meta"><span class="kpi-lbl">دیتابیس</span><span class="kpi-val" id="hubVerSchema">—</span></div><div class="kpi-icon theme-purple">🗄️</div></div>
+              <div class="kpi kpi-purple"><div class="kpi-meta"><span class="kpi-lbl">حجم کل ابر</span><span class="kpi-val" id="hubCloudTotalKb">—</span></div><div class="kpi-icon theme-purple">☁️</div></div>
               <div class="kpi kpi-amber"><div class="kpi-meta"><span class="kpi-lbl">پچ زنده</span><span class="kpi-val" id="hubVerPatch">—</span></div><div class="kpi-icon theme-amber">🔧</div></div>
             </div>
 
@@ -531,7 +591,7 @@
                         <option value="info">آبی</option><option value="ok">سبز</option><option value="warn">نارنجی</option><option value="err">قرمز</option>
                       </select>
                     </div>
-                    <div class="field"><label>شماره پچ</label><input type="text" id="hpVer" placeholder="6.0.1"></div>
+                    <div class="field"><label>شماره پچ</label><input type="text" id="hpVer" placeholder="7.0.1"></div>
                   </div>
                   <div class="field" style="margin-bottom:9px"><label>CSS سفارشی (اختیاری)</label><textarea id="hpCss" rows="2" dir="ltr" placeholder="/* custom css */"></textarea></div>
                   <label style="display:flex;align-items:center;gap:7px;font-size:0.88em;font-weight:800;margin-bottom:9px;color:var(--amber);cursor:pointer">
@@ -543,12 +603,12 @@
               </div>
 
               <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:13px">
-                <h3 class="card-title">💾 بکاپ و بازیابی (.smbak)</h3>
-                <p class="card-sub">تمامی پرونده‌ها، دسترسی‌ها، پوسته و سامانه‌ها رمزنگاری و ذخیره می‌شوند.</p>
+                <h3 class="card-title">💾 بکاپ و بازیابی ابری (.smbak)</h3>
+                <p class="card-sub">تمامی پرونده‌ها، آمار ورود/خروج، دسترسی‌ها، پوسته و سامانه‌ها رمزنگاری و ذخیره می‌شوند.</p>
                 <div class="field" style="margin-bottom:9px"><label>رمز گاوصندوق <span class="req">*</span></label><input type="password" id="bakVaultPass" placeholder="رمز گاوصندوق..."></div>
-                <button type="button" class="btn btn-primary btn-sm" style="width:100%;margin-bottom:12px" onclick="Portal.exportEncryptedBackup()">⬇️ دانلود بکاپ کامل</button>
+                <button type="button" class="btn btn-primary btn-sm" style="width:100%;margin-bottom:12px" onclick="Portal.exportEncryptedBackup()">⬇️ دانلود بکاپ کامل از فضای ابری</button>
                 <div class="field" style="margin-bottom:8px"><label>فایل پشتیبان (.smbak)</label><input type="file" id="bakRestoreFile" accept=".smbak"></div>
-                <button type="button" class="btn btn-amber btn-sm" style="width:100%" onclick="Portal.restoreEncryptedBackup()">⬆️ بازیابی دیتابیس</button>
+                <button type="button" class="btn btn-amber btn-sm" style="width:100%" onclick="Portal.restoreEncryptedBackup()">⬆️ بازیابی دیتابیس ابری</button>
               </div>
             </div>
           </div>
@@ -586,7 +646,7 @@
           </div>
 
           <div class="card">
-            <h3 class="card-title">📜 تاریخچه امنیتی (به‌وقت ایران)</h3>
+            <h3 class="card-title">📜 تاریخچه امنیتی ورود و خروج (به‌وقت ایران)</h3>
             <div class="desktop-table-wrap" style="margin-top:8px">
               <table class="data-table">
                 <thead><tr><th>زمان (ایران)</th><th>نقش</th><th>عملیات</th><th>آی‌پی</th><th>جزئیات</th></tr></thead>
@@ -706,7 +766,7 @@
     </div>
   </div>
 
-  <script src="config.js?v=6.0"></script>
-  <script src="assets/portal.js?v=6.0"></script>
+  <script src="config.js?v=7.0"></script>
+  <script src="assets/portal.js?v=7.0"></script>
 </body>
 </html>

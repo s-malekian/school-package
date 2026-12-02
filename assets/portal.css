@@ -1,5 +1,5 @@
 /* =====================================================================
- * Samane Cloud Hub v6.0 — Zero-Horizontal-Scroll, Ultra-Compact Mobile
+ * Samane Cloud Hub v7.0 — Zero-Horizontal-Scroll, Ultra-Compact Mobile
  * + Razor-Thin Vertical Scrollbar + 100% Light & Dark Mode Verified
  * ===================================================================== */
 :root {
@@ -1363,4 +1363,178 @@ details.adv-box summary { cursor: pointer; font-size: 0.9em; font-weight: 800; c
     background: #ffffff !important;
     color: #0f172a !important;
   }
+}
+
+
+/* =====================================================================
+ * V7.0 NEW COMPONENTS: BULK MODULE BAR, CLOUD SPACE, AUTO-SAVE SWITCH,
+ * DEMO ACTIONS & LOGIN/LOGOUT STATS (LIGHT + DARK + MOBILE VERIFIED)
+ * ===================================================================== */
+.st-toolbar-top-5 {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr 1.1fr;
+  gap: 7px;
+  align-items: center;
+}
+
+.bulk-mod-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: var(--field-radius);
+  background: var(--surface);
+  border: 1px dashed var(--border-strong);
+}
+.bulk-mod-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 280px;
+}
+.bulk-mod-controls select {
+  flex: 1 1 160px;
+  max-width: 260px;
+}
+
+.demo-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Cloud Space & Auto-Save Switch */
+.cloud-card {
+  background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  padding: var(--card-pad);
+  margin-bottom: 13px;
+  box-shadow: var(--shadow-sm);
+}
+.cloud-top-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 11px;
+}
+.cloud-metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+.cloud-metric-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--field-radius);
+  padding: 8px 10px;
+  min-width: 0;
+}
+.cloud-metric-lbl {
+  font-size: 0.8em;
+  color: var(--muted);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cloud-metric-val {
+  font-size: 1.08em;
+  font-weight: 900;
+  color: var(--text);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Modern Pill Switch for Auto-Save */
+.switch-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1.5px solid var(--border-strong);
+  cursor: pointer;
+  user-select: none;
+  font-size: 0.88em;
+  font-weight: 800;
+  color: var(--text);
+  transition: all 0.15s ease;
+}
+.switch-pill:hover { border-color: var(--accent); background: var(--surface-hover); }
+.switch-track {
+  position: relative;
+  width: 34px;
+  height: 19px;
+  border-radius: 999px;
+  background: var(--muted);
+  transition: background 0.18s ease;
+  flex-shrink: 0;
+}
+.switch-track::after {
+  content: "";
+  position: absolute;
+  top: 2.5px;
+  right: 2.5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: transform 0.18s ease;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+}
+.switch-pill input { display: none; }
+.switch-pill input:checked + .switch-track { background: #10b981; }
+.switch-pill input:checked + .switch-track::after { transform: translateX(-15px); }
+
+/* Login / Logout Activity Badge Box */
+.io-stat-line {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+  font-size: 0.78em;
+}
+.io-badge-in {
+  background: var(--emerald-soft);
+  color: var(--emerald);
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-weight: 800;
+}
+.io-badge-out {
+  background: var(--amber-soft);
+  color: var(--amber);
+  padding: 1px 6px;
+  border-radius: 6px;
+  font-weight: 800;
+}
+
+@media (max-width: 1120px) {
+  .st-toolbar-top-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .st-toolbar-top-5 .st-search-box { grid-column: 1 / -1; }
+  .cloud-metrics-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px) {
+  .st-toolbar-top-5 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
+  .st-toolbar-top-5 .st-search-box { grid-column: 1 / -1; }
+  .bulk-mod-bar { padding: 7px 8px; gap: 6px; }
+  .bulk-mod-controls { flex: 1 1 100%; }
+  .bulk-mod-controls select { max-width: 100%; flex: 1 1 100%; }
+  .bulk-mod-controls .btn { flex: 1 1 45%; }
+  .demo-actions-bar { width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; }
+  .demo-actions-bar .btn { width: 100%; padding: 5px 4px; font-size: 9.8px; }
+  .cloud-metrics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .cloud-metric-box { padding: 6px 8px; }
+  .switch-pill { padding: 4px 8px; font-size: 10px; }
 }
