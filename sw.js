@@ -1,4 +1,4 @@
-var CACHE_NAME = 'samane-hub-v8.4-shell';
+var CACHE_NAME = 'samane-hub-v8.5-shell';
 var SHELL_ASSETS = [
   './',
   './index.html',
@@ -40,7 +40,7 @@ self.addEventListener('fetch', function (event) {
     return;
   }
   event.respondWith(
-    fetch(req).then(function (res) {
+    fetch(req, { cache: 'no-store' }).then(function (res) {
       if (res && res.status === 200) {
         var clone = res.clone();
         caches.open(CACHE_NAME).then(function (cache) {

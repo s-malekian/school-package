@@ -1,9 +1,9 @@
 (function () {
   'use strict';
 
-  var HUB_FRONTEND_VERSION = '8.4.0';
+  var HUB_FRONTEND_VERSION = '8.5.0';
   var SESSION_KEY = 'sm_gh_vault_session_v4';
-  var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v8_4';
+  var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v8_5';
 
   var FONT_CDN_MAP = {
     Vazirmatn: '',
@@ -250,6 +250,33 @@
     }
   }
 
+  function showToast(msg, type, durationMs) {
+    var stack = $('smToastStack');
+    if (!stack || !msg) return;
+    var t = type || 'info';
+    if (t === 'info') return;
+    var dur = (typeof durationMs === 'number') ? durationMs : (t === 'ok' ? 3600 : 5600);
+    var ico = t === 'ok' ? '✅' : (t === 'err' ? '❌' : '⚠️');
+    var node = document.createElement('div');
+    node.className = 'toast-item t-' + t;
+    node.innerHTML =
+      '<span class="alert-body"><span class="sm-st-ico">' + ico + '</span><span>' + escHtml(msg) + '</span></span>' +
+      '<button type="button" class="alert-close" title="بستن">✕</button>' +
+      '<div class="toast-bar" style="animation-duration:' + dur + 'ms"></div>';
+    var closeBtn = node.querySelector('.alert-close');
+    var removed = false;
+    function killToast() {
+      if (removed) return;
+      removed = true;
+      node.classList.add('is-leaving');
+      setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 270);
+    }
+    if (closeBtn) closeBtn.addEventListener('click', killToast);
+    stack.appendChild(node);
+    while (stack.children.length > 3) stack.removeChild(stack.firstChild);
+    setTimeout(killToast, dur);
+  }
+
   function showAlert(elId, msg, type, customMs) {
     var el = $(elId);
     if (!el) return;
@@ -257,27 +284,32 @@
     if (!msg) {
       el.classList.add('hidden');
       el.classList.remove('is-fading');
+      el.style.display = 'none';
       el.innerHTML = '';
       return;
     }
     var t = type || 'info';
+    el.style.display = '';
     el.className = 'alert alert-' + t;
     var ico = t === 'info'
       ? '<span class="sm-spin-ico"></span>'
       : (t === 'ok' ? '<span class="sm-st-ico">✅</span>' : (t === 'err' ? '<span class="sm-st-ico">❌</span>' : '<span class="sm-st-ico">⚠️</span>'));
     el.innerHTML =
       '<span class="alert-body">' + ico + '<span>' + escHtml(msg) + '</span></span>' +
-      '<button type="button" class="alert-close" onclick="Portal.dismissAlert('' + escHtml(elId) + '')" title="بستن">✕</button>';
+      '<button type="button" class="alert-close" onclick="Portal.dismissAlert(\'' + escHtml(elId) + '\')" title="بستن">✕</button>';
     el.classList.remove('hidden', 'is-fading');
 
-    // Auto-hide non-loading alerts cleanly so they never stay stuck!
-    var duration = (typeof customMs === 'number') ? customMs : (t === 'info' ? 0 : (t === 'ok' ? 4000 : 6500));
+    var duration = (typeof customMs === 'number') ? customMs : (t === 'info' ? 0 : (t === 'ok' ? 3600 : 5800));
+    if (elId !== 'authAlert') showToast(msg, t, duration || 3600);
+
     if (duration > 0) {
       alertTimers[elId] = setTimeout(function () {
         el.classList.add('is-fading');
         alertTimers[elId] = setTimeout(function () {
           el.classList.add('hidden');
           el.classList.remove('is-fading');
+          el.style.display = 'none';
+          el.innerHTML = '';
           delete alertTimers[elId];
         }, 280);
       }, duration);
@@ -290,9 +322,11 @@
     clearInlineTimer(elId);
     if (!mode || !msg) {
       el.className = 'inline-status hidden';
+      el.style.display = 'none';
       el.innerHTML = '';
       return;
     }
+    el.style.display = '';
     if (mode === 'loading') {
       el.className = 'inline-status is-loading';
       el.innerHTML = '<span class="sm-spin-ico"></span><span>' + escHtml(msg) + '</span>';
@@ -304,17 +338,43 @@
       el.innerHTML = '<span class="sm-st-ico">❌</span><span>' + escHtml(msg) + '</span>';
     }
 
-    var duration = (typeof customMs === 'number') ? customMs : (mode === 'loading' ? 0 : (mode === 'ok' ? 4500 : 7000));
+    var duration = (typeof customMs === 'number') ? customMs : (mode === 'loading' ? 0 : (mode === 'ok' ? 3800 : 6000));
     if (duration > 0) {
       inlineTimers[elId] = setTimeout(function () {
         el.classList.add('is-fading');
         inlineTimers[elId] = setTimeout(function () {
           el.className = 'inline-status hidden';
+          el.style.display = 'none';
           el.innerHTML = '';
           delete inlineTimers[elId];
         }, 280);
       }, duration);
     }
+  }
+
+  // Browser-side Gzip compression for large single-file HTML uploads (shrinks 2MB+ files to ~450KB!)
+  function prepareUploadFilePayload(fileName, textStr) {
+    if (typeof CompressionStream === 'function' && typeof TextEncoder === 'function' && textStr.length > 60000) {
+      try {
+        var bytes = new TextEncoder().encode(textStr);
+        var cs = new CompressionStream('gzip');
+        var writer = cs.writable.getWriter();
+        writer.write(bytes);
+        writer.close();
+        return new Response(cs.readable).arrayBuffer().then(function (buf) {
+          var arr = new Uint8Array(buf);
+          var bin = '';
+          var chunk = 0x8000;
+          for (var i = 0; i < arr.length; i += chunk) {
+            bin += String.fromCharCode.apply(null, arr.subarray(i, i + chunk));
+          }
+          return { file_name: fileName, file_content_gz_b64: btoa(bin) };
+        }).catch(function () {
+          return { file_name: fileName, file_content: textStr };
+        });
+      } catch (e) {}
+    }
+    return Promise.resolve({ file_name: fileName, file_content: textStr });
   }
 
   function vaultCall(action, payload, opts) {
@@ -2294,7 +2354,7 @@
             '<div class="mod-footer" style="justify-content:flex-end">' +
               (m.has_admin_view ? '<button type="button" class="btn btn-emerald btn-sm" onclick="Portal.openModule(\'' + escHtml(m.module_key) + '\', true)">ورود</button>' : '') +
               '<button type="button" class="btn btn-soft btn-sm" onclick="Portal.toggleModuleEnabled(\'' + escHtml(m.module_key) + '\', ' + (!m.enabled) + ')">' + (m.enabled ? 'مخفی' : 'فعال') + '</button>' +
-              '<button type="button" class="btn btn-soft btn-sm" onclick="Portal.renameModuleQuick(\'' + escHtml(m.module_key) + '\')">✏️</button>' +
+              '<button type="button" class="btn btn-soft btn-sm" onclick="Portal.openModuleEditModal(\'' + escHtml(m.module_key) + '\')">✏️ ویرایش</button>' +
               '<button type="button" class="btn btn-primary btn-sm" onclick="Portal.selectModuleForUpdate(\'' + escHtml(m.module_key) + '\')">🔄 آپدیت</button>' +
               '<button type="button" class="btn btn-rose btn-sm" onclick="Portal.deleteModule(\'' + escHtml(m.module_key) + '\', \'' + escHtml(m.title) + '\')">حذف</button>' +
             '</div>' +
@@ -2333,25 +2393,107 @@
       });
     },
 
-    renameModuleQuick: function (mk) {
+    openModuleEditModal: function (mk) {
       var mod = findModule(mk);
       if (!mod) return;
-      var newTitle = prompt('عنوان فارسی جدید سامانه:', mod.title);
-      if (!newTitle) return;
-      var newOrder = prompt('ترتیب نمایش در منو:', String(mod.sort_order));
-      vaultCall('admin_module_update_meta', { module_key: mk, title: newTitle.trim(), sort_order: Number(newOrder || mod.sort_order) }).then(function (res) {
-        showAlert('modAlert', res.ok ? res.message : res.error, res.ok ? 'ok' : 'err');
-        if (res.ok) Portal.loadAdminModules();
-      });
+      showAlert('emModalAlert', '');
+      setInlineStatus('emInlineStatus', '', '');
+      $('emModalTitle').textContent = '✏️ ویرایش کامل: ' + (mod.title || mk);
+      $('em_key').value = mod.module_key;
+      $('em_keyView').value = mod.module_key;
+      $('em_title').value = mod.title || '';
+      $('em_icon').value = mod.icon || '📦';
+      $('em_color').value = mod.color_theme || 'indigo';
+      $('em_subtitle').value = mod.subtitle || '';
+      $('em_order').value = String(mod.sort_order !== undefined ? mod.sort_order : 10);
+      $('em_version').value = mod.version || '';
+      $('em_enabled').checked = mod.enabled !== false;
+      $('em_hasAdmin').checked = mod.has_admin_view !== false;
+      $('em_hide').value = Array.isArray(mod.hide_for_student) ? mod.hide_for_student.join(', ') : '';
+      $('em_file').value = '';
+      $('em_vaultPass').value = '';
+      $('em_notes').value = '';
+      $('moduleEditModal').classList.remove('hidden');
+      setTimeout(function () { $('em_title').focus(); }, 60);
+    },
+
+    closeModuleEditModal: function () {
+      $('moduleEditModal').classList.add('hidden');
+    },
+
+    saveModuleEditModal: function (ev) {
+      ev.preventDefault();
+      var btn = $('btnSaveModEdit');
+      var hideRaw = ($('em_hide').value || '').trim();
+      var hideArr = hideRaw ? hideRaw.split(/[,\s،]+/).filter(Boolean) : [];
+      var basePayload = {
+        module_key: $('em_key').value,
+        title: $('em_title').value.trim(),
+        subtitle: $('em_subtitle').value.trim(),
+        icon: $('em_icon').value.trim() || '📦',
+        color_theme: $('em_color').value,
+        sort_order: Number($('em_order').value || 10),
+        version: $('em_version').value.trim(),
+        enabled: $('em_enabled').checked,
+        has_admin_view: $('em_hasAdmin').checked,
+        hide_for_student: hideArr,
+        notes: $('em_notes').value.trim(),
+        vault_password: toEn($('em_vaultPass').value).trim()
+      };
+
+      function sendSave(extra) {
+        if (btn) btn.disabled = true;
+        setInlineStatus('emInlineStatus', 'loading', 'در حال ذخیره تغییرات سامانه...');
+        vaultCall('admin_module_update_meta', extendObj(basePayload, extra || {})).then(function (res) {
+          if (btn) btn.disabled = false;
+          if (!res || !res.ok) {
+            var errMsg = (res && res.error) || 'خطا در ویرایش سامانه';
+            setInlineStatus('emInlineStatus', 'err', errMsg);
+            showAlert('emModalAlert', errMsg, 'err');
+            return;
+          }
+          Portal.closeModuleEditModal();
+          showAlert('modAlert', res.message || 'تغییرات سامانه ذخیره شد.', 'ok');
+          Portal.loadAdminModules();
+          Portal.loadAdminOverview();
+        }).catch(function () {
+          if (btn) btn.disabled = false;
+          setInlineStatus('emInlineStatus', 'err', 'خطا در ارتباط با سرور.');
+          showAlert('emModalAlert', 'خطا در ارتباط با سرور.', 'err');
+        });
+      }
+
+      var fi = $('em_file');
+      if (fi.files && fi.files[0]) {
+        if (!basePayload.vault_password) {
+          setInlineStatus('emInlineStatus', 'err', 'برای آپلود فایل جدید، رمز گاوصندوق یا کد مدیریت را وارد کنید.');
+          return;
+        }
+        var file = fi.files[0];
+        if (btn) btn.disabled = true;
+        setInlineStatus('emInlineStatus', 'loading', 'در حال فشرده‌سازی و ارسال فایل...');
+        var reader = new FileReader();
+        reader.onload = function (e) {
+          prepareUploadFilePayload(file.name, String(e.target.result || '')).then(sendSave);
+        };
+        reader.onerror = function () {
+          if (btn) btn.disabled = false;
+          setInlineStatus('emInlineStatus', 'err', 'خطا در خواندن فایل.');
+        };
+        reader.readAsText(file, 'UTF-8');
+      } else {
+        sendSave({});
+      }
     },
 
     deleteModule: function (mk, title) {
       if (!confirm('حذف کامل سامانه «' + title + '»؟')) return;
-      var vp = prompt('رمز اختصاصی گاوصندوق را وارد کنید:');
+      var vp = prompt('رمز گاوصندوق (یا کد مدیریت) را وارد کنید:');
       if (!vp) return;
-      vaultCall('admin_module_delete', { module_key: mk, vault_password: vp }).then(function (res) {
-        showAlert('modAlert', res.ok ? res.message : res.error, res.ok ? 'ok' : 'err');
-        if (res.ok) Portal.loadAdminModules();
+      showAlert('modAlert', 'در حال حذف سامانه...', 'info');
+      vaultCall('admin_module_delete', { module_key: mk, vault_password: toEn(vp).trim() }).then(function (res) {
+        showAlert('modAlert', res && res.ok ? res.message : ((res && res.error) || 'خطا در حذف'), res && res.ok ? 'ok' : 'err');
+        if (res && res.ok) { Portal.loadAdminModules(); Portal.loadAdminOverview(); }
       });
     },
 
@@ -2375,7 +2517,7 @@
 
       function sendCreate(extra) {
         if (btn) btn.disabled = true;
-        setInlineStatus('newModInlineStatus', 'loading', 'در حال ثبت و اتصال سامانه...');
+        setInlineStatus('newModInlineStatus', 'loading', 'در حال ارسال و رمزنگاری سامانه...');
         showAlert('modAlert', 'در حال ثبت و اتصال سامانه جدید...', 'info');
         vaultCall('admin_module_create', extendObj(basePayload, extra || {})).then(function (res) {
           if (btn) btn.disabled = false;
@@ -2391,6 +2533,7 @@
           setInlineStatus('newModInlineStatus', 'ok', okMsg);
           showAlert('modAlert', okMsg, 'ok');
           Portal.loadAdminModules();
+          Portal.loadAdminOverview();
         }).catch(function () {
           if (btn) btn.disabled = false;
           setInlineStatus('newModInlineStatus', 'err', 'خطا در ارتباط با سرور.');
@@ -2401,11 +2544,15 @@
       var fi = $('newModFile');
       if (fi.files && fi.files[0]) {
         var file = fi.files[0];
-        setInlineStatus('newModInlineStatus', 'loading', 'در حال خواندن فایل...');
-        showAlert('modAlert', 'در حال خواندن فایل سامانه...', 'info');
+        if (btn) btn.disabled = true;
+        setInlineStatus('newModInlineStatus', 'loading', 'در حال فشرده‌سازی فایل...');
+        showAlert('modAlert', 'در حال فشرده‌سازی و ارسال فایل سامانه...', 'info');
         var reader = new FileReader();
-        reader.onload = function (e) { sendCreate({ file_name: file.name, file_content: String(e.target.result || '') }); };
+        reader.onload = function (e) {
+          prepareUploadFilePayload(file.name, String(e.target.result || '')).then(sendCreate);
+        };
         reader.onerror = function () {
+          if (btn) btn.disabled = false;
           setInlineStatus('newModInlineStatus', 'err', 'خطا در خواندن فایل انتخاب‌شده.');
           showAlert('modAlert', 'خطا در خواندن فایل انتخاب‌شده.', 'err');
         };
@@ -2424,17 +2571,17 @@
       var btn = $('btnUpdateModSubmit');
       if (btn) btn.disabled = true;
       var file = fi.files[0];
-      setInlineStatus('upModInlineStatus', 'loading', 'در حال رمزنگاری و بروزرسانی سامانه...');
-      showAlert('modAlert', 'در حال رمزنگاری و بروزرسانی سامانه...', 'info');
+      setInlineStatus('upModInlineStatus', 'loading', 'در حال فشرده‌سازی و رمزنگاری...');
+      showAlert('modAlert', 'در حال فشرده‌سازی و بروزرسانی سامانه...', 'info');
       var reader = new FileReader();
       reader.onload = function (e) {
-        vaultCall('admin_vault_upload_module', {
-          module_key: $('upModKey').value,
-          version: $('upModVer').value.trim(),
-          notes: $('upModNotes').value.trim(),
-          vault_password: toEn($('upVaultPass').value).trim(),
-          file_name: file.name,
-          file_content: String(e.target.result || '')
+        prepareUploadFilePayload(file.name, String(e.target.result || '')).then(function (filePart) {
+          return vaultCall('admin_vault_upload_module', extendObj({
+            module_key: $('upModKey').value,
+            version: $('upModVer').value.trim(),
+            notes: $('upModNotes').value.trim(),
+            vault_password: toEn($('upVaultPass').value).trim()
+          }, filePart));
         }).then(function (res) {
           if (btn) btn.disabled = false;
           if (!res || !res.ok) {
@@ -2448,6 +2595,7 @@
           setInlineStatus('upModInlineStatus', 'ok', okMsg);
           showAlert('modAlert', okMsg, 'ok');
           Portal.loadAdminModules();
+          Portal.loadAdminOverview();
         }).catch(function () {
           if (btn) btn.disabled = false;
           setInlineStatus('upModInlineStatus', 'err', 'خطا در ارسال فایل به سرور.');

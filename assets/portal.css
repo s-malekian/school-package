@@ -1,5 +1,5 @@
 /* =====================================================================
- * Samane Cloud Hub v8.4 — Harmonized Proportional Scaling, Mobile Header Fix & Full Light/Dark Audit — Zero-Horizontal-Scroll, Ultra-Compact Mobile
+ * Samane Cloud Hub v8.5 — Harmonized Proportional Scaling, Mobile Header Fix & Full Light/Dark Audit — Zero-Horizontal-Scroll, Ultra-Compact Mobile
  * + Razor-Thin Vertical Scrollbar + 100% Light & Dark Mode Verified
  * ===================================================================== */
 :root {
@@ -1865,4 +1865,74 @@ body.mode-dark .switch-pill {
 }
 .inline-status {
   transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+
+/* =====================================================================
+ * V8.5 FLOATING AUTO-DISMISS TOAST NOTIFICATIONS (LIGHT + DARK + MOBILE)
+ * ===================================================================== */
+.toast-stack {
+  position: fixed;
+  top: calc(var(--hdr-h) + 10px);
+  left: 14px;
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: min(390px, calc(100vw - 24px));
+  pointer-events: none;
+}
+.toast-item {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 13px;
+  border-radius: 13px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1.5px solid var(--border-strong);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.9em;
+  font-weight: 800;
+  line-height: 1.6;
+  position: relative;
+  overflow: hidden;
+  animation: smToastIn 0.22s ease;
+  transition: opacity 0.26s ease, transform 0.26s ease;
+}
+.toast-item.is-leaving {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.97);
+}
+.toast-item.t-ok   { border-color: rgba(16, 185, 129, 0.6); background: var(--surface); color: var(--emerald); }
+.toast-item.t-err  { border-color: rgba(244, 63, 94, 0.6);  background: var(--surface); color: var(--rose); }
+.toast-item.t-warn { border-color: rgba(245, 158, 11, 0.6); background: var(--surface); color: var(--amber); }
+.toast-item.t-info { border-color: rgba(99, 102, 241, 0.55); background: var(--surface); color: var(--accent); }
+.toast-bar {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  height: 3px;
+  width: 100%;
+  background: currentColor;
+  opacity: 0.45;
+  transform-origin: right center;
+  animation: smToastBar linear forwards;
+}
+@keyframes smToastIn {
+  from { opacity: 0; transform: translateY(-10px) scale(0.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes smToastBar {
+  from { transform: scaleX(1); }
+  to   { transform: scaleX(0); }
+}
+@media (max-width: 640px) {
+  .toast-stack {
+    left: 10px;
+    right: 10px;
+    max-width: none;
+  }
 }

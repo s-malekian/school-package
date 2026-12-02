@@ -6,16 +6,18 @@
   <meta name="theme-color" content="#312e81">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https: data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https: blob: data:; style-src 'self' 'unsafe-inline' https: data: blob:; font-src 'self' https: data: blob:; img-src 'self' https: data: blob:; connect-src 'self' https: data: blob:; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self';">
   <title>پلتفرم جامع هوشمند</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
   <link id="dynamicFontCss" rel="stylesheet" href="">
-  <link rel="stylesheet" href="assets/portal.css?v=8.4">
+  <link rel="stylesheet" href="assets/portal.css?v=8.5">
   <style id="hubRuntimeCustomCss"></style>
 </head>
 <body class="mode-light auto-compact-mobile density-normal fields-normal radius-rounded">
+
+  <!-- FLOATING AUTO-DISMISS TOAST NOTIFICATIONS -->
+  <div id="smToastStack" class="toast-stack" aria-live="polite"></div>
 
   <!-- 1. CLEAN BOOT SPLASH -->
   <div id="viewBoot" class="boot-splash">
@@ -864,6 +866,77 @@
     </div>
   </div>
 
+  <!-- MODAL: FULL CONNECTED SYSTEM EDITOR (ALL PROPERTIES + OPTIONAL FILE UPDATE) -->
+  <div id="moduleEditModal" class="modal-backdrop hidden" onclick="if(event.target===this) Portal.closeModuleEditModal()">
+    <div class="modal-box modal-lg">
+      <div class="modal-hdr">
+        <h3 class="card-title" id="emModalTitle" style="margin:0">✏️ ویرایش کامل سامانه</h3>
+        <button type="button" class="modal-close" onclick="Portal.closeModuleEditModal()">✕</button>
+      </div>
+      <div id="emModalAlert" class="alert hidden"></div>
+      <form onsubmit="Portal.saveModuleEditModal(event)">
+        <input type="hidden" id="em_key" value="">
+
+        <div class="grid-3" style="margin-bottom:10px">
+          <div class="field"><label>عنوان فارسی سامانه <span class="req">*</span></label><input type="text" id="em_title" required placeholder="عنوان فارسی..."></div>
+          <div class="field"><label>شناسه سیستمی (ثابت)</label><input type="text" id="em_keyView" dir="ltr" disabled style="opacity:0.75;cursor:not-allowed"></div>
+          <div class="field">
+            <label>آیکون و رنگ کارت</label>
+            <div style="display:flex;gap:6px">
+              <input type="text" id="em_icon" value="📦" style="width:52px;text-align:center">
+              <select id="em_color" style="flex:1">
+                <option value="indigo">نیلی</option><option value="emerald">زمردی</option><option value="sky">آبی</option>
+                <option value="amber">کهربایی</option><option value="purple">بنفش</option><option value="rose">رز</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-bottom:10px">
+          <div class="field"><label>توضیح کوتاه سامانه</label><input type="text" id="em_subtitle" placeholder="توضیح یک خطی روی کارت..."></div>
+          <div class="field"><label>ترتیب نمایش در منو</label><input type="number" id="em_order" value="1" min="1" max="99"></div>
+          <div class="field"><label>شماره نسخه</label><input type="text" id="em_version" placeholder="مثلاً v34"></div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:10px">
+          <label class="toggle-chip"><input type="checkbox" id="em_enabled" checked><span>سامانه فعال و قابل مشاهده باشد</span></label>
+          <label class="toggle-chip"><input type="checkbox" id="em_hasAdmin" checked><span>دارای نمای مدیریت مجزا باشد</span></label>
+        </div>
+
+        <details class="adv-box" style="margin-bottom:10px">
+          <summary>⚙️ مخفی‌سازی دکمه‌های مدیریت داخلی برای دانش‌آموز (اختیاری)</summary>
+          <div class="field" style="margin-top:8px">
+            <label>آیدی دکمه‌های مدیریت داخلی (با کاما جدا کنید)</label>
+            <input type="text" id="em_hide" dir="ltr" placeholder="btnSwitchAdmin, headerModeSwitcher, adminPanelView">
+          </div>
+        </details>
+
+        <div style="background:var(--surface-2);border:1px dashed var(--border-strong);border-radius:12px;padding:11px;margin-bottom:12px">
+          <div style="font-size:0.9em;font-weight:800;margin-bottom:8px;color:var(--text)">🔄 جایگزینی یا نصب فایل اصلی HTML (اختیاری)</div>
+          <div class="grid-2" style="margin-bottom:8px">
+            <div class="field"><label>فایل اوپن‌سورس (.html) یا بسته (.smvault)</label><input type="file" id="em_file" accept=".html,.htm,.smvault"></div>
+            <div class="field">
+              <label>رمز گاوصندوق / کد مدیریت (فقط در صورت انتخاب فایل)</label>
+              <div class="pw-wrap">
+                <input type="password" id="em_vaultPass" placeholder="فقط برای آپلود فایل جدید...">
+                <button type="button" class="pw-eye" onclick="Portal.toggleFieldEye('em_vaultPass', this)">👁️</button>
+              </div>
+            </div>
+          </div>
+          <div class="field"><label>توضیحات بروزرسانی فایل (اختیاری)</label><input type="text" id="em_notes" placeholder="مثلاً: نصب نسخه کامل اوپن‌سورس"></div>
+        </div>
+
+        <div class="inline-action-row" style="justify-content:space-between;border-top:1px solid var(--border);padding-top:10px">
+          <span id="emInlineStatus" class="inline-status hidden"></span>
+          <div style="display:flex;gap:7px">
+            <button type="button" class="btn btn-soft btn-sm" onclick="Portal.closeModuleEditModal()">انصراف</button>
+            <button type="submit" id="btnSaveModEdit" class="btn btn-emerald btn-sm">💾 ذخیره تغییرات سامانه</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL 2: IN-APP MOBILE-FRIENDLY PRINT & PDF PREVIEW MODAL -->
   <div id="printPreviewModal" class="modal-backdrop hidden" onclick="if(event.target===this) Portal.closePrintModal()">
     <div class="modal-box modal-print">
@@ -898,8 +971,8 @@
     </div>
   </div>
 
-  <script src="config.js?v=8.4"></script>
-  <script src="assets/security-shield.js?v=8.4"></script>
-  <script src="assets/portal.js?v=8.4"></script>
+  <script src="config.js?v=8.5"></script>
+  <script src="assets/security-shield.js?v=8.5"></script>
+  <script src="assets/portal.js?v=8.5"></script>
 </body>
 </html>
