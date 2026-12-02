@@ -1,9 +1,9 @@
 (function () {
   'use strict';
 
-  var HUB_FRONTEND_VERSION = '7.0.0';
+  var HUB_FRONTEND_VERSION = '8.1.0';
   var SESSION_KEY = 'sm_gh_vault_session_v4';
-  var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v7';
+  var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v8_1';
 
   var FONT_CDN_MAP = {
     Vazirmatn: '',
@@ -35,16 +35,16 @@
     hero_start: '#1e3a8a',
     hero_end: '#0f766e',
     font_family: 'Vazirmatn',
-    base_font_size: 13,
-    mobile_scale: 84,
+    base_font_size: 14,
+    mobile_scale: 100,
     heading_weight: 900,
-    density: 'compact',
-    field_size: 'compact',
+    density: 'normal',
+    field_size: 'normal',
     radius_style: 'rounded',
     shadow_style: 'soft',
-    header_height: 46,
-    sidebar_width: 220,
-    mob_nav_height: 40,
+    header_height: 50,
+    sidebar_width: 232,
+    mob_nav_height: 52,
     mob_nav_mode: 'bar_and_drawer',
     auto_compact_mobile: true,
     hide_hero_mobile: false,
@@ -52,8 +52,8 @@
     show_install_btn: true,
     show_theme_btn: true,
     logo_data_url: '',
-    logo_size: 32,
-    logo_radius: 10,
+    logo_size: 34,
+    logo_radius: 11,
     app_name: 'پلتفرم جامع هوشمند',
     login_subtitle: 'کد ورود اختصاصی خود را وارد کنید',
     login_hint: '🔑 دانش‌آموزان با کد ملی و مدیریت با کد مدیریتی وارد می‌شوند.',
@@ -64,6 +64,25 @@
     admin_hero_title: 'داشبورد مرکزی پلتفرم هوشمند',
     admin_hero_sub: 'مدیریت سریع دانش‌آموزان، دسترسی سامانه‌ها، فضای ابری، پوسته و آمار ورود و خروج.',
     sidebar_modules_label: 'سامانه‌ها'
+  };
+
+  var DEFAULT_SECURITY_POLICY = {
+    single_session_student: true,
+    single_session_admin: false,
+    admin_2fa_enabled: false,
+    ua_binding_enabled: true,
+    max_login_attempts: 5,
+    lockout_minutes: 15,
+    idle_timeout_min: 25,
+    session_storage_mode: 'session_only',
+    block_right_click: true,
+    block_shortcuts: true,
+    block_text_select: true,
+    devtools_guard: true,
+    privacy_blur: true,
+    student_watermark: true,
+    iframe_sandbox_strict: true,
+    global_session_not_before: 0
   };
 
   var state = {
@@ -90,6 +109,11 @@
     deferredPrompt: null,
     lastPrintHtml: '',
     lastPrintFilename: 'Report.doc',
+    securityPolicy: extendObj(DEFAULT_SECURITY_POLICY, {}),
+    pending2faChallenge: '',
+    currentBridgeNonce: '',
+    idleLastActivity: Date.now(),
+    idleCheckInterval: null,
     apAutoSaveTimer: null
   };
 
@@ -145,16 +169,37 @@
     };
   }
 
+  function generateNonce() {
+    var chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+    var out = '';
+    for (var i = 0; i < 24; i++) out += chars.charAt(Math.floor(Math.random() * chars.length));
+    return out;
+  }
+
   function loadStoredSession() {
-    try { state.sessionToken = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY) || ''; }
-    catch (e) { state.sessionToken = ''; }
+    try {
+      var mode = (state.securityPolicy && state.securityPolicy.session_storage_mode) || 'session_only';
+      if (mode === 'remember') {
+        state.sessionToken = sessionStorage.getItem(SESSION_KEY) || localStorage.getItem(SESSION_KEY) || '';
+      } else {
+        state.sessionToken = sessionStorage.getItem(SESSION_KEY) || '';
+        localStorage.removeItem(SESSION_KEY);
+      }
+    } catch (e) { state.sessionToken = ''; }
   }
 
   function saveStoredSession(tok) {
     state.sessionToken = tok || '';
+    var mode = (state.securityPolicy && state.securityPolicy.session_storage_mode) || 'session_only';
     try {
-      if (tok) { sessionStorage.setItem(SESSION_KEY, tok); localStorage.setItem(SESSION_KEY, tok); }
-      else { sessionStorage.removeItem(SESSION_KEY); localStorage.removeItem(SESSION_KEY); }
+      if (tok) {
+        sessionStorage.setItem(SESSION_KEY, tok);
+        if (mode === 'remember') localStorage.setItem(SESSION_KEY, tok);
+        else localStorage.removeItem(SESSION_KEY);
+      } else {
+        sessionStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(SESSION_KEY);
+      }
     } catch (e) {}
   }
 
@@ -217,6 +262,9 @@
       if (opts && opts.keepalive) fetchOpts.keepalive = true;
       return fetch(targetUrl, fetchOpts).then(function (r) { return r.json(); }).then(function (data) {
         state.lastLatencyMs = Math.max(1, Date.now() - t0);
+        if (data && data.session_expired && state.user) {
+          forceLocalSessionKick(data.error || 'نشست شما به پایان رسید. لطفاً مجدداً وارد شوید.');
+        }
         return data;
       });
     }
@@ -260,7 +308,7 @@
     // Notify open iframe module immediately
     var frame = $('moduleIframe');
     if (frame && frame.contentWindow) {
-      try { frame.contentWindow.postMessage({ source: 'SM_PORTAL', type: 'set_auto_save', enabled: on }, '*'); } catch (e) {}
+      try { frame.contentWindow.postMessage({ source: 'SM_PORTAL', nonce: state.currentBridgeNonce, type: 'set_auto_save', enabled: on }, '*'); } catch (e) {}
     }
   }
 
@@ -305,12 +353,20 @@
 
     var frame = $('moduleIframe');
     if (frame && frame.contentWindow) {
-      try { frame.contentWindow.postMessage({ source: 'SM_PORTAL', type: 'set_theme', theme: state.theme }, '*'); } catch (e) {}
+      try { frame.contentWindow.postMessage({ source: 'SM_PORTAL', nonce: state.currentBridgeNonce, type: 'set_theme', theme: state.theme }, '*'); } catch (e) {}
     }
   }
 
   function applyAppearance(rawAp, persistCache) {
-    var ap = extendObj(DEFAULT_APPEARANCE, rawAp || {});
+    var srcAp = rawAp && typeof rawAp === 'object' ? extendObj({}, rawAp) : {};
+    if (!srcAp.standard_mobile_v81) {
+      if (srcAp.mobile_scale && Number(srcAp.mobile_scale) < 92) srcAp.mobile_scale = 100;
+      if (srcAp.base_font_size && Number(srcAp.base_font_size) < 14) srcAp.base_font_size = 14;
+      if (srcAp.mob_nav_height && Number(srcAp.mob_nav_height) < 48) srcAp.mob_nav_height = 52;
+      if (srcAp.density === 'compact') srcAp.density = 'normal';
+      if (srcAp.field_size === 'compact') srcAp.field_size = 'normal';
+    }
+    var ap = extendObj(DEFAULT_APPEARANCE, srcAp);
     state.appearance = ap;
     state.draftLogoDataUrl = ap.logo_data_url || '';
 
@@ -329,8 +385,8 @@
 
     var rootStyle = document.documentElement.style;
     rootStyle.setProperty('--user-font', fontStack);
-    rootStyle.setProperty('--base-font', String(ap.base_font_size || 13) + 'px');
-    rootStyle.setProperty('--mobile-scale', String((Number(ap.mobile_scale || 84)) / 100));
+    rootStyle.setProperty('--base-font', String(ap.base_font_size || 14) + 'px');
+    rootStyle.setProperty('--mobile-scale', String((Number(ap.mobile_scale || 100)) / 100));
     rootStyle.setProperty('--heading-weight', String(ap.heading_weight || 900));
     rootStyle.setProperty('--accent', ap.accent || '#4f46e5');
     rootStyle.setProperty('--accent-2', ap.accent_2 || '#2563eb');
@@ -338,9 +394,9 @@
     rootStyle.setProperty('--header-end', ap.header_end || '#4338ca');
     rootStyle.setProperty('--hero-start', ap.hero_start || '#1e3a8a');
     rootStyle.setProperty('--hero-end', ap.hero_end || '#0f766e');
-    rootStyle.setProperty('--hdr-h', String(ap.header_height || 46) + 'px');
-    rootStyle.setProperty('--sb-w', String(ap.sidebar_width || 220) + 'px');
-    rootStyle.setProperty('--mob-nav-h', String(ap.mob_nav_height || 40) + 'px');
+    rootStyle.setProperty('--hdr-h', String(ap.header_height || 50) + 'px');
+    rootStyle.setProperty('--sb-w', String(ap.sidebar_width || 232) + 'px');
+    rootStyle.setProperty('--mob-nav-h', String(ap.mob_nav_height || 52) + 'px');
     rootStyle.setProperty('--logo-size', String(ap.logo_size || 32) + 'px');
     rootStyle.setProperty('--logo-radius', String(ap.logo_radius || 10) + 'px');
 
@@ -349,10 +405,10 @@
 
     var b = document.body;
     b.classList.remove('density-compact', 'density-normal', 'density-spacious');
-    b.classList.add('density-' + (ap.density || 'compact'));
+    b.classList.add('density-' + (ap.density || 'normal'));
 
     b.classList.remove('fields-compact', 'fields-normal', 'fields-large');
-    b.classList.add('fields-' + (ap.field_size || 'compact'));
+    b.classList.add('fields-' + (ap.field_size || 'normal'));
 
     b.classList.remove('radius-sharp', 'radius-balanced', 'radius-rounded', 'radius-pill');
     b.classList.add('radius-' + (ap.radius_style || 'rounded'));
@@ -429,14 +485,14 @@
     $('ap_shadow_style').value = ap.shadow_style || 'soft';
     $('ap_font_family').value = ap.font_family || 'Vazirmatn';
     $('ap_heading_weight').value = String(ap.heading_weight || 900);
-    $('ap_density').value = ap.density || 'compact';
-    $('ap_field_size').value = ap.field_size || 'compact';
+    $('ap_density').value = ap.density || 'normal';
+    $('ap_field_size').value = ap.field_size || 'normal';
 
-    $('ap_base_font_size').value = String(ap.base_font_size || 13);
-    $('ap_mobile_scale').value = String(ap.mobile_scale || 84);
-    $('ap_header_height').value = String(ap.header_height || 46);
-    $('ap_sidebar_width').value = String(ap.sidebar_width || 220);
-    $('ap_mob_nav_height').value = String(ap.mob_nav_height || 40);
+    $('ap_base_font_size').value = String(ap.base_font_size || 14);
+    $('ap_mobile_scale').value = String(ap.mobile_scale || 100);
+    $('ap_header_height').value = String(ap.header_height || 50);
+    $('ap_sidebar_width').value = String(ap.sidebar_width || 232);
+    $('ap_mob_nav_height').value = String(ap.mob_nav_height || 52);
     $('ap_mob_nav_mode').value = ap.mob_nav_mode || 'bar_and_drawer';
 
     $('ap_auto_compact_mobile').checked = ap.auto_compact_mobile !== false;
@@ -514,14 +570,94 @@
       student_welcome_sub: $('ap_student_welcome_sub').value.trim(),
       admin_hero_title: $('ap_admin_hero_title').value.trim(),
       admin_hero_sub: $('ap_admin_hero_sub').value.trim(),
-      sidebar_modules_label: $('ap_sidebar_modules_label').value.trim() || 'سامانه‌ها'
+      sidebar_modules_label: $('ap_sidebar_modules_label').value.trim() || 'سامانه‌ها',
+      standard_mobile_v81: true
     };
+  }
+
+  function sanitizeCssClient(raw) {
+    return String(raw || '')
+      .replace(/<\/?style[^>]*>/gi, '')
+      .replace(/<\/?script[^>]*>/gi, '')
+      .replace(/@import\b[^;]*;?/gi, '')
+      .replace(/javascript\s*:/gi, 'blocked:')
+      .replace(/expression\s*\(/gi, 'blocked(');
+  }
+
+  function applyClientSecurityShield() {
+    if (!window.SMShield) return;
+    if (state.user && state.user.role === 'student') {
+      var wm = (state.user.display_name || state.user.username || '') + ' • ' + toFa(state.user.nationalId || state.user.username || '') + ' • ' + (state.todayIran || '');
+      window.SMShield.activate(state.securityPolicy || DEFAULT_SECURITY_POLICY, wm, function (evtType) {
+        vaultCall('report_security_event', { event_type: evtType, module_key: state.currentModule || 'portal' }).catch(function () {});
+      });
+    } else {
+      window.SMShield.deactivate();
+    }
+  }
+
+  function stopIdleMonitor() {
+    if (state.idleCheckInterval) { clearInterval(state.idleCheckInterval); state.idleCheckInterval = null; }
+    if ($('idleWarnBar')) $('idleWarnBar').classList.add('hidden');
+  }
+
+  var idleListenersBound = false;
+  function markUserActivity() {
+    state.idleLastActivity = Date.now();
+    if ($('idleWarnBar')) $('idleWarnBar').classList.add('hidden');
+  }
+
+  function startIdleMonitor() {
+    stopIdleMonitor();
+    if (!state.user) return;
+    var mins = Number((state.securityPolicy && state.securityPolicy.idle_timeout_min) || 0);
+    if (!mins || mins <= 0) return;
+
+    state.idleLastActivity = Date.now();
+    if (!idleListenersBound) {
+      idleListenersBound = true;
+      ['mousemove', 'keydown', 'click', 'touchstart', 'scroll'].forEach(function (evName) {
+        document.addEventListener(evName, markUserActivity, { passive: true, capture: true });
+      });
+    }
+
+    var totalMs = mins * 60 * 1000;
+    state.idleCheckInterval = setInterval(function () {
+      if (!state.user) { stopIdleMonitor(); return; }
+      var elapsed = Date.now() - state.idleLastActivity;
+      var remainSec = Math.ceil((totalMs - elapsed) / 1000);
+      if (remainSec <= 0) {
+        stopIdleMonitor();
+        Portal.logout('idle', 'به دلیل عدم فعالیت بیش از ' + toFa(mins) + ' دقیقه، جهت حفظ امنیت از سامانه خارج شدید.');
+      } else if (remainSec <= 60) {
+        if ($('idleWarnText')) $('idleWarnText').textContent = '⏳ عدم فعالیت: خروج خودکار تا ' + toFa(remainSec) + ' ثانیه دیگر...';
+        if ($('idleWarnBar')) $('idleWarnBar').classList.remove('hidden');
+      } else {
+        if ($('idleWarnBar')) $('idleWarnBar').classList.add('hidden');
+      }
+    }, 1000);
+  }
+
+  function forceLocalSessionKick(reasonMsg) {
+    stopIdleMonitor();
+    if (window.SMShield) window.SMShield.deactivate();
+    saveStoredSession('');
+    state.user = null;
+    state.adminStudents = [];
+    state.adminStudentsLoaded = false;
+    state.adminOverviewLoaded = false;
+    if ($('moduleIframe')) { $('moduleIframe').removeAttribute('srcdoc'); $('moduleIframe').src = 'about:blank'; }
+    if ($('viewShell')) $('viewShell').classList.add('hidden');
+    if ($('viewAuth')) $('viewAuth').classList.remove('hidden');
+    if ($('formAdmin2fa')) $('formAdmin2fa').classList.add('hidden');
+    if ($('formCodeLogin')) $('formCodeLogin').classList.remove('hidden');
+    if (reasonMsg) showAlert('authAlert', reasonMsg, 'warn');
   }
 
   function applyHubRuntimePatch() {
     var hp = state.hubPatch || {};
     var styleEl = $('hubRuntimeCustomCss');
-    if (styleEl) styleEl.textContent = hp.custom_css || '';
+    if (styleEl) styleEl.textContent = sanitizeCssClient(hp.custom_css || '');
 
     var bar = $('hubAnnouncementBar');
     if (bar) {
@@ -540,7 +676,7 @@
   }
 
   function hideAllSections() {
-    var ids = ['secStuHome', 'secModuleHost', 'secAdmDashboard', 'secAdmStudents', 'secAdmAppearance', 'secAdmModules', 'secAdmHubUpdate', 'secAdmSettings'];
+    var ids = ['secStuHome', 'secModuleHost', 'secAdmDashboard', 'secAdmStudents', 'secAdmAppearance', 'secAdmModules', 'secAdmHubUpdate', 'secAdmSecurity', 'secAdmSettings'];
     for (var i = 0; i < ids.length; i++) {
       var el = $(ids[i]);
       if (el) el.classList.add('hidden');
@@ -621,7 +757,8 @@
       pushSb('adm_modules',    '🧩', 'مدیریت سامانه‌ها',  'مدیریت و آپدیت سامانه‌ها', "Portal.showAdminTab('modules')");
       pushSb('adm_appearance', '🎨', 'پوسته و ظاهر',      'استودیوی پوسته و ظاهر', "Portal.showAdminTab('appearance')");
       pushSb('adm_hubupdate',  '☁️', 'فضای ابری و بکاپ',  'فضای ابری، آپدیت و بکاپ', "Portal.showAdminTab('hubupdate')");
-      pushSb('adm_settings',   '⚙️', 'کد ورود و امنیت',   'کد ورود و امنیت',      "Portal.showAdminTab('settings')");
+      pushSb('adm_security',   '🛡️', 'سپر امنیتی',        'مرکز کنترل سپر امنیتی',   "Portal.showAdminTab('security')");
+      pushSb('adm_settings',   '⚙️', 'کد ورود و لاگ',     'تغییر کد و تاریخچه',      "Portal.showAdminTab('settings')");
 
       var adminMods = state.modules.filter(function (m) { return m.has_admin_view !== false; });
       if (adminMods.length) {
@@ -776,12 +913,14 @@
       state.portalConfig = res.portal_config || {};
       state.autoSaveEnabled = state.portalConfig.auto_save_enabled !== false;
       state.hubPatch = res.hub_patch || {};
+      state.securityPolicy = extendObj(DEFAULT_SECURITY_POLICY, res.hub_security || {});
       state.hubApiVersion = res.hub_api_version || '—';
       state.hubSchemaVersion = res.hub_schema_version || '—';
       state.todayIran = res.today_iran || '';
       state.modules = Array.isArray(res.modules) ? res.modules : [];
       state.user = res.authenticated ? res.user : null;
       if (!res.authenticated && state.sessionToken) saveStoredSession('');
+      if (res.kicked_reason) showAlert('authAlert', res.kicked_reason, 'warn');
 
       var serverAp = (res.hub_appearance && typeof res.hub_appearance === 'object') ? res.hub_appearance : {};
       if (!serverAp.app_name && state.portalConfig.app_name) serverAp.app_name = state.portalConfig.app_name;
@@ -802,17 +941,21 @@
       applyHubRuntimePatch();
       updateHeaderAndSidebar();
 
+      applyClientSecurityShield();
       if (!state.user) {
+        stopIdleMonitor();
         $('viewShell').classList.add('hidden');
         $('viewAuth').classList.remove('hidden');
+        if ($('formAdmin2fa')) $('formAdmin2fa').classList.add('hidden');
+        if ($('formCodeLogin')) $('formCodeLogin').classList.remove('hidden');
         var inp = $('accessCodeInput');
         if (inp) { inp.value = ''; setTimeout(function () { inp.focus(); }, 60); }
       } else {
         $('viewAuth').classList.add('hidden');
         $('viewShell').classList.remove('hidden');
+        startIdleMonitor();
         if (state.user.role === 'admin') {
           Portal.showAdminTab('dashboard');
-          // Preload students quietly in background so switching to Students tab is INSTANT (0ms)!
           Portal.loadAdminStudents(true);
         } else {
           Portal.showStudentHome();
@@ -829,6 +972,16 @@
     if (!frame || ev.source !== frame.contentWindow) return;
     var msg = ev.data || {};
     if (msg.source !== 'SM_CLOUD_BRIDGE') return;
+    if (state.currentBridgeNonce && msg.nonce !== state.currentBridgeNonce) return;
+
+    if (msg.type === 'user_activity') { markUserActivity(); return; }
+    if (msg.type === 'security_event' && msg.payload && msg.payload.event_type) {
+      vaultCall('report_security_event', {
+        event_type: msg.payload.event_type,
+        module_key: msg.payload.module_key || state.currentModule || 'module'
+      }).catch(function () {});
+      return;
+    }
 
     var badge = $('iframeSyncBadge');
     if (msg.type === 'module_ready') {
@@ -1135,6 +1288,15 @@
       vaultCall('login_code', { code: codeVal }).then(function (res) {
         if (btn) btn.disabled = false;
         if (!res || !res.ok) { showAlert('authAlert', (res && res.error) || 'کد ورود نامعتبر است.', 'err'); return; }
+        if (res.requires_2fa && res.challenge_token) {
+          state.pending2faChallenge = res.challenge_token;
+          showAlert('authAlert', '');
+          $('formCodeLogin').classList.add('hidden');
+          $('formAdmin2fa').classList.remove('hidden');
+          $('admin2faInput').value = '';
+          setTimeout(function () { $('admin2faInput').focus(); }, 60);
+          return;
+        }
         saveStoredSession(res.session_token || '');
         showAlert('authAlert', '');
         bootstrap(0);
@@ -1144,15 +1306,50 @@
       });
     },
 
-    // Records real logout timestamp & logout count on server BEFORE clearing local session!
-    logout: function () {
+    handleAdmin2fa: function (ev) {
+      ev.preventDefault();
+      var secCode = ($('admin2faInput').value || '').trim();
+      if (!secCode || !state.pending2faChallenge) return;
+      var btn = $('btn2faSubmit');
+      if (btn) btn.disabled = true;
+      showAlert('authAlert', 'در حال تأیید مرحله دوم...', 'info');
+      vaultCall('login_admin_2fa', { challenge_token: state.pending2faChallenge, second_code: secCode }).then(function (res) {
+        if (btn) btn.disabled = false;
+        if (!res || !res.ok) { showAlert('authAlert', (res && res.error) || 'رمز دوم نادرست است.', 'err'); return; }
+        state.pending2faChallenge = '';
+        saveStoredSession(res.session_token || '');
+        showAlert('authAlert', '');
+        bootstrap(0);
+      }).catch(function () {
+        if (btn) btn.disabled = false;
+        showAlert('authAlert', 'خطا در ارتباط با سرور.', 'err');
+      });
+    },
+
+    cancelAdmin2fa: function () {
+      state.pending2faChallenge = '';
+      $('formAdmin2fa').classList.add('hidden');
+      $('formCodeLogin').classList.remove('hidden');
+      showAlert('authAlert', '');
+      $('accessCodeInput').value = '';
+      $('accessCodeInput').focus();
+    },
+
+    resetIdleTimer: function () {
+      markUserActivity();
+    },
+
+    logout: function (reason, noticeMsg) {
       Portal.closeMobileDrawer();
+      stopIdleMonitor();
+      if (window.SMShield) window.SMShield.deactivate();
       var tok = state.sessionToken;
       if (tok) {
-        vaultCall('logout', {}, { keepalive: true }).catch(function () {});
+        vaultCall('logout', { reason: reason || 'manual' }, { keepalive: true }).catch(function () {});
       }
       saveStoredSession('');
       state.user = null;
+      state.pending2faChallenge = '';
       state.adminStudents = [];
       state.adminStudentsLoaded = false;
       state.adminOverviewLoaded = false;
@@ -1160,6 +1357,10 @@
       $('moduleIframe').src = 'about:blank';
       $('viewShell').classList.add('hidden');
       $('viewAuth').classList.remove('hidden');
+      if ($('formAdmin2fa')) $('formAdmin2fa').classList.add('hidden');
+      if ($('formCodeLogin')) $('formCodeLogin').classList.remove('hidden');
+      if (noticeMsg) showAlert('authAlert', noticeMsg, 'warn');
+      else showAlert('authAlert', '');
       var inp = $('accessCodeInput');
       if (inp) { inp.value = ''; setTimeout(function () { inp.focus(); }, 60); }
     },
@@ -1194,11 +1395,21 @@
       $('iframeSyncBadge').textContent = '⏳ بارگذاری...';
       renderNav();
 
+      var frameEl = $('moduleIframe');
+      if (frameEl) {
+        if (!asAdmin && state.securityPolicy && state.securityPolicy.iframe_sandbox_strict) {
+          frameEl.setAttribute('sandbox', 'allow-scripts allow-forms allow-same-origin allow-downloads allow-modals allow-popups');
+        } else {
+          frameEl.removeAttribute('sandbox');
+        }
+      }
+      state.currentBridgeNonce = generateNonce();
       var baseHref = window.location.href.replace(/[^\/]*(\?.*)?$/, '');
       vaultCall('module_open', {
         module_key: moduleKey,
         as_admin: !!asAdmin,
         theme: state.theme,
+        bridge_nonce: state.currentBridgeNonce,
         portal_base_url: baseHref
       }).then(function (res) {
         if (!res || !res.ok) {
@@ -1221,7 +1432,7 @@
     forceModuleSync: function () {
       var frame = $('moduleIframe');
       if (frame && frame.contentWindow) {
-        frame.contentWindow.postMessage({ source: 'SM_PORTAL', type: 'force_sync' }, '*');
+        frame.contentWindow.postMessage({ source: 'SM_PORTAL', nonce: state.currentBridgeNonce, type: 'force_sync' }, '*');
       }
     },
 
@@ -1251,6 +1462,10 @@
         $('secAdmHubUpdate').classList.remove('hidden');
         syncAutoSaveUi();
         if (!state.adminOverviewLoaded) Portal.loadAdminOverview();
+      } else if (tab === 'security') {
+        $('secAdmSecurity').classList.remove('hidden');
+        Portal.populateSecurityForm();
+        Portal.loadSecurityAlerts();
       } else if (tab === 'settings') {
         $('secAdmSettings').classList.remove('hidden');
         Portal.loadAdminAudit();
@@ -1386,6 +1601,142 @@
     },
 
     // =================================================================
+    // ULTRA-SECURITY SHIELD CONTROL CENTER (ADMIN TAB)
+    // =================================================================
+    populateSecurityForm: function () {
+      var sp = extendObj(DEFAULT_SECURITY_POLICY, state.securityPolicy || {});
+      $('sec_single_stu').checked = !!sp.single_session_student;
+      $('sec_single_adm').checked = !!sp.single_session_admin;
+      $('sec_admin_2fa').checked = !!sp.admin_2fa_enabled;
+      $('sec_ua_bind').checked = !!sp.ua_binding_enabled;
+      $('sec_storage_mode').value = sp.session_storage_mode || 'session_only';
+      $('sec_idle_min').value = String(sp.idle_timeout_min !== undefined ? sp.idle_timeout_min : 25);
+      $('sec_max_attempts').value = String(sp.max_login_attempts || 5);
+      $('sec_lock_min').value = String(sp.lockout_minutes || 15);
+      $('sec_right_click').checked = !!sp.block_right_click;
+      $('sec_shortcuts').checked = !!sp.block_shortcuts;
+      $('sec_text_select').checked = !!sp.block_text_select;
+      $('sec_devtools').checked = !!sp.devtools_guard;
+      $('sec_privacy_blur').checked = !!sp.privacy_blur;
+      $('sec_watermark').checked = !!sp.student_watermark;
+      $('sec_sandbox').checked = !!sp.iframe_sandbox_strict;
+      Portal.updateSecurityScorePreview();
+    },
+
+    collectSecurityForm: function () {
+      return {
+        single_session_student: $('sec_single_stu').checked,
+        single_session_admin: $('sec_single_adm').checked,
+        admin_2fa_enabled: $('sec_admin_2fa').checked,
+        ua_binding_enabled: $('sec_ua_bind').checked,
+        session_storage_mode: $('sec_storage_mode').value,
+        idle_timeout_min: Number($('sec_idle_min').value || 0),
+        max_login_attempts: Number($('sec_max_attempts').value || 5),
+        lockout_minutes: Number($('sec_lock_min').value || 15),
+        block_right_click: $('sec_right_click').checked,
+        block_shortcuts: $('sec_shortcuts').checked,
+        block_text_select: $('sec_text_select').checked,
+        devtools_guard: $('sec_devtools').checked,
+        privacy_blur: $('sec_privacy_blur').checked,
+        student_watermark: $('sec_watermark').checked,
+        iframe_sandbox_strict: $('sec_sandbox').checked
+      };
+    },
+
+    updateSecurityScorePreview: function () {
+      var s = Portal.collectSecurityForm();
+      var score = 35; // Base AES-256-GCM + Zero-Public RLS
+      if (s.single_session_student) score += 10;
+      if (s.ua_binding_enabled) score += 8;
+      if (s.admin_2fa_enabled) score += 10;
+      if (s.session_storage_mode === 'session_only') score += 7;
+      if (s.idle_timeout_min > 0 && s.idle_timeout_min <= 45) score += 5;
+      if (s.max_login_attempts <= 6) score += 5;
+      if (s.block_right_click) score += 4;
+      if (s.block_shortcuts) score += 4;
+      if (s.block_text_select) score += 3;
+      if (s.devtools_guard) score += 3;
+      if (s.privacy_blur) score += 2;
+      if (s.student_watermark) score += 2;
+      if (s.iframe_sandbox_strict) score += 2;
+      if (score > 100) score = 100;
+      var level = score >= 90 ? 'فوق‌امنیتی' : (score >= 75 ? 'بسیار بالا' : 'متوسط');
+      if ($('secScoreBadge')) $('secScoreBadge').textContent = 'امتیاز امنیتی: ' + toFa(score) + '٪ (' + level + ')';
+    },
+
+    saveSecurityPolicy: function () {
+      var payload = Portal.collectSecurityForm();
+      showAlert('secShieldAlert', 'در حال ذخیره و فعال‌سازی سپر امنیتی...', 'info');
+      vaultCall('admin_security_save', { security: payload }).then(function (res) {
+        if (!res || !res.ok) { showAlert('secShieldAlert', (res && res.error) || 'خطا در ذخیره', 'err'); return; }
+        state.securityPolicy = extendObj(DEFAULT_SECURITY_POLICY, res.hub_security || payload);
+        if (state.securityPolicy.session_storage_mode === 'session_only') {
+          try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+        }
+        startIdleMonitor();
+        Portal.updateSecurityScorePreview();
+        showAlert('secShieldAlert', '✓ ' + res.message, 'ok');
+      }).catch(function () {
+        showAlert('secShieldAlert', 'خطا در ارتباط با سرور.', 'err');
+      });
+    },
+
+    revokeAllStudentSessions: function () {
+      if (!confirm('آیا از قطع فوری نشست فعال تمام دانش‌آموزان روی همه گوشی‌ها و کامپیوترها مطمئن هستید؟')) return;
+      showAlert('secShieldAlert', 'در حال ابطال نشست همه دانش‌آموزان...', 'info');
+      vaultCall('admin_revoke_all_sessions', {}).then(function (res) {
+        if (!res || !res.ok) { showAlert('secShieldAlert', (res && res.error) || 'خطا در ابطال نشست‌ها', 'err'); return; }
+        if (res.hub_security) state.securityPolicy = extendObj(DEFAULT_SECURITY_POLICY, res.hub_security);
+        showAlert('secShieldAlert', '✓ ' + res.message, 'ok');
+      });
+    },
+
+    loadSecurityAlerts: function () {
+      vaultCall('admin_audit_logs', {}).then(function (res) {
+        if (!res || !res.ok) return;
+        var all = res.logs || [];
+        var alerts = all.filter(function (l) {
+          var a = String(l.action || '');
+          return a.indexOf('security_') === 0 || a.indexOf('failed') !== -1 || a.indexOf('kicked') !== -1 || a.indexOf('revoked') !== -1;
+        });
+        var box = $('secAlertsList');
+        if (!box) return;
+        if (!alerts.length) {
+          box.innerHTML = '<div style="color:var(--emerald);font-weight:700;padding:8px 0">✓ هیچ هشدار امنیتی مشکوکی ثبت نشده است.</div>';
+          return;
+        }
+        var labels = {
+          security_devtools_detected: '⚠️ باز شدن ابزار توسعه‌دهنده (DevTools)',
+          security_printscreen_attempt: '📸 تلاش برای اسکرین‌شات (PrintScreen)',
+          security_shortcut_blocked: '⌨️ تلاش برای میانبر غیرمجاز (F12 / View Source)',
+          security_right_click_blocked: '🖱️ تلاش برای کلیک راست',
+          security_rate_lockout: '🚫 قفل موقت به دلیل تلاش ناموفق مکرر',
+          security_ua_mismatch: '🕵️ عدم تطابق مرورگر توکن (نشست رد شد)',
+          student_concurrent_login_kicked: '📱 ورود هم‌زمان از دستگاه دوم (نشست قبلی بسته شد)',
+          code_login_failed: '❌ کد ورود اشتباه',
+          admin_2fa_failed: '❌ رمز دوم نامعتبر مدیریت'
+        };
+        var html = '';
+        var maxShow = Math.min(25, alerts.length);
+        for (var i = 0; i < maxShow; i++) {
+          var l = alerts[i];
+          var lbl = labels[l.action] || l.action;
+          html += '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid var(--border)">' +
+            '<div><b>' + escHtml(lbl) + '</b> <span style="font-size:0.86em;color:var(--muted)">(' + escHtml(JSON.stringify(l.details || {})) + ')</span></div>' +
+            '<div style="font-size:0.84em;color:var(--muted)">' + escHtml(l.created_at) + ' • <code dir="ltr">' + escHtml(l.ip) + '</code></div>' +
+          '</div>';
+        }
+        box.innerHTML = html;
+      });
+    },
+
+    adminStudentRevokeSession: function (uid) {
+      vaultCall('admin_student_action', { sub_action: 'revoke_session', user_id: uid }).then(function (res) {
+        showAlert('admStuAlert', res && res.ok ? ('✓ ' + res.message) : ((res && res.error) || 'خطا'), res && res.ok ? 'ok' : 'err');
+      });
+    },
+
+    // =================================================================
     // ADMIN OVERVIEW
     // =================================================================
     loadAdminOverview: function (onDone) {
@@ -1434,11 +1785,16 @@
         }
         $('admModulesLaunchGrid').innerHTML = launchHtml || '<div style="color:var(--muted)">هنوز سامانه‌ای متصل نشده است.</div>';
 
+        if (res.hub_security && typeof res.hub_security === 'object') {
+          state.securityPolicy = extendObj(DEFAULT_SECURITY_POLICY, res.hub_security);
+        }
         var sec = res.security || {};
+        var alCnt = Number((res.kpis && res.kpis.security_alerts) || 0);
         $('admSecuritySummary').innerHTML =
           '<div>• رمزنگاری: <span class="pill pill-green">AES-256-GCM فعال</span></div>' +
-          '<div>• کد مدیریت: <span class="pill pill-green">اختصاصی فعال ✓</span></div>' +
-          '<div>• قفل دامنه: ' + (sec.domain_lock ? '<span class="pill pill-green">فعال</span>' : '<span class="pill pill-amber">غیرفعال</span>') + '</div>';
+          '<div>• سپر ضدکپی دانش‌آموز: ' + (state.securityPolicy.block_right_click ? '<span class="pill pill-green">فعال ✓</span>' : '<span class="pill pill-amber">سفارشی</span>') + '</div>' +
+          '<div>• قفل تک‌دستگاهی: ' + (state.securityPolicy.single_session_student ? '<span class="pill pill-green">فعال ✓</span>' : '<span class="pill pill-amber">غیرفعال</span>') + '</div>' +
+          '<div>• قفل دامنه: ' + (sec.domain_lock ? '<span class="pill pill-green">فعال</span>' : '<span class="pill pill-amber">تنظیم در Secrets</span>') + ' • هشدارها: <b>' + toFa(alCnt) + '</b></div>';
 
         var gHtml = '';
         (res.by_grade || []).forEach(function (r) {
@@ -1534,6 +1890,7 @@
             '<button type="button" class="btn btn-primary btn-sm" onclick="Portal.openStudentModal(' + s.id + ')">✏️</button> ' +
             '<button type="button" class="btn btn-word btn-sm" onclick="Portal.exportSingleStudent(' + s.id + ', \'word\')" title="ورد">📘</button> ' +
             '<button type="button" class="btn btn-pdf btn-sm" onclick="Portal.exportSingleStudent(' + s.id + ', \'pdf\')" title="پی‌دی‌اف">📕</button> ' +
+            '<button type="button" class="btn btn-soft btn-sm" onclick="Portal.adminStudentRevokeSession(' + s.id + ')" title="قطع فوری نشست فعال">⚡</button> ' +
             '<button type="button" class="btn btn-amber btn-sm" onclick="Portal.adminStudentToggle(' + s.id + ')">' + (s.is_active ? 'قفل' : 'باز') + '</button> ' +
             '<button type="button" class="btn btn-rose btn-sm" onclick="Portal.adminStudentDelete(' + s.id + ')">حذف</button>' +
           '</td></tr>';
@@ -1987,7 +2344,7 @@
       showAlert('hubUpdAlert', 'در حال تهیه بکاپ...', 'info');
       vaultCall('admin_vault_backup_export', { vault_password: vp }).then(function (res) {
         if (!res.ok) { showAlert('hubUpdAlert', res.error || 'خطای بکاپ', 'err'); return; }
-        downloadFile(res.filename || 'Samane_Hub_v7_Backup.smbak', res.content, 'application/octet-stream');
+        downloadFile(res.filename || 'Samane_Hub_v8_Backup.smbak', res.content, 'application/octet-stream');
         showAlert('hubUpdAlert', '✓ پشتیبان کامل از فضای ابری دانلود شد.', 'ok');
       });
     },

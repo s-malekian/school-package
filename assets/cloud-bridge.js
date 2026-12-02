@@ -5,6 +5,7 @@
   if (!ctx) return;
 
   var autoSaveEnabled = (ctx.auto_save !== false);
+  var bridgeNonce = String(ctx.bridge_nonce || '');
 
   var initialKv = {};
   if (ctx.as_admin && ctx.admin_state && ctx.admin_state.kv) {
@@ -29,6 +30,7 @@
       if (window.parent && window.parent !== window) {
         window.parent.postMessage({
           source: 'SM_CLOUD_BRIDGE',
+          nonce: bridgeNonce,
           module: ctx.module_key,
           type: type,
           payload: payload || {}
@@ -40,9 +42,7 @@
   function buildSummary() {
     var keys = Object.keys(memStore);
     var totalSize = 0;
-    for (var i = 0; i < keys.length; i++) {
-      totalSize += (memStore[keys[i]] || '').length;
-    }
+    for (var i = 0; i < keys.length; i++) totalSize += (memStore[keys[i]] || '').length;
     return { keys_count: keys.length, bytes: totalSize, updated_client: new Date().toISOString() };
   }
 
@@ -97,9 +97,7 @@
         var keys = Object.keys(memStore);
         return keys[index] !== undefined ? keys[index] : null;
       },
-      get length() {
-        return Object.keys(memStore).length;
-      }
+      get length() { return Object.keys(memStore).length; }
     };
     Object.defineProperty(window, 'localStorage', {
       configurable: true,
@@ -112,7 +110,7 @@
   window.addEventListener('beforeunload', function () { if (autoSaveEnabled) pushToParent(false); });
 
   var sdk = {
-    hubVersion: ctx.hub_version || '7.0.0',
+    hubVersion: ctx.hub_version || '8.1.0',
     moduleKey: ctx.module_key,
     moduleVersion: ctx.module_version,
     context: ctx,
@@ -162,9 +160,8 @@
 
   function applyTheme(mode) {
     try {
-      if (typeof window.setDisplayThemeMode === 'function') {
-        window.setDisplayThemeMode(mode);
-      } else {
+      if (typeof window.setDisplayThemeMode === 'function') window.setDisplayThemeMode(mode);
+      else {
         document.body.classList.remove('mode-light', 'mode-dark');
         document.body.classList.add(mode === 'dark' ? 'mode-dark' : 'mode-light');
       }
@@ -174,21 +171,43 @@
     }
   }
 
+  // Forward user activity to parent portal so idle timer resets when student works inside module
+  var lastActivityPing = 0;
+  function pingActivity() {
+    var now = Date.now();
+    if (now - lastActivityPing > 15000) {
+      lastActivityPing = now;
+      postToParent('user_activity', {});
+    }
+  }
+
   window.addEventListener('message', function (ev) {
     var msg = ev.data || {};
-    if (msg.source === 'SM_PORTAL') {
-      if (msg.type === 'set_theme' && msg.theme) applyTheme(msg.theme);
-      else if (msg.type === 'force_sync') pushToParent(true);
-      else if (msg.type === 'set_auto_save') {
-        autoSaveEnabled = !!msg.enabled;
-        if (autoSaveEnabled && isDirty) pushToParent(false);
-      }
+    if (msg.source !== 'SM_PORTAL') return;
+    if (bridgeNonce && msg.nonce && msg.nonce !== bridgeNonce) return;
+    if (msg.type === 'set_theme' && msg.theme) applyTheme(msg.theme);
+    else if (msg.type === 'force_sync') pushToParent(true);
+    else if (msg.type === 'set_auto_save') {
+      autoSaveEnabled = !!msg.enabled;
+      if (autoSaveEnabled && isDirty) pushToParent(false);
     }
   });
 
   document.addEventListener('DOMContentLoaded', function () {
     applyTheme(ctx.theme || 'light');
     applyStudentIsolation();
+
+    // Activate Student Security Shield inside embedded module automatically!
+    if (!ctx.as_admin && ctx.security_policy && window.SMShield) {
+      window.SMShield.activate(ctx.security_policy, ctx.watermark_text || '', function (evtType) {
+        postToParent('security_event', { event_type: evtType, module_key: ctx.module_key });
+      });
+    }
+
+    document.addEventListener('click', pingActivity, true);
+    document.addEventListener('keydown', pingActivity, true);
+    document.addEventListener('touchstart', pingActivity, true);
+
     setTimeout(applyStudentIsolation, 350);
     if (typeof MutationObserver !== 'undefined') {
       var moTimer = null;

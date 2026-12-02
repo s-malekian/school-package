@@ -6,15 +6,16 @@
   <meta name="theme-color" content="#312e81">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net data:; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self';">
   <title>پلتفرم جامع هوشمند</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
   <link id="dynamicFontCss" rel="stylesheet" href="">
-  <link rel="stylesheet" href="assets/portal.css?v=7.0">
+  <link rel="stylesheet" href="assets/portal.css?v=8.1">
   <style id="hubRuntimeCustomCss"></style>
 </head>
-<body class="mode-light auto-compact-mobile density-compact fields-compact radius-rounded">
+<body class="mode-light auto-compact-mobile density-normal fields-normal radius-rounded">
 
   <!-- 1. CLEAN BOOT SPLASH -->
   <div id="viewBoot" class="boot-splash">
@@ -63,6 +64,22 @@
           <button type="submit" id="btnCodeSubmit" class="btn btn-primary" style="width:100%;padding:10px;font-size:1.02em">
             ورود به سامانه ←
           </button>
+        </form>
+
+        <!-- Step 2: Optional Admin 2-Step Verification (Vault Password) -->
+        <form id="formAdmin2fa" class="hidden" onsubmit="Portal.handleAdmin2fa(event)">
+          <div class="sec-2fa-box">
+            🛡️ تأیید دو مرحله‌ای مدیریت فعال است.<br>
+            لطفاً <b>رمز دوم (رمز گاوصندوق)</b> را وارد کنید:
+          </div>
+          <div class="field" style="margin-bottom:13px">
+            <label for="admin2faInput" style="text-align:center">رمز دوم امنیتی</label>
+            <input type="password" id="admin2faInput" class="code-input" required autocomplete="off" placeholder="••••••••">
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 2fr;gap:8px">
+            <button type="button" class="btn btn-soft" onclick="Portal.cancelAdmin2fa()">بازگشت</button>
+            <button type="submit" id="btn2faSubmit" class="btn btn-emerald">تأیید و ورود ←</button>
+          </div>
         </form>
 
         <div id="authFooterNote" class="auth-footer-note hidden"></div>
@@ -159,6 +176,7 @@
               <button type="button" class="btn btn-glass btn-sm" onclick="Portal.openStudentModal(null)">➕ ثبت دانش‌آموز</button>
               <button type="button" class="btn btn-glass btn-sm" onclick="Portal.seedDemoStudents(1)">🧪 +۱ آزمایشی</button>
               <button type="button" class="btn btn-glass btn-sm" onclick="Portal.seedDemoStudents(5)">🧪 +۵ آزمایشی</button>
+              <button type="button" class="btn btn-glass btn-sm" onclick="Portal.showAdminTab('security')">🛡️ سپر امنیتی</button>
               <button type="button" class="btn btn-rose btn-sm" onclick="Portal.deleteAllStudents()">🗑️ پاک کردن همه</button>
             </div>
           </div>
@@ -238,7 +256,8 @@
                 <button type="button" class="btn btn-emerald btn-sm" onclick="Portal.openStudentModal(null)">➕ جدید</button>
                 <button type="button" class="btn btn-sky btn-sm" onclick="Portal.seedDemoStudents(1)">🧪 +۱ آزمایشی</button>
                 <button type="button" class="btn btn-purple btn-sm" onclick="Portal.seedDemoStudents(5)">🧪 +۵ آزمایشی</button>
-                <button type="button" class="btn btn-rose btn-sm" onclick="Portal.deleteAllStudents()">🗑️ پاک کردن همه</button>
+                <button type="button" class="btn btn-glass btn-sm" onclick="Portal.showAdminTab('security')">🛡️ سپر امنیتی</button>
+              <button type="button" class="btn btn-rose btn-sm" onclick="Portal.deleteAllStudents()">🗑️ پاک کردن همه</button>
               </div>
             </div>
 
@@ -398,24 +417,24 @@
 
               <div class="grid-3">
                 <div class="range-box">
-                  <div class="range-top"><span>فونت پایه</span><span class="range-val" id="ap_base_font_val">13px</span></div>
-                  <input type="range" id="ap_base_font_size" min="11" max="16" step="0.5" oninput="Portal.previewAppearance()">
+                  <div class="range-top"><span>فونت پایه</span><span class="range-val" id="ap_base_font_val">14px</span></div>
+                  <input type="range" id="ap_base_font_size" min="12" max="18" step="0.5" oninput="Portal.previewAppearance()">
                 </div>
                 <div class="range-box">
-                  <div class="range-top"><span>کوچک‌سازی گوشی</span><span class="range-val" id="ap_mobile_scale_val">84%</span></div>
-                  <input type="range" id="ap_mobile_scale" min="72" max="100" step="2" oninput="Portal.previewAppearance()">
+                  <div class="range-top"><span>مقیاس نمایش در گوشی</span><span class="range-val" id="ap_mobile_scale_val">100%</span></div>
+                  <input type="range" id="ap_mobile_scale" min="85" max="115" step="2" oninput="Portal.previewAppearance()">
                 </div>
                 <div class="range-box">
-                  <div class="range-top"><span>ارتفاع هدر</span><span class="range-val" id="ap_hdr_h_val">46px</span></div>
-                  <input type="range" id="ap_header_height" min="36" max="64" step="2" oninput="Portal.previewAppearance()">
+                  <div class="range-top"><span>ارتفاع هدر</span><span class="range-val" id="ap_hdr_h_val">50px</span></div>
+                  <input type="range" id="ap_header_height" min="42" max="68" step="2" oninput="Portal.previewAppearance()">
                 </div>
                 <div class="range-box">
-                  <div class="range-top"><span>عرض منوی راست</span><span class="range-val" id="ap_sb_w_val">220px</span></div>
-                  <input type="range" id="ap_sidebar_width" min="175" max="270" step="5" oninput="Portal.previewAppearance()">
+                  <div class="range-top"><span>عرض منوی راست</span><span class="range-val" id="ap_sb_w_val">232px</span></div>
+                  <input type="range" id="ap_sidebar_width" min="185" max="280" step="5" oninput="Portal.previewAppearance()">
                 </div>
                 <div class="range-box">
-                  <div class="range-top"><span>ارتفاع نوار پایین</span><span class="range-val" id="ap_mob_h_val">40px</span></div>
-                  <input type="range" id="ap_mob_nav_height" min="34" max="54" step="2" oninput="Portal.previewAppearance()">
+                  <div class="range-top"><span>ارتفاع نوار پایین</span><span class="range-val" id="ap_mob_h_val">52px</span></div>
+                  <input type="range" id="ap_mob_nav_height" min="44" max="64" step="2" oninput="Portal.previewAppearance()">
                 </div>
                 <div class="field">
                   <label>نوار پایین گوشی</label>
@@ -431,7 +450,7 @@
             <div style="margin-bottom:14px;padding-top:11px;border-top:1px solid var(--border)">
               <div style="font-size:0.96em;font-weight:800;margin-bottom:7px">۴. نمایش اجزا</div>
               <div class="grid-3">
-                <label class="toggle-chip"><input type="checkbox" id="ap_auto_compact_mobile" onchange="Portal.previewAppearance()"><span>کوچک‌سازی خودکار گوشی</span></label>
+                <label class="toggle-chip"><input type="checkbox" id="ap_auto_compact_mobile" onchange="Portal.previewAppearance()"><span>مقیاس‌پذیری استاندارد گوشی</span></label>
                 <label class="toggle-chip"><input type="checkbox" id="ap_hide_hero_mobile" onchange="Portal.previewAppearance()"><span>مخفی کردن بنر در گوشی</span></label>
                 <label class="toggle-chip"><input type="checkbox" id="ap_show_logo" onchange="Portal.previewAppearance()"><span>نمایش لوگو</span></label>
                 <label class="toggle-chip"><input type="checkbox" id="ap_show_install_btn" onchange="Portal.previewAppearance()"><span>نمایش دکمه نصب وب‌اپ</span></label>
@@ -614,6 +633,93 @@
           </div>
         </section>
 
+        <!-- ADMIN TAB: ULTRA-SECURITY SHIELD CONTROL CENTER -->
+        <section id="secAdmSecurity" class="container hidden">
+          <div id="secShieldAlert" class="alert hidden"></div>
+
+          <div class="sec-score-banner">
+            <div>
+              <div style="font-size:1.15em;font-weight:900;margin-bottom:3px">🛡️ مرکز کنترل سپر فوق‌امنیتی پلتفرم</div>
+              <div style="font-size:0.86em;opacity:0.9">تنظیمات ضدکپی فقط روی پنل دانش‌آموز اعمال می‌شود و مزاحم کار مدیریت نیست.</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span id="secScoreBadge" class="sec-score-badge">امتیاز امنیتی: —</span>
+              <button type="button" class="btn btn-emerald btn-sm" onclick="Portal.saveSecurityPolicy()">💾 ذخیره تنظیمات امنیتی</button>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <!-- Group 1: Server & Session Security -->
+            <div class="card">
+              <h3 class="sec-group-title">🔐 امنیت نشست و احراز هویت (سمت سرور)</h3>
+              <p class="card-sub">این قفل‌ها در سرور Supabase اجرا می‌شوند و قابل دور زدن از مرورگر نیستند.</p>
+
+              <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
+                <label class="toggle-chip"><input type="checkbox" id="sec_single_stu" onchange="Portal.updateSecurityScorePreview()"><span>قفل تک‌دستگاهی دانش‌آموز (ورود با دستگاه دوم نشست اول را می‌بندد)</span></label>
+                <label class="toggle-chip"><input type="checkbox" id="sec_single_adm" onchange="Portal.updateSecurityScorePreview()"><span>قفل تک‌دستگاهی مدیریت</span></label>
+                <label class="toggle-chip"><input type="checkbox" id="sec_admin_2fa" onchange="Portal.updateSecurityScorePreview()"><span>ورود دو مرحله‌ای مدیریت (کد مدیریت + رمز گاوصندوق)</span></label>
+                <label class="toggle-chip"><input type="checkbox" id="sec_ua_bind" onchange="Portal.updateSecurityScorePreview()"><span>قفل توکن روی مرورگر (جلوگیری از سوءاستفاده توکن روی سیستم دیگر)</span></label>
+              </div>
+
+              <div class="grid-2" style="margin-bottom:10px">
+                <div class="field">
+                  <label>محل نگهداری نشست ورود</label>
+                  <select id="sec_storage_mode" onchange="Portal.updateSecurityScorePreview()">
+                    <option value="session_only">فقط تا بسته شدن تب (امن‌ترین — پیشنهادی)</option>
+                    <option value="remember">ماندگار روی دستگاه</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>خروج خودکار در بی‌کاری (دقیقه — ۰ = خاموش)</label>
+                  <input type="number" id="sec_idle_min" min="0" max="120" value="25" oninput="Portal.updateSecurityScorePreview()">
+                </div>
+                <div class="field">
+                  <label>حداکثر تلاش ورود ناموفق (۳ تا ۱۰)</label>
+                  <input type="number" id="sec_max_attempts" min="3" max="10" value="5" oninput="Portal.updateSecurityScorePreview()">
+                </div>
+                <div class="field">
+                  <label>مدت قفل پس از تلاش ناموفق (دقیقه)</label>
+                  <input type="number" id="sec_lock_min" min="5" max="60" value="15" oninput="Portal.updateSecurityScorePreview()">
+                </div>
+              </div>
+
+              <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center">
+                <span style="font-size:0.84em;color:var(--muted)">قطع اضطراری نشست همه دانش‌آموزان متصل:</span>
+                <button type="button" class="btn btn-rose btn-sm" onclick="Portal.revokeAllStudentSessions()">🚨 خروج اجباری همه دانش‌آموزان</button>
+              </div>
+            </div>
+
+            <!-- Group 2: Anti-Copy & Browser Deterrents (Student Only) -->
+            <div class="card">
+              <h3 class="sec-group-title">🛡️ سپر ضدکپی و محافظت مرورگر (فقط دانش‌آموز)</h3>
+              <p class="card-sub">روی پلتفرم اصلی و داخل تمامی سامانه‌های متصل‌شده به‌طور هم‌زمان اعمال می‌شود.</p>
+
+              <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">
+                <label class="toggle-chip"><input type="checkbox" id="sec_right_click" onchange="Portal.updateSecurityScorePreview()"><span>مسدودسازی کلیک راست و کشیدن عکس/متن (Drag)</span></label>
+                <label class="toggle-chip"><input type="checkbox" id="sec_shortcuts" onchange="Portal.updateSecurityScorePreview()"><span>مسدودسازی F12 و کلیدهای میانبر (Ctrl+U / Ctrl+S / Ctrl+P / Inspect)</span></label>
+                <label class="toggle-chip"><input type="checkbox" id="sec_text_select" onchange="Portal.updateSecurityScorePreview()"><span>جلوگیری از انتخاب و کپی متن (به‌جز کادرهای تایپ پاسخ)</span></label>
+                <label class="toggle-chip"><input type="checkbox" id="sec_devtools" onchange="Portal.updateSecurityScorePreview()"><span>تشخیص باز شدن DevTools ← تار و قفل صفحه + ثبت هشدار در لاگ</span></label>
+                <label class="toggle-chip"><input type="checkbox" id="sec_privacy_blur" onchange="Portal.updateSecurityScorePreview()"><span>تار کردن صفحه هنگام PrintScreen یا خروج موقت از تب</span></label>
+                <label class="toggle-chip"><input type="checkbox" id="sec_watermark" onchange="Portal.updateSecurityScorePreview()"><span>واترمارک محو و پویا (نام + کد ملی + تاریخ) روی پس‌زمینه</span></label>
+                <label class="toggle-chip"><input type="checkbox" id="sec_sandbox" onchange="Portal.updateSecurityScorePreview()"><span>اجرای سامانه‌های داخلی در محیط ایزوله (Iframe Sandbox)</span></label>
+              </div>
+
+              <button type="button" class="btn btn-emerald btn-sm" style="width:100%" onclick="Portal.saveSecurityPolicy()">💾 ذخیره و فعال‌سازی سپر امنیتی</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header-row">
+              <div>
+                <h3 class="card-title">⚠️ هشدارهای امنیتی اخیر (تلاش ناموفق، DevTools، PrintScreen و ورود هم‌زمان)</h3>
+                <p class="card-sub" style="margin-bottom:0">رویدادهای حساس ثبت‌شده توسط سرور و سپر امنیتی کلاینت.</p>
+              </div>
+              <button type="button" class="btn btn-soft btn-sm" onclick="Portal.loadSecurityAlerts()">🔄 بروزرسانی</button>
+            </div>
+            <div id="secAlertsList" style="font-size:0.88em"></div>
+          </div>
+        </section>
+
         <!-- ADMIN TAB 6: SECURITY, CHANGE ACCESS CODE & AUDIT LOG -->
         <section id="secAdmSettings" class="container hidden">
           <div class="grid-2">
@@ -660,6 +766,12 @@
     </div>
 
     <nav class="mobile-nav" id="mobileNav"></nav>
+  </div>
+
+  <!-- IDLE AUTO-LOGOUT COUNTDOWN BAR -->
+  <div id="idleWarnBar" class="idle-warn-bar hidden">
+    <span id="idleWarnText">⏳ به دلیل عدم فعالیت، تا ۶۰ ثانیه دیگر خارج می‌شوید.</span>
+    <button type="button" class="btn btn-emerald btn-sm" onclick="Portal.resetIdleTimer()">ادامه کار</button>
   </div>
 
   <!-- MODAL 1: ADD / EDIT FULL STUDENT DOSSIER & PER-CODE ACCESS -->
@@ -766,7 +878,8 @@
     </div>
   </div>
 
-  <script src="config.js?v=7.0"></script>
-  <script src="assets/portal.js?v=7.0"></script>
+  <script src="config.js?v=8.1"></script>
+  <script src="assets/security-shield.js?v=8.1"></script>
+  <script src="assets/portal.js?v=8.1"></script>
 </body>
 </html>
