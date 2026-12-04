@@ -1,9 +1,9 @@
 (function () {
   'use strict';
 
-  var HUB_FRONTEND_VERSION = '8.9.0';
+  var HUB_FRONTEND_VERSION = '9.1.0';
   var SESSION_KEY = 'sm_gh_vault_session_v4';
-  var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v8_9';
+  var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v9_1';
 
   var FONT_CDN_MAP = {
     Vazirmatn: '',
@@ -63,7 +63,10 @@
     student_welcome_sub: 'سامانه مورد نظر خود را از منوی راست، نوار پایین یا کارت‌های زیر انتخاب کنید.',
     admin_hero_title: 'داشبورد مرکزی پلتفرم هوشمند',
     admin_hero_sub: 'مدیریت سریع دانش‌آموزان، دسترسی سامانه‌ها، فضای ابری، پوسته و آمار ورود و خروج.',
-    sidebar_modules_label: 'سامانه‌ها'
+    sidebar_modules_label: 'سامانه‌ها',
+    custom_texts: {},
+    custom_styles: {},
+    custom_icons: {}
   };
 
   var DEFAULT_SECURITY_POLICY = {
@@ -111,6 +114,15 @@
     stuPageSize: 20,
     jpYear: 1388,
     jpMonth: 1,
+    cmsActiveCat: 'all',
+    veActive: false,
+    veSubMode: 'pick',
+    vePreviewScreen: 'admin',
+    veHoverEl: null,
+    veEditTarget: null,
+    veSelectedEl: null,
+    veActiveTab: 'text',
+    veUndoStack: [],
     adminAuditLogs: [],
     auditShowLimit: 25,
     adminOverviewLoaded: false,
@@ -998,6 +1010,13 @@
       var tpl = ap.student_welcome_title || 'سلام {name}، خوش آمدید!';
       $('stuHeroWelcome').textContent = tpl.replace(/\{name\}/g, state.user.display_name || '');
     }
+    ap.custom_texts = (ap.custom_texts && typeof ap.custom_texts === 'object') ? extendObj({}, ap.custom_texts) : {};
+    ap.custom_styles = (ap.custom_styles && typeof ap.custom_styles === 'object') ? cloneDeepSafe(ap.custom_styles) : {};
+    ap.custom_icons = (ap.custom_icons && typeof ap.custom_icons === 'object') ? cloneDeepSafe(ap.custom_icons) : {};
+    state.appearance = ap;
+    applyAllCustomTexts();
+    applyAllVisualOverrides();
+    updateCmsEditedBadge();
   }
 
   function renderPresetsGrid(activeId) {
@@ -1064,6 +1083,9 @@
 
     updateRangeReadouts();
     syncAutoSaveUi();
+    if ($('ap_visual_edit_toggle')) $('ap_visual_edit_toggle').checked = !!state.veActive;
+    renderCmsCategoriesBar();
+    Portal.renderCmsTextCatalog();
   }
 
   function updateRangeReadouts() {
@@ -1116,6 +1138,9 @@
       admin_hero_title: $('ap_admin_hero_title').value.trim(),
       admin_hero_sub: $('ap_admin_hero_sub').value.trim(),
       sidebar_modules_label: $('ap_sidebar_modules_label').value.trim() || 'سامانه‌ها',
+      custom_texts: extendObj({}, (state.appearance && state.appearance.custom_texts) || {}),
+      custom_styles: cloneDeepSafe((state.appearance && state.appearance.custom_styles) || {}),
+      custom_icons: cloneDeepSafe((state.appearance && state.appearance.custom_icons) || {}),
       standard_mobile_v81: true
     };
   }
@@ -1196,6 +1221,570 @@
     if ($('formAdmin2fa')) $('formAdmin2fa').classList.add('hidden');
     if ($('formCodeLogin')) $('formCodeLogin').classList.remove('hidden');
     if (reasonMsg) showAlert('authAlert', reasonMsg, 'warn');
+  }
+
+
+  // =================================================================
+  // V9.1 FULL-PLATFORM GLOBAL CMS + LIVE VISUAL ELEMENT, LAYOUT & LOGO STUDIO
+  // =================================================================
+  function cloneDeepSafe(obj) {
+    try { return JSON.parse(JSON.stringify(obj || {})); } catch (e) { return {}; }
+  }
+
+  var CMS_CATEGORIES = [
+    { id: 'all',        label: 'همه بخش‌ها' },
+    { id: 'edited',     label: '⭐ ویرایش‌شده‌ها' },
+    { id: 'auth',       label: 'صفحه ورود' },
+    { id: 'shell',      label: 'هدر و منو' },
+    { id: 'student',    label: 'پیشخوان دانش‌آموز' },
+    { id: 'dashboard',  label: 'داشبورد مدیریت' },
+    { id: 'students',   label: 'دانش‌آموزان' },
+    { id: 'modules',    label: 'مدیریت سامانه‌ها' },
+    { id: 'appearance', label: 'پوسته و ظاهر' },
+    { id: 'cloud',      label: 'فضای ابری و بکاپ' },
+    { id: 'security',   label: 'سپر امنیتی' },
+    { id: 'settings',   label: 'کد ورود و لاگ' },
+    { id: 'modals',     label: 'پنجره‌ها (مودال)' }
+  ];
+
+  var CMS_CAT_LABEL_MAP = {};
+  (function () {
+    for (var i = 0; i < CMS_CATEGORIES.length; i++) {
+      CMS_CAT_LABEL_MAP[CMS_CATEGORIES[i].id] = CMS_CATEGORIES[i].label;
+    }
+  })();
+
+  var CORE_ID_TO_AP_KEY = {
+    hdrAppTitle:    { apKey: 'app_name',              inpId: 'ap_app_name' },
+    authAppName:    { apKey: 'app_name',              inpId: 'ap_app_name' },
+    authLoginSub:   { apKey: 'login_subtitle',        inpId: 'ap_login_subtitle' },
+    authLoginHint:  { apKey: 'login_hint',            inpId: 'ap_login_hint' },
+    btnCodeSubmit:  { apKey: 'login_btn_text',        inpId: 'ap_login_btn_text' },
+    authFooterNote: { apKey: 'login_footer_text',     inpId: 'ap_login_footer_text' },
+    stuHeroWelcome: { apKey: 'student_welcome_title', inpId: 'ap_student_welcome_title' },
+    stuHeroSub:     { apKey: 'student_welcome_sub',   inpId: 'ap_student_welcome_sub' },
+    admHeroTitle:   { apKey: 'admin_hero_title',      inpId: 'ap_admin_hero_title' },
+    admHeroSub:     { apKey: 'admin_hero_sub',        inpId: 'ap_admin_hero_sub' }
+  };
+
+  var DYNAMIC_SKIP_IDS = {
+    admStudentsTbody: 1, admStudentsMobCards: 1, admAuditTbody: 1, admAuditMobCards: 1,
+    admModulesManagerList: 1, admModulesLaunchGrid: 1, stuDynamicModulesGrid: 1,
+    secAlertsList: 1, vaultRestorePointsList: 1, admSchoolDist: 1, admGradeDist: 1,
+    admMajorDist: 1, admSecuritySummary: 1, smToastStack: 1, moduleIframe: 1,
+    printPreviewFrame: 1, jalaliPickerPop: 1, cmsFieldsList: 1, cmsCatBar: 1,
+    apPresetsGrid: 1, sm_modulesAccessBox: 1, admStudentsPager: 1, admAuditPager: 1,
+    veVisualDock: 1, veInspectorDrawer: 1, veFloatPill: 1, viewBoot: 1
+  };
+
+  var DYNAMIC_VALUE_IDS = {
+    kpiStuTotal: 1, kpiStuActive: 1, kpiModTotal: 1, kpiIoTotal: 1,
+    cmModKb: 1, cmRecInfo: 1, cmRpCnt: 1, cmPingMs: 1, cmLastSync: 1,
+    hubVerFront: 1, hubVerApi: 1, hubCloudTotalKb: 1, hubVerPatch: 1,
+    stuHeroDate: 1, admHeroDate: 1, stuModCountPill: 1, sbUserName: 1, sbUserMeta: 1,
+    admStuCountInfo: 1, secScoreBadge: 1, iframeTitle: 1, iframeSyncBadge: 1,
+    cloudAutoSaveBadge: 1, ap_base_font_val: 1, ap_mobile_scale_val: 1, ap_hdr_h_val: 1,
+    ap_sb_w_val: 1, ap_mob_h_val: 1, ap_logo_sz_val: 1, ap_logo_rad_val: 1,
+    cmsEditedCountPill: 1, cmsStatsBadge: 1, newModAutoInspectBox: 1,
+    newModInlineStatus: 1, upModInlineStatus: 1, hpInlineStatus: 1, bakInlineStatus: 1,
+    passInlineStatus: 1, emInlineStatus: 1, idleWarnText: 1
+  };
+
+  function hashTextKey(str) {
+    var h = 5381;
+    var s = String(str || '');
+    for (var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) >>> 0;
+    return h.toString(36);
+  }
+
+  function isIgnoredForCms(el) {
+    if (!el || el.nodeType !== 1) return true;
+    var cur = el;
+    while (cur && cur.nodeType === 1) {
+      if (cur.getAttribute && cur.getAttribute('data-ve-ignore') === '1') return true;
+      if (cur.id && DYNAMIC_SKIP_IDS[cur.id]) return true;
+      if (cur.classList && (cur.classList.contains('alert') || cur.classList.contains('inline-status') || cur.classList.contains('toast-item') || cur.classList.contains('pw-eye') || cur.classList.contains('code-eye-btn') || cur.classList.contains('date-cal-btn') || cur.classList.contains('modal-close'))) {
+        return true;
+      }
+      cur = cur.parentElement;
+    }
+    return false;
+  }
+
+  function detectCategoryForEl(el) {
+    var cur = el;
+    while (cur && cur.nodeType === 1) {
+      var id = cur.id || '';
+      if (id === 'viewAuth') return 'auth';
+      if (id === 'secStuHome') return 'student';
+      if (id === 'secAdmDashboard') return 'dashboard';
+      if (id === 'secAdmStudents') return 'students';
+      if (id === 'secAdmModules') return 'modules';
+      if (id === 'secAdmAppearance') return 'appearance';
+      if (id === 'secAdmHubUpdate') return 'cloud';
+      if (id === 'secAdmSecurity') return 'security';
+      if (id === 'secAdmSettings') return 'settings';
+      if (id === 'studentModal' || id === 'moduleEditModal' || id === 'printPreviewModal' || id === 'pwaModal') return 'modals';
+      if (id === 'rightSidebar' || id === 'mobileNav' || id === 'mainTopHeader' || cur.tagName === 'HEADER') return 'shell';
+      cur = cur.parentElement;
+    }
+    return 'shell';
+  }
+
+  function isIconOrLogoElement(el) {
+    if (!el || el.nodeType !== 1) return false;
+    var id = el.id || '';
+    if (id === 'hdrLogoWrap' || id === 'authLogoWrap' || id === 'sbAvatar') return true;
+    if (el.classList && (el.classList.contains('nav-ico') || el.classList.contains('mob-ico') || el.classList.contains('kpi-icon') || el.classList.contains('mod-icon-box'))) return true;
+    return false;
+  }
+
+  function isZoneOrBoxElement(el) {
+    if (!el || el.nodeType !== 1) return false;
+    var id = el.id || '';
+    if (id === 'mainTopHeader' || id === 'rightSidebar' || id === 'mobileNav') return true;
+    if (el.classList && (el.classList.contains('card') || el.classList.contains('hero-banner') || el.classList.contains('kpi') || el.classList.contains('cloud-card') || el.classList.contains('sec-score-banner') || el.classList.contains('sb-profile') || el.classList.contains('auth-card') || el.classList.contains('auth-hdr') || el.classList.contains('field') || el.classList.contains('toggle-chip') || el.classList.contains('students-toolbar'))) {
+      return true;
+    }
+    return false;
+  }
+
+  function describeElementFa(el) {
+    if (!el) return 'عنصر';
+    var id = el.id || '';
+    if (id === 'mainTopHeader') return 'هدر بالا';
+    if (id === 'rightSidebar') return 'منوی سمت راست';
+    if (id === 'mobileNav') return 'نوار پایین گوشی';
+    if (id === 'hdrLogoWrap' || id === 'authLogoWrap') return 'لوگوی اصلی';
+    if (id === 'sbAvatar') return 'آواتار پروفایل';
+    if (el.classList) {
+      if (el.classList.contains('sb-profile')) return 'کادر پروفایل منو';
+      if (el.classList.contains('hero-banner')) return 'بنر خوشامدگویی';
+      if (el.classList.contains('kpi')) return 'کارت آماری';
+      if (el.classList.contains('kpi-icon')) return 'آیکون کارت آماری';
+      if (el.classList.contains('cloud-card')) return 'کارت فضای ابری';
+      if (el.classList.contains('sec-score-banner')) return 'بنر امتیاز امنیتی';
+      if (el.classList.contains('card')) return 'کارت / بخش';
+      if (el.classList.contains('field')) return 'کادر فیلد';
+      if (el.classList.contains('nav-ico') || el.classList.contains('mob-ico')) return 'آیکون منو';
+      if (el.classList.contains('nav-item') || el.classList.contains('mob-btn')) return 'دکمه منو';
+      if (el.classList.contains('auth-card')) return 'کارت صفحه ورود';
+      if (el.classList.contains('auth-hdr')) return 'هدر صفحه ورود';
+    }
+    var tag = (el.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return 'فیلد ورودی';
+    if (tag === 'BUTTON') return 'دکمه';
+    if (tag === 'H1' || tag === 'H2' || tag === 'H3') return 'تیتر';
+    if (tag === 'LABEL') return 'برچسب فیلد';
+    if (tag === 'TH') return 'سرستون جدول';
+    return 'نوشته';
+  }
+
+  function getDirectVisibleText(el) {
+    if (!el) return '';
+    var tag = (el.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return String(el.getAttribute('placeholder') || '').trim();
+    if (el.children && el.children.length > 0) {
+      var parts = [];
+      for (var i = 0; i < el.childNodes.length; i++) {
+        if (el.childNodes[i].nodeType === 3) {
+          var t = el.childNodes[i].nodeValue.replace(/\s+/g, ' ').trim();
+          if (t) parts.push(t);
+        }
+      }
+      return parts.join(' ').trim();
+    }
+    return String(el.textContent || '').replace(/\s+/g, ' ').trim();
+  }
+
+  function setDirectVisibleText(el, newVal) {
+    if (!el) return;
+    var tag = (el.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA') { el.setAttribute('placeholder', newVal); return; }
+    if (el.children && el.children.length > 0) {
+      for (var i = 0; i < el.childNodes.length; i++) {
+        if (el.childNodes[i].nodeType === 3 && el.childNodes[i].nodeValue.trim() !== '') {
+          el.childNodes[i].nodeValue = newVal + ' ';
+          return;
+        }
+      }
+      el.insertBefore(document.createTextNode(newVal + ' '), el.firstChild);
+      return;
+    }
+    el.textContent = newVal;
+  }
+
+  function ensureElementCmsKey(el) {
+    if (!el || el.nodeType !== 1) return '';
+    if (el.dataset && el.dataset.htKey) return el.dataset.htKey;
+
+    var tag = (el.tagName || '').toUpperCase();
+    var isPh = (tag === 'INPUT' || tag === 'TEXTAREA');
+    var isIcon = isIconOrLogoElement(el);
+    var isBox = isZoneOrBoxElement(el);
+    var orig = isIcon ? String(el.textContent || '').trim() : getDirectVisibleText(el);
+    var cat = detectCategoryForEl(el);
+    var key = '';
+
+    if (el.id) {
+      key = (isPh ? 'ph:' : (isIcon ? 'ico:' : 'id:')) + el.id;
+    } else if (el.getAttribute && el.getAttribute('data-nav-key')) {
+      key = 'navbox:' + el.getAttribute('data-nav-key');
+    } else if (el.parentElement && el.parentElement.getAttribute && el.parentElement.getAttribute('data-nav-key')) {
+      key = (isIcon ? 'navico:' : 'nav:') + el.parentElement.getAttribute('data-nav-key');
+    } else {
+      // Deterministic path-based key for boxes/cards/fields/icons without an ID
+      var parentEl = el.parentElement;
+      var sibIdx = 0;
+      if (parentEl) {
+        for (var i = 0; i < parentEl.children.length; i++) {
+          if (parentEl.children[i] === el) { sibIdx = i; break; }
+        }
+      }
+      var sig = orig || ((el.className || '') + '_' + sibIdx + '_' + (parentEl ? (parentEl.id || parentEl.className || '') : ''));
+      var prefix = isPh ? 'ph:' : (isIcon ? 'ico:' : (isBox ? 'box:' : 'tx:'));
+      key = prefix + cat + ':' + tag.toLowerCase() + ':' + hashTextKey(sig);
+    }
+
+    el.dataset.htKey = key;
+    if (el.dataset.htOrig === undefined) el.dataset.htOrig = orig;
+    if (isIcon && el.dataset.htOrigHtml === undefined) el.dataset.htOrigHtml = el.innerHTML;
+    el.dataset.htKind = isPh ? 'placeholder' : (isIcon ? 'icon' : (isBox ? 'box' : 'text'));
+    el.dataset.htCat = cat;
+    return key;
+  }
+
+  // Enhanced target resolver: supports Texts, Inputs/Selects, Logos/Icons, Buttons, Cards, Header, Sidebar & Bottom Nav!
+  function resolveEditableTarget(rawEl, allowBoxes) {
+    if (!rawEl || rawEl.nodeType !== 1) return null;
+    if (isIgnoredForCms(rawEl)) return null;
+
+    var cur = rawEl;
+    if (cur.tagName === 'IMG' && cur.parentElement && isIconOrLogoElement(cur.parentElement)) {
+      return cur.parentElement;
+    }
+    if (isIconOrLogoElement(cur)) return cur;
+
+    var rawTag = (cur.tagName || '').toUpperCase();
+    if (rawTag === 'SELECT') return allowBoxes ? cur : null;
+    if ((rawTag === 'INPUT' && cur.type !== 'checkbox' && cur.type !== 'radio' && cur.type !== 'file' && cur.type !== 'color' && cur.type !== 'range' && cur.type !== 'hidden') || rawTag === 'TEXTAREA') {
+      if (cur.id && cur.id.indexOf('ap_') === 0) return null;
+      if (cur.id === 'cmsSearchInput') return null;
+      return cur;
+    }
+
+    var steps = 0;
+    while (cur && cur.nodeType === 1 && steps < 4) {
+      if (isIgnoredForCms(cur)) return null;
+      if (isIconOrLogoElement(cur)) return cur;
+      var t = (cur.tagName || '').toUpperCase();
+      if (t === 'IFRAME' || t === 'SVG') return null;
+
+      if (cur.classList && (cur.classList.contains('nav-item') || cur.classList.contains('mob-btn'))) {
+        if (allowBoxes && rawEl === cur) return cur;
+        var innerTxt = cur.querySelector('.nav-txt, .mob-lbl');
+        if (innerTxt) return innerTxt;
+      }
+      if (cur.classList && cur.classList.contains('hdr-btn')) {
+        if (allowBoxes) return cur;
+        var lblSp = cur.querySelector('.btn-lbl-hide-xs');
+        if (lblSp) return lblSp;
+      }
+      if (t === 'LABEL' && cur.querySelector('input[type="checkbox"]')) {
+        var spans = cur.querySelectorAll('span');
+        for (var si = spans.length - 1; si >= 0; si--) {
+          if (!spans[si].classList.contains('switch-track') && !spans[si].classList.contains('req') && spans[si].textContent.trim()) {
+            return spans[si];
+          }
+        }
+        return allowBoxes ? cur : null;
+      }
+      if (t === 'H1' || t === 'H2' || t === 'H3' || t === 'H4' || t === 'P' || t === 'LABEL' || t === 'BUTTON' || t === 'TH' || t === 'SUMMARY' || t === 'STRONG') {
+        if (getDirectVisibleText(cur).length > 0) return cur;
+      }
+      if ((t === 'SPAN' || t === 'DIV') && cur.children.length === 0) {
+        var txt = (cur.textContent || '').trim();
+        if (txt.length >= 2 && !/^[۰-۹0-9%+\-\s.:/—]+$/.test(txt)) return cur;
+      }
+      if (allowBoxes && isZoneOrBoxElement(cur)) return cur;
+      cur = cur.parentElement;
+      steps++;
+    }
+    return null;
+  }
+
+  function collectBreadcrumbChain(el) {
+    var chain = [];
+    if (!el) return chain;
+    ensureElementCmsKey(el);
+    chain.push(el);
+    var cur = el.parentElement;
+    while (cur && cur.nodeType === 1 && chain.length < 4) {
+      if (isIgnoredForCms(cur)) break;
+      if (isZoneOrBoxElement(cur) || (cur.classList && (cur.classList.contains('nav-item') || cur.classList.contains('mob-btn') || cur.classList.contains('hdr-btn')))) {
+        ensureElementCmsKey(cur);
+        chain.push(cur);
+      }
+      if (cur.id === 'mainTopHeader' || cur.id === 'rightSidebar' || cur.id === 'mobileNav' || cur.id === 'viewAuth') break;
+      cur = cur.parentElement;
+    }
+    return chain;
+  }
+
+  function collectAllEditableDomElements() {
+    var selector = [
+      'h1', 'h2', 'h3', 'h4', 'p', 'label', 'button', 'th', 'summary',
+      '.hdr-title', '.sb-section-lbl', '.nav-txt', '.mob-lbl', '.kpi-lbl',
+      '.cloud-metric-lbl', '.hero-eyebrow', '.auth-hint', '.color-field span',
+      '.range-top span:first-child', '.toggle-chip span', '.switch-pill span:last-child',
+      'input[placeholder]', 'textarea[placeholder]'
+    ].join(',');
+
+    var rawList = document.querySelectorAll(selector);
+    var out = [];
+    var seenEls = [];
+
+    for (var i = 0; i < rawList.length; i++) {
+      var cand = resolveEditableTarget(rawList[i], false);
+      if (!cand || seenEls.indexOf(cand) !== -1) continue;
+      if (cand.id && DYNAMIC_VALUE_IDS[cand.id]) continue;
+      if (cand.id === 'btnThemeToggle' || cand.id === 'btnAuthTheme') continue;
+      if (isIconOrLogoElement(cand)) continue;
+      var key = ensureElementCmsKey(cand);
+      if (!key) continue;
+      var orig = cand.dataset.htOrig || '';
+      if (cand.dataset.htKind === 'text' && orig.length < 2) continue;
+      seenEls.push(cand);
+      out.push(cand);
+    }
+    return out;
+  }
+
+  function ensureAllLandmarksKeyed() {
+    var q = '#mainTopHeader, #rightSidebar, #mobileNav, #hdrLogoWrap, #authLogoWrap, #sbAvatar, .sb-profile, .hero-banner, .card, .kpi, .kpi-icon, .cloud-card, .sec-score-banner, .field, .nav-item, .nav-ico, .mob-btn, .mob-ico, .hdr-btn, .auth-card, .auth-hdr, .students-toolbar, .toggle-chip';
+    var list = document.querySelectorAll(q);
+    for (var i = 0; i < list.length; i++) {
+      if (!isIgnoredForCms(list[i])) ensureElementCmsKey(list[i]);
+    }
+  }
+
+  function applyAllCustomTexts() {
+    var ct = (state.appearance && state.appearance.custom_texts) ? state.appearance.custom_texts : {};
+    var els = collectAllEditableDomElements();
+    for (var i = 0; i < els.length; i++) {
+      var el = els[i];
+      var key = el.dataset.htKey;
+      if (!key) continue;
+      if (el.id && CORE_ID_TO_AP_KEY[el.id]) continue;
+      if (Object.prototype.hasOwnProperty.call(ct, key) && ct[key] !== undefined && ct[key] !== '') {
+        setDirectVisibleText(el, ct[key]);
+      } else if (el.dataset.htOrig !== undefined) {
+        if (getDirectVisibleText(el) !== el.dataset.htOrig) setDirectVisibleText(el, el.dataset.htOrig);
+      }
+    }
+  }
+
+  // Generate dynamic CSS rules for custom_styles + apply custom_icons live!
+  function applyAllVisualOverrides() {
+    ensureAllLandmarksKeyed();
+    var stylesMap = (state.appearance && state.appearance.custom_styles) ? state.appearance.custom_styles : {};
+    var iconsMap  = (state.appearance && state.appearance.custom_icons)  ? state.appearance.custom_icons  : {};
+
+    // 1. Build clean scoped CSS rules into #hubVisualStylesTag
+    var cssLines = [];
+    var allKeyed = document.querySelectorAll('[data-ht-key]');
+    for (var k = 0; k < allKeyed.length; k++) {
+      allKeyed[k].classList.remove('ve-user-hidden');
+    }
+
+    for (var sk in stylesMap) {
+      if (!Object.prototype.hasOwnProperty.call(stylesMap, sk)) continue;
+      var st = stylesMap[sk];
+      if (!st || typeof st !== 'object') continue;
+      var sel = '[data-ht-key="' + sk.replace(/"/g, '') + '"]';
+      var props = [];
+
+      if (st.bg && st.bg2) props.push('background: linear-gradient(125deg, ' + st.bg + ', ' + st.bg2 + ') !important');
+      else if (st.bg === 'transparent') props.push('background: transparent !important');
+      else if (st.bg) props.push('background: ' + st.bg + ' !important');
+
+      if (st.color) props.push('color: ' + st.color + ' !important');
+      if (st.borderColor) props.push('border-color: ' + st.borderColor + ' !important');
+      if (st.borderWidth !== undefined && st.borderWidth !== '') {
+        props.push('border-width: ' + st.borderWidth + 'px !important');
+        if (Number(st.borderWidth) > 0) props.push('border-style: solid !important');
+      }
+      if (st.radius !== undefined && st.radius !== '') props.push('border-radius: ' + st.radius + 'px !important');
+      if (st.padY !== undefined && st.padY !== '') {
+        props.push('padding-top: ' + st.padY + 'px !important');
+        props.push('padding-bottom: ' + st.padY + 'px !important');
+      }
+      if (st.padX !== undefined && st.padX !== '') {
+        props.push('padding-right: ' + st.padX + 'px !important');
+        props.push('padding-left: ' + st.padX + 'px !important');
+      }
+      if (st.fontSize !== undefined && st.fontSize !== '') props.push('font-size: ' + st.fontSize + 'px !important');
+      if (st.fontWeight) props.push('font-weight: ' + st.fontWeight + ' !important');
+      if (st.textAlign) props.push('text-align: ' + st.textAlign + ' !important');
+      if (st.minHeight !== undefined && st.minHeight !== '') props.push('min-height: ' + st.minHeight + 'px !important');
+      if (st.width !== undefined && st.width !== '') {
+        props.push('width: ' + st.width + 'px !important');
+        if (sk === 'id:rightSidebar') props.push('flex-basis: ' + st.width + 'px !important');
+      }
+      if (st.opacity !== undefined && st.opacity !== '') props.push('opacity: ' + (Number(st.opacity) / 100) + ' !important');
+      if (st.shadow === 'none') props.push('box-shadow: none !important');
+      else if (st.shadow === 'soft') props.push('box-shadow: 0 6px 18px -6px rgba(15,23,42,0.16) !important');
+      else if (st.shadow === 'elevated') props.push('box-shadow: 0 18px 40px -10px rgba(15,23,42,0.34) !important');
+
+      if (props.length) cssLines.push(sel + ' { ' + props.join('; ') + '; }');
+
+      if (st.hidden === true) {
+        var hEls = document.querySelectorAll(sel);
+        for (var hi = 0; hi < hEls.length; hi++) hEls[hi].classList.add('ve-user-hidden');
+      }
+    }
+
+    // 2. Apply custom_icons & logo sizing
+    var iconEls = document.querySelectorAll('[data-ht-kind="icon"]');
+    for (var ii = 0; ii < iconEls.length; ii++) {
+      var ie = iconEls[ii];
+      var ik = ie.dataset.htKey;
+      var cfg = ik ? iconsMap[ik] : null;
+      if (cfg && typeof cfg === 'object') {
+        if (cfg.imgDataUrl && isValidLogoDataUrl(cfg.imgDataUrl)) {
+          ie.classList.add('has-logo');
+          ie.innerHTML = '<img src="' + escHtml(cfg.imgDataUrl) + '" alt="" class="ve-icon-img">';
+        } else if (cfg.emoji) {
+          ie.classList.remove('has-logo');
+          ie.textContent = cfg.emoji;
+        }
+        var iprops = [];
+        if (cfg.size) {
+          iprops.push('width: ' + cfg.size + 'px !important');
+          iprops.push('height: ' + cfg.size + 'px !important');
+          iprops.push('font-size: ' + Math.round(cfg.size * 0.52) + 'px !important');
+        }
+        if (cfg.radius !== undefined && cfg.radius !== '') {
+          iprops.push('border-radius: ' + cfg.radius + '% !important');
+        }
+        if (iprops.length) cssLines.push('[data-ht-key="' + ik.replace(/"/g, '') + '"] { ' + iprops.join('; ') + '; }');
+      } else if (ie.dataset.htOrigHtml !== undefined && ie.dataset.htCustomApplied === '1') {
+        ie.classList.remove('has-logo');
+        ie.innerHTML = ie.dataset.htOrigHtml;
+        ie.dataset.htCustomApplied = '';
+      }
+      if (cfg && (cfg.imgDataUrl || cfg.emoji)) ie.dataset.htCustomApplied = '1';
+    }
+
+    var tag = $('hubVisualStylesTag');
+    if (tag) tag.textContent = cssLines.join('\n');
+  }
+
+  function updateCmsEditedBadge() {
+    var ct = (state.appearance && state.appearance.custom_texts)  ? Object.keys(state.appearance.custom_texts).length  : 0;
+    var cs = (state.appearance && state.appearance.custom_styles) ? Object.keys(state.appearance.custom_styles).length : 0;
+    var ci = (state.appearance && state.appearance.custom_icons)  ? Object.keys(state.appearance.custom_icons).length  : 0;
+    var total = ct + cs + ci;
+    var pill = $('cmsEditedCountPill');
+    if (pill) {
+      pill.textContent = toFa(total) + ' تغییر سفارشی (' + toFa(ct) + ' متن • ' + toFa(cs + ci) + ' استایل/لوگو)';
+      pill.className = total > 0 ? 'pill pill-green' : 'pill pill-indigo';
+    }
+  }
+
+  function renderCmsCategoriesBar() {
+    var bar = $('cmsCatBar');
+    if (!bar) return;
+    var html = '';
+    for (var i = 0; i < CMS_CATEGORIES.length; i++) {
+      var c = CMS_CATEGORIES[i];
+      html += '<button type="button" class="cms-cat-btn' + (state.cmsActiveCat === c.id ? ' active' : '') + '" onclick="Portal.setCmsCategory(\'' + c.id + '\')">' + escHtml(c.label) + '</button>';
+    }
+    bar.innerHTML = html;
+  }
+
+  function pushVeUndoSnapshot() {
+    state.veUndoStack.push({
+      custom_texts: cloneDeepSafe(state.appearance.custom_texts || {}),
+      custom_styles: cloneDeepSafe(state.appearance.custom_styles || {}),
+      custom_icons: cloneDeepSafe(state.appearance.custom_icons || {})
+    });
+    if (state.veUndoStack.length > 25) state.veUndoStack.shift();
+  }
+
+  function triggerCmsAutoSave() {
+    try { localStorage.setItem(APPEARANCE_CACHE_KEY, JSON.stringify(state.appearance)); } catch (e) {}
+    updateCmsEditedBadge();
+    if (state.autoSaveEnabled) {
+      if (state.apAutoSaveTimer) clearTimeout(state.apAutoSaveTimer);
+      state.apAutoSaveTimer = setTimeout(function () {
+        Portal.saveAppearance(true);
+      }, 1100);
+    }
+  }
+
+  // Visual Hover & Click Capture Handlers
+  function clearVeHover() {
+    if (state.veHoverEl) {
+      state.veHoverEl.classList.remove('ve-hover-target');
+      state.veHoverEl = null;
+    }
+    var pill = $('veFloatPill');
+    if (pill) pill.classList.add('hidden');
+  }
+
+  function clearVeSelected() {
+    if (state.veSelectedEl) {
+      state.veSelectedEl.classList.remove('ve-selected-target');
+      state.veSelectedEl = null;
+    }
+  }
+
+  function positionVePill(el) {
+    var pill = $('veFloatPill');
+    if (!pill || !el) return;
+    var rect = el.getBoundingClientRect();
+    if (rect.width === 0 && rect.height === 0) { pill.classList.add('hidden'); return; }
+    var top = Math.max(26, rect.top - 4);
+    var left = Math.min(window.innerWidth - 140, Math.max(8, rect.left + (rect.width / 2) - 65));
+    pill.style.top = top + 'px';
+    pill.style.left = left + 'px';
+    pill.textContent = '🎨 ویرایش ' + describeElementFa(el);
+    pill.classList.remove('hidden');
+  }
+
+  function onVeMouseOver(ev) {
+    if (!state.veActive || state.veSubMode !== 'pick') return;
+    var target = resolveEditableTarget(ev.target, true);
+    if (!target) { clearVeHover(); return; }
+    ensureElementCmsKey(target);
+    if (state.veHoverEl !== target) {
+      clearVeHover();
+      state.veHoverEl = target;
+      target.classList.add('ve-hover-target');
+    }
+    positionVePill(target);
+  }
+
+  function onVeClickCapture(ev) {
+    if (!state.veActive || state.veSubMode !== 'pick') return;
+    if (isIgnoredForCms(ev.target)) return;
+    var target = resolveEditableTarget(ev.target, true);
+    if (!target) return;
+    ensureElementCmsKey(target);
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (ev.stopImmediatePropagation) ev.stopImmediatePropagation();
+    clearVeHover();
+    Portal.openVisualInspector(target);
+  }
+
+  var veEventsBound = false;
+  function bindVeListenersOnce() {
+    if (veEventsBound) return;
+    veEventsBound = true;
+    document.addEventListener('mouseover', onVeMouseOver, true);
+    document.addEventListener('click', onVeClickCapture, true);
   }
 
   function applyHubRuntimePatch() {
@@ -1330,7 +1919,7 @@
       var icoHtml = hasLg
         ? '<span class="nav-ico has-logo"><img src="' + escHtml(logoUrl) + '" alt=""></span>'
         : '<span class="nav-ico">' + escHtml(icon) + '</span>';
-      sbHtml += '<button type="button" class="nav-item' + (isAct ? ' active' : '') + '" onclick="Portal.closeMobileDrawer();' + fn + '" title="' + escHtml(fullTitle || label) + '">' +
+      sbHtml += '<button type="button" data-nav-key="sb_' + escHtml(id) + '" class="nav-item' + (isAct ? ' active' : '') + '" onclick="Portal.closeMobileDrawer();' + fn + '" title="' + escHtml(fullTitle || label) + '">' +
         icoHtml + '<span class="nav-txt">' + escHtml(label) + '</span></button>';
     }
 
@@ -1392,13 +1981,15 @@
       var it = mobItems[j];
       var act = (state.activeSection === it.id);
       var clickCode = (it.id === '__drawer__') ? it.fn : ('Portal.closeMobileDrawer();' + it.fn);
-      mobHtml += '<button type="button" class="mob-btn' + (act ? ' active' : '') + '" onclick="' + clickCode + '">' +
+      mobHtml += '<button type="button" data-nav-key="mob_' + escHtml(it.id) + '" class="mob-btn' + (act ? ' active' : '') + '" onclick="' + clickCode + '">' +
         (isValidLogoDataUrl(it.logo) ? '<span class="mob-ico has-logo"><img src="' + escHtml(it.logo) + '" alt=""></span>' : '<span class="mob-ico">' + escHtml(it.icon) + '</span>') +
         '<span class="mob-lbl">' + escHtml(it.label) + '</span>' +
       '</button>';
     }
     mob.innerHTML = mobHtml;
     fitMobileDrawerNoScroll();
+    applyAllCustomTexts();
+    applyAllVisualOverrides();
   }
 
   function renderStudentModulesGrid() {
@@ -1632,6 +2223,7 @@
 
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' || ev.keyCode === 27) {
+      if ($('veInspectorDrawer') && !$('veInspectorDrawer').classList.contains('hidden')) { Portal.closeVisualInspector(); return; }
       if ($('printPreviewModal') && !$('printPreviewModal').classList.contains('hidden')) { Portal.closePrintModal(); return; }
       if ($('moduleEditModal') && !$('moduleEditModal').classList.contains('hidden')) { Portal.closeModuleEditModal(); return; }
       if ($('studentModal') && !$('studentModal').classList.contains('hidden')) { Portal.closeStudentModal(); return; }
@@ -2063,6 +2655,7 @@
     },
 
     logout: function (reason, noticeMsg) {
+      if (state.veActive) Portal.toggleVisualEditMode(false);
       Portal.closeMobileDrawer();
       stopIdleMonitor();
       if (window.SMShield) window.SMShield.deactivate();
@@ -2323,6 +2916,662 @@
         renderNav();
         showAlert('apAlert', res.message, 'ok');
       });
+    },
+
+    // =================================================================
+    // V9.1 PUBLIC CMS & FULL LIVE VISUAL ELEMENT / LAYOUT / LOGO STUDIO
+    // =================================================================
+    setCmsCategory: function (catId) {
+      state.cmsActiveCat = catId || 'all';
+      renderCmsCategoriesBar();
+      Portal.renderCmsTextCatalog();
+    },
+
+    renderCmsTextCatalog: function () {
+      var listBox = $('cmsFieldsList');
+      if (!listBox) return;
+
+      var ct = (state.appearance && state.appearance.custom_texts) ? state.appearance.custom_texts : {};
+      var allEls = collectAllEditableDomElements();
+      var q = ($('cmsSearchInput') ? $('cmsSearchInput').value : '').trim().toLowerCase();
+      var cat = state.cmsActiveCat || 'all';
+
+      var seen = {};
+      var items = [];
+      for (var i = 0; i < allEls.length; i++) {
+        var el = allEls[i];
+        var key = el.dataset.htKey;
+        if (!key || seen[key]) continue;
+        if (el.id && CORE_ID_TO_AP_KEY[el.id]) continue;
+        seen[key] = true;
+
+        var orig = el.dataset.htOrig || '';
+        var curVal = Object.prototype.hasOwnProperty.call(ct, key) ? ct[key] : orig;
+        var isEdited = Object.prototype.hasOwnProperty.call(ct, key) && ct[key] !== orig;
+        var elCat = el.dataset.htCat || 'shell';
+        var isPh = el.dataset.htKind === 'placeholder';
+
+        if (cat === 'edited' && !isEdited) continue;
+        if (cat !== 'all' && cat !== 'edited' && elCat !== cat) continue;
+        if (q) {
+          var hay = (orig + ' ' + curVal + ' ' + (CMS_CAT_LABEL_MAP[elCat] || '')).toLowerCase();
+          if (hay.indexOf(q) === -1) continue;
+        }
+        items.push({ key: key, orig: orig, cur: curVal, edited: isEdited, cat: elCat, isPh: isPh });
+      }
+
+      if ($('cmsStatsBadge')) {
+        $('cmsStatsBadge').textContent = 'نمایش ' + toFa(items.length) + ' مورد (' + toFa(Object.keys(ct).length) + ' متن سفارشی)';
+      }
+
+      if (!items.length) {
+        listBox.innerHTML = '<div style="grid-column:1/-1;text-align:center;color:var(--muted);padding:18px;font-size:0.88em">موردی با این فیلتر یافت نشد.</div>';
+        return;
+      }
+
+      var html = '';
+      for (var j = 0; j < items.length; j++) {
+        var it = items[j];
+        var kindTag = it.isPh ? 'متن داخل فیلد' : 'نوشته / دکمه';
+        html += '<div class="cms-item-card' + (it.edited ? ' is-edited' : '') + '">' +
+          '<div class="cms-item-top">' +
+            '<span>' + escHtml(CMS_CAT_LABEL_MAP[it.cat] || it.cat) + ' • ' + kindTag + '</span>' +
+            (it.edited ? '<span class="pill pill-green" style="font-size:0.88em">ویرایش‌شده</span>' : '') +
+          '</div>' +
+          '<div class="cms-item-orig" title="' + escHtml(it.orig) + '">اصلی: ' + escHtml(it.orig) + '</div>' +
+          '<div class="cms-item-input-row">' +
+            '<input type="text" value="' + escHtml(it.cur) + '" data-cms-key="' + escHtml(it.key) + '" oninput="Portal.updateCmsTextItem(this.getAttribute(\'data-cms-key\'), this.value, this)">' +
+            '<button type="button" class="btn btn-soft btn-sm" onclick="Portal.resetCmsTextItem(\'' + escHtml(it.key) + '\')" title="بازگردانی">↩️</button>' +
+          '</div>' +
+        '</div>';
+      }
+      listBox.innerHTML = html;
+    },
+
+    updateCmsTextItem: function (key, newVal, inputEl) {
+      if (!key) return;
+      if (!state.appearance.custom_texts) state.appearance.custom_texts = {};
+      var val = String(newVal || '').trim();
+      var targets = document.querySelectorAll('[data-ht-key="' + key.replace(/"/g, '\\"') + '"]');
+      var orig = targets.length ? (targets[0].dataset.htOrig || '') : '';
+      if (!val || val === orig) delete state.appearance.custom_texts[key];
+      else state.appearance.custom_texts[key] = val;
+
+      for (var i = 0; i < targets.length; i++) setDirectVisibleText(targets[i], val || targets[i].dataset.htOrig || '');
+      if (inputEl && inputEl.closest) {
+        var card = inputEl.closest('.cms-item-card');
+        if (card) card.classList.toggle('is-edited', Boolean(val && val !== orig));
+      }
+      triggerCmsAutoSave();
+    },
+
+    resetCmsTextItem: function (key) {
+      if (!key || !state.appearance.custom_texts) return;
+      delete state.appearance.custom_texts[key];
+      applyAllCustomTexts();
+      Portal.renderCmsTextCatalog();
+      triggerCmsAutoSave();
+    },
+
+    resetAllCustomTexts: function () {
+      var ct = (state.appearance && state.appearance.custom_texts) ? state.appearance.custom_texts : {};
+      if (!Object.keys(ct).length) { showAlert('apAlert', 'هیچ نوشته سفارشی ثبت نشده است.', 'warn'); return; }
+      if (!confirm('تمام نوشته‌های سفارشی‌شده به متن اصلی پیش‌فرض برگردند؟')) return;
+      pushVeUndoSnapshot();
+      state.appearance.custom_texts = {};
+      applyAllCustomTexts();
+      Portal.renderCmsTextCatalog();
+      triggerCmsAutoSave();
+      showAlert('apAlert', 'تمام نوشته‌های پلتفرم به حالت پیش‌فرض بازگشتند.', 'ok');
+    },
+
+    resetAllVisualStyles: function () {
+      var cs = (state.appearance && state.appearance.custom_styles) ? Object.keys(state.appearance.custom_styles).length : 0;
+      var ci = (state.appearance && state.appearance.custom_icons)  ? Object.keys(state.appearance.custom_icons).length  : 0;
+      if (!cs && !ci) { showAlert('apAlert', 'هیچ استایل یا لوگوی سفارشی بصری ثبت نشده است.', 'warn'); return; }
+      if (!confirm('تمام استایل‌ها، رنگ‌ها، ابعاد و لوگوهای سفارشیِ ویرایش بصری به حالت پیش‌فرض برگردند؟')) return;
+      pushVeUndoSnapshot();
+      state.appearance.custom_styles = {};
+      state.appearance.custom_icons = {};
+      applyAllVisualOverrides();
+      triggerCmsAutoSave();
+      showAlert('apAlert', 'تمام استایل‌ها و لوگوهای بصری به حالت پیش‌فرض بازگشتند.', 'ok');
+    },
+
+    exportAppearanceJson: function () {
+      var data = collectAppearanceForm();
+      downloadFile('Samane_Theme_Config.json', JSON.stringify(data, null, 2), 'application/json;charset=utf-8');
+      showToast('فایل تنظیمات کامل پوسته دانلود شد.', 'ok', 3000);
+    },
+
+    importAppearanceJson: function (ev) {
+      var file = ev.target && ev.target.files && ev.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          var parsed = JSON.parse(String(e.target.result || ''));
+          if (!parsed || typeof parsed !== 'object') throw new Error('bad');
+          pushVeUndoSnapshot();
+          applyAppearance(parsed, true);
+          populateAppearanceForm();
+          renderNav();
+          Portal.saveAppearance(false);
+          showToast('فایل پوسته با موفقیت درون‌ریزی و اعمال شد.', 'ok', 3500);
+        } catch (err) {
+          showAlert('apAlert', 'فایل پوسته انتخاب‌شده معتبر نیست.', 'err');
+        }
+        if ($('apImportJsonInput')) $('apImportJsonInput').value = '';
+      };
+      reader.readAsText(file, 'UTF-8');
+    },
+
+    toggleVisualEditMode: function (enabled) {
+      state.veActive = !!enabled;
+      if ($('ap_visual_edit_toggle')) $('ap_visual_edit_toggle').checked = state.veActive;
+      document.body.classList.toggle('ve-mode-on', state.veActive);
+      var dock = $('veVisualDock');
+
+      if (state.veActive) {
+        bindVeListenersOnce();
+        ensureAllLandmarksKeyed();
+        collectAllEditableDomElements();
+        state.veSubMode = 'pick';
+        state.vePreviewScreen = 'admin';
+        document.body.classList.add('ve-pick-active');
+        if (dock) dock.classList.remove('hidden');
+        Portal.setVisualEditSubMode('pick');
+        showToast('استودیوی ویرایش زنده فعال شد: روی هر بخش، نوشته، فیلد یا لوگو کلیک کنید.', 'ok', 4200);
+      } else {
+        clearVeHover();
+        Portal.closeVisualInspector();
+        document.body.classList.remove('ve-pick-active');
+        if (dock) dock.classList.add('hidden');
+        if (state.vePreviewScreen !== 'admin') Portal.visualEditPreviewScreen('admin');
+      }
+    },
+
+    setVisualEditSubMode: function (mode) {
+      state.veSubMode = (mode === 'nav') ? 'nav' : 'pick';
+      document.body.classList.toggle('ve-pick-active', state.veActive && state.veSubMode === 'pick');
+      if (state.veSubMode !== 'pick') clearVeHover();
+      if ($('veBtnModePick')) $('veBtnModePick').classList.toggle('active', state.veSubMode === 'pick');
+      if ($('veBtnModeNav')) $('veBtnModeNav').classList.toggle('active', state.veSubMode === 'nav');
+    },
+
+    visualEditPreviewScreen: function (scr) {
+      state.vePreviewScreen = scr || 'admin';
+      clearVeHover();
+      Portal.closeVisualInspector();
+      if ($('veBtnScrAuth')) $('veBtnScrAuth').classList.toggle('is-active-scr', scr === 'auth');
+      if ($('veBtnScrStu')) $('veBtnScrStu').classList.toggle('is-active-scr', scr === 'student');
+      if ($('veBtnScrAdm')) $('veBtnScrAdm').classList.toggle('is-active-scr', scr === 'admin');
+
+      if (scr === 'auth') {
+        $('viewShell').classList.add('hidden');
+        $('viewAuth').classList.remove('hidden');
+      } else if (scr === 'student') {
+        $('viewAuth').classList.add('hidden');
+        $('viewShell').classList.remove('hidden');
+        hideAllSections();
+        $('secStuHome').classList.remove('hidden');
+        renderStudentModulesGrid();
+      } else {
+        $('viewAuth').classList.add('hidden');
+        $('viewShell').classList.remove('hidden');
+        Portal.showAdminTab('appearance');
+      }
+      applyAllCustomTexts();
+      applyAllVisualOverrides();
+    },
+
+    visualEditQuickZone: function (zone) {
+      if (state.vePreviewScreen === 'auth') Portal.visualEditPreviewScreen('admin');
+      var el = null;
+      if (zone === 'header') el = $('mainTopHeader');
+      else if (zone === 'sidebar') {
+        el = $('rightSidebar');
+        if (window.innerWidth <= 900 && el) {
+          el.classList.add('drawer-open');
+          if ($('mobileDrawerBackdrop')) $('mobileDrawerBackdrop').classList.add('open');
+        }
+      } else if (zone === 'bottomnav') {
+        el = $('mobileNav');
+        if (window.innerWidth > 900) {
+          showToast('نوار پایین مخصوص نمای موبایل است؛ تغییرات استایل آن ذخیره شده و روی گوشی اعمال می‌شود.', 'ok', 3600);
+        }
+      }
+      if (el) {
+        ensureElementCmsKey(el);
+        Portal.openVisualInspector(el, 'style');
+      }
+    },
+
+    switchVisualInspectorTab: function (tab) {
+      state.veActiveTab = tab || 'text';
+      var tabs = ['text', 'style', 'logo'];
+      for (var i = 0; i < tabs.length; i++) {
+        var t = tabs[i];
+        if ($('veTabBtn_' + t)) $('veTabBtn_' + t).classList.toggle('active', t === state.veActiveTab);
+        if ($('vePane_' + t)) $('vePane_' + t).classList.toggle('hidden', t !== state.veActiveTab);
+      }
+    },
+
+    openVisualInspector: function (el, forcedTab) {
+      if (!el) return;
+      ensureElementCmsKey(el);
+      clearVeSelected();
+      state.veSelectedEl = el;
+      state.veEditTarget = el;
+      el.classList.add('ve-selected-target');
+
+      var key = el.dataset.htKey;
+      var kind = el.dataset.htKind || 'text';
+      var catName = CMS_CAT_LABEL_MAP[el.dataset.htCat] || 'پلتفرم';
+      var desc = describeElementFa(el);
+
+      $('veInspTitle').textContent = '🎨 ویرایش زنده: ' + desc;
+
+      // Render Breadcrumb Chain (allows 1-click jump from text -> field/button -> card -> header/sidebar!)
+      var chain = collectBreadcrumbChain(el);
+      var bHtml = '';
+      for (var c = 0; c < chain.length; c++) {
+        var ce = chain[c];
+        var ck = ce.dataset.htKey || '';
+        bHtml += '<button type="button" class="ve-crumb-btn' + (ce === el ? ' active' : '') + '" onclick="Portal.selectVisualByKey(\'' + escHtml(ck) + '\')">' + escHtml(describeElementFa(ce)) + '</button>';
+        if (c < chain.length - 1) bHtml += '<span style="opacity:0.5;font-size:0.75em">‹</span>';
+      }
+      $('veBreadcrumbBar').innerHTML = bHtml;
+
+      // Populate Tab 1: Text & Typography
+      var orig = el.dataset.htOrig || '';
+      var curText = getDirectVisibleText(el);
+      var coreMap = (el.id && CORE_ID_TO_AP_KEY[el.id]) ? CORE_ID_TO_AP_KEY[el.id] : null;
+      if (coreMap) {
+        curText = state.appearance[coreMap.apKey] || curText;
+        orig = DEFAULT_APPEARANCE[coreMap.apKey] || orig;
+      }
+
+      var hasText = (kind === 'text' || kind === 'placeholder') && !isIconOrLogoElement(el);
+      $('veOrigPreview').innerHTML = '<b>بخش:</b> ' + escHtml(catName) + ' • <b>نوع:</b> ' + escHtml(desc) + (hasText && orig ? ('<br><b>اصلی:</b> ' + escHtml(orig)) : '');
+      $('veTextRow').classList.toggle('hidden', !hasText);
+      if (hasText) {
+        $('veInputLabel').textContent = kind === 'placeholder' ? 'متن راهنمای داخل فیلد (Placeholder)' : 'متن زنده';
+        $('veTextInput').value = curText;
+      }
+
+      var phRow = $('vePhRow');
+      var siblingInput = null;
+      if (kind === 'text' && el.tagName === 'LABEL' && el.parentElement) {
+        siblingInput = el.parentElement.querySelector('input[placeholder], textarea[placeholder]');
+        if (siblingInput && isIgnoredForCms(siblingInput)) siblingInput = null;
+      }
+      if (siblingInput && phRow) {
+        ensureElementCmsKey(siblingInput);
+        $('vePhInput').value = siblingInput.getAttribute('placeholder') || '';
+        phRow.dataset.sibKey = siblingInput.dataset.htKey || '';
+        phRow.classList.remove('hidden');
+      } else if (phRow) {
+        phRow.dataset.sibKey = '';
+        phRow.classList.add('hidden');
+      }
+
+      // Populate Tab 2: Style, Colors, Spacing & Dimensions
+      var st = (state.appearance.custom_styles && state.appearance.custom_styles[key]) ? state.appearance.custom_styles[key] : {};
+      $('ve_fontSize').value = st.fontSize || 14;
+      $('ve_fs_val').textContent = st.fontSize ? (st.fontSize + 'px') : 'خودکار';
+      $('ve_fontWeight').value = st.fontWeight || '';
+      $('ve_textColor').value = (st.color && /^#/.test(st.color)) ? st.color : '#0f172a';
+      ['right', 'center', 'left'].forEach(function (al) {
+        if ($('veAl_' + al)) $('veAl_' + al).classList.toggle('active', st.textAlign === al);
+      });
+
+      $('ve_bg').value = (st.bg && /^#/.test(st.bg)) ? st.bg : '#ffffff';
+      $('ve_bg2').value = (st.bg2 && /^#/.test(st.bg2)) ? st.bg2 : '#4f46e5';
+      $('ve_borderColor').value = (st.borderColor && /^#/.test(st.borderColor)) ? st.borderColor : '#cbd5e1';
+      $('ve_shadow').value = st.shadow || '';
+      $('ve_borderWidth').value = (st.borderWidth !== undefined && st.borderWidth !== '') ? st.borderWidth : 1;
+      $('ve_bw_val').textContent = (st.borderWidth !== undefined && st.borderWidth !== '') ? (st.borderWidth + 'px') : 'خودکار';
+      $('ve_radius').value = (st.radius !== undefined && st.radius !== '') ? st.radius : 12;
+      $('ve_rad_val').textContent = (st.radius !== undefined && st.radius !== '') ? (st.radius + 'px') : 'خودکار';
+      $('ve_padY').value = (st.padY !== undefined && st.padY !== '') ? st.padY : 10;
+      $('ve_py_val').textContent = (st.padY !== undefined && st.padY !== '') ? (st.padY + 'px') : 'خودکار';
+      $('ve_padX').value = (st.padX !== undefined && st.padX !== '') ? st.padX : 12;
+      $('ve_px_val').textContent = (st.padX !== undefined && st.padX !== '') ? (st.padX + 'px') : 'خودکار';
+      $('ve_minHeight').value = (st.minHeight !== undefined && st.minHeight !== '') ? st.minHeight : 44;
+      $('ve_mh_val').textContent = (st.minHeight !== undefined && st.minHeight !== '') ? (st.minHeight + 'px') : 'خودکار';
+      $('ve_opacity').value = (st.opacity !== undefined && st.opacity !== '') ? st.opacity : 100;
+      $('ve_op_val').textContent = ((st.opacity !== undefined && st.opacity !== '') ? st.opacity : 100) + '%';
+      $('ve_width').value = (st.width !== undefined && st.width !== '') ? st.width : 220;
+      $('ve_wd_val').textContent = (st.width !== undefined && st.width !== '') ? (st.width + 'px') : 'خودکار';
+      $('ve_hidden').checked = !!st.hidden;
+
+      // Mark which range inputs have been touched for this element
+      ['ve_fontSize', 've_borderWidth', 've_radius', 've_padY', 've_padX', 've_minHeight', 've_opacity', 've_width'].forEach(function (rid) {
+        var rEl = $(rid);
+        if (!rEl) return;
+        var propName = rid.replace('ve_', '');
+        rEl.dataset.touched = (st[propName] !== undefined && st[propName] !== '') ? '1' : '';
+      });
+
+      // Populate Tab 3: Logo & Icon Editor
+      var isLogoTarget = isIconOrLogoElement(el);
+      var icCfg = (state.appearance.custom_icons && state.appearance.custom_icons[key]) ? state.appearance.custom_icons[key] : {};
+      var prevBox = $('veLogoPreviewBox');
+      if (isLogoTarget) {
+        $('veLogoNotice').textContent = 'در حال ویرایش زنده لوگو / آیکون «' + desc + '». می‌توانید تصویر جدید آپلود یا سایز و گردی آن را تنظیم کنید.';
+        if (el.id === 'hdrLogoWrap' || el.id === 'authLogoWrap') {
+          prevBox.innerHTML = '<img src="' + escHtml(state.appearance.logo_data_url || 'assets/icon.svg') + '" alt="">';
+          $('veIconEmojiInput').value = '';
+          $('ve_logoSize').value = state.appearance.logo_size || 34;
+          $('ve_lsz_val').textContent = (state.appearance.logo_size || 34) + 'px';
+          $('ve_logoRadius').value = state.appearance.logo_radius || 11;
+          $('ve_lrd_val').textContent = (state.appearance.logo_radius || 11) + 'px';
+        } else {
+          if (icCfg.imgDataUrl && isValidLogoDataUrl(icCfg.imgDataUrl)) {
+            prevBox.innerHTML = '<img src="' + escHtml(icCfg.imgDataUrl) + '" alt="">';
+          } else {
+            prevBox.textContent = icCfg.emoji || el.textContent.trim() || '📦';
+          }
+          $('veIconEmojiInput').value = icCfg.emoji || '';
+          $('ve_logoSize').value = icCfg.size || 32;
+          $('ve_lsz_val').textContent = icCfg.size ? (icCfg.size + 'px') : 'خودکار';
+          $('ve_logoRadius').value = (icCfg.radius !== undefined && icCfg.radius !== '') ? icCfg.radius : 25;
+          $('ve_lrd_val').textContent = (icCfg.radius !== undefined && icCfg.radius !== '') ? (icCfg.radius + '%') : 'خودکار';
+        }
+      } else {
+        $('veLogoNotice').textContent = 'برای تغییر لوگو یا آیکون، مستقیماً روی لوگوی هدر، آواتار پروفایل، آیکون‌های منو یا آیکون کارت‌ها کلیک کنید.';
+        prevBox.textContent = '🖼️';
+        $('veIconEmojiInput').value = '';
+      }
+
+      // Auto-choose the smartest tab based on what user clicked!
+      var targetTab = forcedTab || (isLogoTarget ? 'logo' : (hasText ? 'text' : 'style'));
+      Portal.switchVisualInspectorTab(targetTab);
+      $('veInspectorDrawer').classList.remove('hidden');
+    },
+
+    selectVisualByKey: function (key) {
+      if (!key) return;
+      var el = document.querySelector('[data-ht-key="' + key.replace(/"/g, '\\"') + '"]');
+      if (el) Portal.openVisualInspector(el);
+    },
+
+    closeVisualInspector: function () {
+      clearVeSelected();
+      state.veEditTarget = null;
+      if ($('veInspectorDrawer')) $('veInspectorDrawer').classList.add('hidden');
+    },
+
+    applyLiveInspectorText: function () {
+      var el = state.veEditTarget;
+      if (!el) return;
+      var newVal = ($('veTextInput').value || '').trim();
+      var coreMap = (el.id && CORE_ID_TO_AP_KEY[el.id]) ? CORE_ID_TO_AP_KEY[el.id] : null;
+      if (coreMap) {
+        state.appearance[coreMap.apKey] = newVal || DEFAULT_APPEARANCE[coreMap.apKey] || '';
+        if ($(coreMap.inpId)) $(coreMap.inpId).value = state.appearance[coreMap.apKey];
+        applyAppearance(state.appearance, true);
+      } else {
+        var key = el.dataset.htKey;
+        var orig = el.dataset.htOrig || '';
+        if (!state.appearance.custom_texts) state.appearance.custom_texts = {};
+        if (!newVal || newVal === orig) {
+          delete state.appearance.custom_texts[key];
+          setDirectVisibleText(el, orig);
+        } else {
+          state.appearance.custom_texts[key] = newVal;
+          setDirectVisibleText(el, newVal);
+        }
+      }
+      triggerCmsAutoSave();
+    },
+
+    applyLiveInspectorPlaceholder: function () {
+      var phRow = $('vePhRow');
+      if (!phRow || !phRow.dataset.sibKey) return;
+      var sibKey = phRow.dataset.sibKey;
+      var newPh = ($('vePhInput').value || '').trim();
+      var sibEl = document.querySelector('[data-ht-key="' + sibKey.replace(/"/g, '\\"') + '"]');
+      if (!sibEl) return;
+      var sibOrig = sibEl.dataset.htOrig || '';
+      if (!state.appearance.custom_texts) state.appearance.custom_texts = {};
+      if (!newPh || newPh === sibOrig) {
+        delete state.appearance.custom_texts[sibKey];
+        setDirectVisibleText(sibEl, sibOrig);
+      } else {
+        state.appearance.custom_texts[sibKey] = newPh;
+        setDirectVisibleText(sibEl, newPh);
+      }
+      triggerCmsAutoSave();
+    },
+
+    markStyleColor: function (prop, val) {
+      var el = state.veEditTarget;
+      if (!el) return;
+      var key = el.dataset.htKey;
+      if (!key) return;
+      pushVeUndoSnapshot();
+      if (!state.appearance.custom_styles) state.appearance.custom_styles = {};
+      var cur = extendObj({}, state.appearance.custom_styles[key] || {});
+      cur[prop] = val;
+      if (prop === 'bg' && val === 'transparent') delete cur.bg2;
+      state.appearance.custom_styles[key] = cur;
+      applyAllVisualOverrides();
+      triggerCmsAutoSave();
+    },
+
+    clearStyleProp: function (prop) {
+      var el = state.veEditTarget;
+      if (!el) return;
+      var key = el.dataset.htKey;
+      if (!key || !state.appearance.custom_styles || !state.appearance.custom_styles[key]) return;
+      pushVeUndoSnapshot();
+      delete state.appearance.custom_styles[key][prop];
+      if (prop === 'bg') delete state.appearance.custom_styles[key].bg2;
+      if (Object.keys(state.appearance.custom_styles[key]).length === 0) delete state.appearance.custom_styles[key];
+      applyAllVisualOverrides();
+      triggerCmsAutoSave();
+    },
+
+    setStyleAlign: function (alignVal) {
+      var el = state.veEditTarget;
+      if (!el) return;
+      var key = el.dataset.htKey;
+      if (!key) return;
+      pushVeUndoSnapshot();
+      if (!state.appearance.custom_styles) state.appearance.custom_styles = {};
+      var cur = extendObj({}, state.appearance.custom_styles[key] || {});
+      cur.textAlign = (cur.textAlign === alignVal) ? '' : alignVal;
+      if (!cur.textAlign) delete cur.textAlign;
+      if (Object.keys(cur).length) state.appearance.custom_styles[key] = cur;
+      else delete state.appearance.custom_styles[key];
+      ['right', 'center', 'left'].forEach(function (al) {
+        if ($('veAl_' + al)) $('veAl_' + al).classList.toggle('active', cur.textAlign === al);
+      });
+      applyAllVisualOverrides();
+      triggerCmsAutoSave();
+    },
+
+    applyLiveInspectorStyle: function () {
+      var el = state.veEditTarget;
+      if (!el) return;
+      var key = el.dataset.htKey;
+      if (!key) return;
+
+      // Mark the actively dragged input as touched
+      var ae = document.activeElement;
+      if (ae && ae.id && ae.id.indexOf('ve_') === 0) ae.dataset.touched = '1';
+
+      if (!state.appearance.custom_styles) state.appearance.custom_styles = {};
+      var cur = extendObj({}, state.appearance.custom_styles[key] || {});
+
+      var rangeSpecs = [
+        ['ve_fontSize',    'fontSize',    've_fs_val',  'px'],
+        ['ve_borderWidth', 'borderWidth', 've_bw_val',  'px'],
+        ['ve_radius',      'radius',      've_rad_val', 'px'],
+        ['ve_padY',        'padY',        've_py_val',  'px'],
+        ['ve_padX',        'padX',        've_px_val',  'px'],
+        ['ve_minHeight',   'minHeight',   've_mh_val',  'px'],
+        ['ve_opacity',     'opacity',     've_op_val',  '%'],
+        ['ve_width',       'width',       've_wd_val',  'px']
+      ];
+      for (var i = 0; i < rangeSpecs.length; i++) {
+        var rEl = $(rangeSpecs[i][0]);
+        if (rEl && rEl.dataset.touched === '1') {
+          cur[rangeSpecs[i][1]] = Number(rEl.value);
+          if ($(rangeSpecs[i][2])) $(rangeSpecs[i][2]).textContent = rEl.value + rangeSpecs[i][3];
+        }
+      }
+
+      var fw = $('ve_fontWeight').value;
+      if (fw) cur.fontWeight = fw; else delete cur.fontWeight;
+      var sh = $('ve_shadow').value;
+      if (sh) cur.shadow = sh; else delete cur.shadow;
+      if ($('ve_hidden').checked) cur.hidden = true; else delete cur.hidden;
+
+      if (Object.keys(cur).length) state.appearance.custom_styles[key] = cur;
+      else delete state.appearance.custom_styles[key];
+
+      applyAllVisualOverrides();
+      triggerCmsAutoSave();
+    },
+
+    handleVisualLogoUpload: function (ev) {
+      var el = state.veEditTarget;
+      var file = ev.target && ev.target.files && ev.target.files[0];
+      if (!el || !file) return;
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        compressModuleLogoDataUrl(String(e.target.result || ''), function (outUrl) {
+          if (!outUrl) return;
+          pushVeUndoSnapshot();
+          if (el.id === 'hdrLogoWrap' || el.id === 'authLogoWrap') {
+            state.draftLogoDataUrl = outUrl;
+            state.appearance.logo_data_url = outUrl;
+            applyAppearance(state.appearance, true);
+          } else {
+            var key = ensureElementCmsKey(el);
+            if (!state.appearance.custom_icons) state.appearance.custom_icons = {};
+            var cur = extendObj({}, state.appearance.custom_icons[key] || {});
+            cur.imgDataUrl = outUrl;
+            delete cur.emoji;
+            state.appearance.custom_icons[key] = cur;
+            applyAllVisualOverrides();
+          }
+          if ($('veLogoPreviewBox')) $('veLogoPreviewBox').innerHTML = '<img src="' + escHtml(outUrl) + '" alt="">';
+          if ($('veLogoFileInput')) $('veLogoFileInput').value = '';
+          triggerCmsAutoSave();
+          showToast('لوگوی جدید اعمال شد.', 'ok', 2600);
+        });
+      };
+      reader.readAsDataURL(file);
+    },
+
+    applyVisualIconEmoji: function (val) {
+      var el = state.veEditTarget;
+      if (!el || !isIconOrLogoElement(el) || el.id === 'hdrLogoWrap' || el.id === 'authLogoWrap') return;
+      var key = ensureElementCmsKey(el);
+      var clean = String(val || '').trim().slice(0, 8);
+      if (!state.appearance.custom_icons) state.appearance.custom_icons = {};
+      var cur = extendObj({}, state.appearance.custom_icons[key] || {});
+      if (clean) {
+        cur.emoji = clean;
+        delete cur.imgDataUrl;
+        state.appearance.custom_icons[key] = cur;
+        if ($('veLogoPreviewBox')) $('veLogoPreviewBox').textContent = clean;
+      } else {
+        delete cur.emoji;
+        if (Object.keys(cur).length) state.appearance.custom_icons[key] = cur;
+        else delete state.appearance.custom_icons[key];
+      }
+      applyAllVisualOverrides();
+      triggerCmsAutoSave();
+    },
+
+    applyVisualIconSizing: function () {
+      var el = state.veEditTarget;
+      if (!el || !isIconOrLogoElement(el)) return;
+      var sz = Number($('ve_logoSize').value || 32);
+      var rd = Number($('ve_logoRadius').value || 10);
+      if (el.id === 'hdrLogoWrap' || el.id === 'authLogoWrap') {
+        state.appearance.logo_size = sz;
+        state.appearance.logo_radius = rd;
+        if ($('ap_logo_size')) $('ap_logo_size').value = String(sz);
+        if ($('ap_logo_radius')) $('ap_logo_radius').value = String(rd);
+        $('ve_lsz_val').textContent = sz + 'px';
+        $('ve_lrd_val').textContent = rd + 'px';
+        applyAppearance(state.appearance, true);
+      } else {
+        var key = ensureElementCmsKey(el);
+        if (!state.appearance.custom_icons) state.appearance.custom_icons = {};
+        var cur = extendObj({}, state.appearance.custom_icons[key] || {});
+        cur.size = sz;
+        cur.radius = rd;
+        state.appearance.custom_icons[key] = cur;
+        $('ve_lsz_val').textContent = sz + 'px';
+        $('ve_lrd_val').textContent = rd + '%';
+        applyAllVisualOverrides();
+      }
+      triggerCmsAutoSave();
+    },
+
+    clearVisualElementLogo: function () {
+      var el = state.veEditTarget;
+      if (!el) return;
+      pushVeUndoSnapshot();
+      if (el.id === 'hdrLogoWrap' || el.id === 'authLogoWrap') {
+        state.draftLogoDataUrl = '';
+        state.appearance.logo_data_url = '';
+        applyAppearance(state.appearance, true);
+        if ($('veLogoPreviewBox')) $('veLogoPreviewBox').innerHTML = '<img src="assets/icon.svg" alt="">';
+      } else {
+        var key = el.dataset.htKey;
+        if (key && state.appearance.custom_icons) delete state.appearance.custom_icons[key];
+        applyAllVisualOverrides();
+        if ($('veLogoPreviewBox')) $('veLogoPreviewBox').textContent = el.textContent.trim() || '📦';
+        if ($('veIconEmojiInput')) $('veIconEmojiInput').value = '';
+      }
+      triggerCmsAutoSave();
+      showToast('لوگو به حالت پیش‌فرض بازگشت.', 'ok', 2400);
+    },
+
+    resetVisualEditTarget: function () {
+      var el = state.veEditTarget;
+      if (!el) return;
+      pushVeUndoSnapshot();
+      var key = el.dataset.htKey;
+      var coreMap = (el.id && CORE_ID_TO_AP_KEY[el.id]) ? CORE_ID_TO_AP_KEY[el.id] : null;
+      if (coreMap) {
+        state.appearance[coreMap.apKey] = DEFAULT_APPEARANCE[coreMap.apKey] || '';
+        if ($(coreMap.inpId)) $(coreMap.inpId).value = state.appearance[coreMap.apKey];
+      }
+      if (key) {
+        if (state.appearance.custom_texts) delete state.appearance.custom_texts[key];
+        if (state.appearance.custom_styles) delete state.appearance.custom_styles[key];
+        if (state.appearance.custom_icons) delete state.appearance.custom_icons[key];
+      }
+      applyAppearance(state.appearance, true);
+      Portal.openVisualInspector(el, state.veActiveTab);
+      Portal.renderCmsTextCatalog();
+      triggerCmsAutoSave();
+      showToast('این بخش به حالت پیش‌فرض بازگشت.', 'ok', 2400);
+    },
+
+    undoVisualEdit: function () {
+      if (!state.veUndoStack || !state.veUndoStack.length) {
+        showToast('تغییری برای واگرد وجود ندارد.', 'warn', 2400);
+        return;
+      }
+      var snap = state.veUndoStack.pop();
+      state.appearance.custom_texts = snap.custom_texts || {};
+      state.appearance.custom_styles = snap.custom_styles || {};
+      state.appearance.custom_icons = snap.custom_icons || {};
+      applyAppearance(state.appearance, true);
+      if (state.veEditTarget) Portal.openVisualInspector(state.veEditTarget, state.veActiveTab);
+      Portal.renderCmsTextCatalog();
+      triggerCmsAutoSave();
+      showToast('آخرین تغییر واگرد شد.', 'ok', 2200);
     },
 
     // =================================================================
@@ -3318,7 +4567,7 @@
       if (!confirm('⚠️ آیا از حذف کامل تمام سامانه‌های فعلی (' + toFa(state.modules.length) + ' سامانه) مطمئن هستید؟\n(دانش‌آموزان، کدهای ورود و تنظیمات پوسته حفظ می‌شوند.)')) return;
       var vp = prompt('برای تأیید، رمز اختصاصی گاوصندوق را وارد کنید:');
       if (!vp) return;
-      showAlert('modAlert', 'در حال حذف سامانه‌های قبلی...', 'info');
+      showAlert('modAlert', 'در حال حذف همه سامانه‌ها...', 'info');
       vaultCall('admin_modules_clear_all', { vault_password: toEn(vp).trim() }).then(function (res) {
         showAlert('modAlert', res && res.ok ? res.message : ((res && res.error) || 'خطا در حذف'), res && res.ok ? 'ok' : 'err');
         if (res && res.ok) { Portal.loadAdminModules(); Portal.loadAdminOverview(); }
@@ -3494,7 +4743,7 @@
       setInlineStatus('bakInlineStatus', 'loading', 'در حال تهیه بکاپ کامل...');
       vaultCall('admin_vault_backup_export', { vault_password: vp }).then(function (res) {
         if (!res || !res.ok) { setInlineStatus('bakInlineStatus', 'err', (res && res.error) || 'خطای بکاپ'); return; }
-        downloadFile(res.filename || 'Samane_Hub_v8_3_Backup.smbak', res.content, 'application/octet-stream');
+        downloadFile(res.filename || 'Samane_Hub_v9_1_Backup.smbak', res.content, 'application/octet-stream');
         setInlineStatus('bakInlineStatus', 'ok', 'پشتیبان کامل با موفقیت دانلود شد.'); showAlert('hubUpdAlert', 'پشتیبان کامل با موفقیت دانلود شد.', 'ok');
       }).catch(function () { setInlineStatus('bakInlineStatus', 'err', 'خطا در ارتباط با سرور.'); });
     },

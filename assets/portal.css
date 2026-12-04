@@ -1,5 +1,5 @@
 /* =====================================================================
- * Samane Cloud Hub v8.9 — Harmonized Proportional Scaling, Mobile Header Fix & Full Light/Dark Audit — Zero-Horizontal-Scroll, Ultra-Compact Mobile
+ * Samane Cloud Hub v9.1 — Harmonized Proportional Scaling, Mobile Header Fix & Full Light/Dark Audit — Zero-Horizontal-Scroll, Ultra-Compact Mobile
  * + Razor-Thin Vertical Scrollbar + 100% Light & Dark Mode Verified
  * ===================================================================== */
 :root {
@@ -2565,5 +2565,478 @@ body.mode-dark .toast-item {
     right: 0;
     width: 100%;
     max-width: 100%;
+  }
+}
+
+
+/* =====================================================================
+ * V9.0 FULL-PLATFORM GLOBAL TEXT CMS + LIVE VISUAL CLICK-TO-EDIT ENGINE
+ * (100% LIGHT & DARK MODE + MOBILE RESPONSIVE + PRINT SAFE)
+ * ===================================================================== */
+
+/* 1. Appearance Studio Global Text Editor Box */
+.cms-toggle-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, var(--amber-soft), var(--accent-soft));
+  border: 1.5px solid rgba(245, 158, 11, 0.45);
+  margin-bottom: 13px;
+}
+.cms-toggle-label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  cursor: pointer;
+  font-size: 0.92em;
+  font-weight: 800;
+  color: var(--text);
+  flex: 1 1 260px;
+  line-height: 1.6;
+}
+.cms-all-box {
+  margin-top: 14px;
+  padding: 13px;
+  border-radius: 15px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.cms-cat-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+.cms-cat-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 0.8em;
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.cms-cat-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-fg);
+  background: var(--accent-soft);
+}
+.cms-cat-btn.active {
+  background: linear-gradient(125deg, var(--accent), var(--accent-2));
+  color: #ffffff;
+  border-color: transparent;
+}
+.cms-search-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.cms-fields-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 410px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px;
+}
+.cms-item-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  transition: border-color 0.15s ease;
+}
+.cms-item-card.is-edited {
+  border-color: rgba(16, 185, 129, 0.65);
+  background: var(--emerald-soft);
+}
+.cms-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.78em;
+  color: var(--muted);
+  font-weight: 700;
+}
+.cms-item-orig {
+  font-size: 0.75em;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cms-item-input-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.cms-item-input-row input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1.5px solid var(--border);
+  background: var(--input-bg);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.86em;
+}
+.cms-item-input-row input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: var(--input-focus-bg);
+}
+
+/* 2. Live Visual Click-to-Edit Highlight & Floating Pencil Badge */
+body.ve-pick-active {
+  cursor: crosshair;
+}
+.ve-hover-target {
+  outline: 2.5px dashed #f59e0b !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.20) !important;
+  cursor: pointer !important;
+}
+.ve-float-pill {
+  position: fixed;
+  z-index: 145;
+  pointer-events: none;
+  background: linear-gradient(125deg, #f59e0b, #ea580c);
+  color: #ffffff;
+  font-family: var(--user-font);
+  font-size: 11px;
+  font-weight: 900;
+  padding: 3px 9px;
+  border-radius: 999px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  white-space: nowrap;
+  transform: translateY(-100%);
+}
+
+/* 3. Floating Visual Edit Dock */
+.ve-dock {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 140;
+  max-width: calc(100vw - 18px);
+  width: max-content;
+  background: linear-gradient(125deg, #0f172a 0%, #1e1b4b 55%, #064e3b 100%);
+  color: #ffffff;
+  border: 2px solid rgba(251, 191, 36, 0.78);
+  border-radius: 16px;
+  padding: 8px 12px;
+  box-shadow: 0 18px 46px rgba(2, 6, 23, 0.75);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-size: 0.85em;
+}
+.ve-dock-seg {
+  display: inline-flex;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 10px;
+  padding: 2px;
+  gap: 2px;
+}
+.ve-seg-btn {
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  font-family: inherit;
+  font-size: 0.9em;
+  font-weight: 800;
+  padding: 5px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ve-seg-btn.active {
+  background: #f59e0b;
+  color: #0f172a;
+}
+.ve-dock-btn {
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.88em;
+  font-weight: 800;
+  padding: 5px 9px;
+  border-radius: 9px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.ve-dock-btn:hover { background: rgba(255, 255, 255, 0.26); }
+.ve-dock-btn.is-active-scr { background: #10b981; border-color: #6ee7b7; color: #022c22; }
+.ve-dock-btn.is-save { background: linear-gradient(125deg, #059669, #0d9488); border-color: rgba(167, 243, 208, 0.5); }
+.ve-dock-btn.is-done { background: #e11d48; border-color: rgba(253, 164, 175, 0.5); }
+
+.ve-orig-box {
+  background: var(--surface-2);
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 0.84em;
+  color: var(--muted);
+  margin-bottom: 10px;
+  line-height: 1.65;
+  word-break: break-word;
+}
+
+@media screen and (max-width: 900px) {
+  .cms-fields-list {
+    grid-template-columns: minmax(0, 1fr);
+    max-height: 360px;
+  }
+  .ve-dock {
+    bottom: calc(var(--mob-nav-h) + 8px);
+    padding: 7px 8px;
+    gap: 5px;
+    font-size: 0.8em;
+  }
+}
+
+@media print {
+  #veVisualDock, #veFloatPill, #veEditModal {
+    display: none !important;
+  }
+}
+
+
+/* =====================================================================
+ * V9.1 FULL LIVE VISUAL ELEMENT, LAYOUT & LOGO STUDIO INSPECTOR
+ * (NON-BLOCKING LIVE PREVIEW + LIGHT/DARK + MOBILE RESPONSIVE)
+ * ===================================================================== */
+.ve-selected-target {
+  outline: 2.5px solid #10b981 !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 5px rgba(16, 185, 129, 0.22) !important;
+}
+.ve-user-hidden {
+  display: none !important;
+}
+body.ve-mode-on .ve-user-hidden {
+  display: flex !important;
+  opacity: 0.34 !important;
+  outline: 2px dotted #f43f5e !important;
+  filter: grayscale(0.7);
+}
+.ve-icon-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Non-Blocking Floating Live Inspector Panel */
+.ve-inspector {
+  position: fixed;
+  top: 56px;
+  left: 14px;
+  width: 368px;
+  max-width: calc(100vw - 20px);
+  max-height: calc(100dvh - 130px);
+  background: var(--surface);
+  color: var(--text);
+  border: 2px solid var(--accent);
+  border-radius: 18px;
+  box-shadow: 0 24px 64px rgba(2, 6, 23, 0.45);
+  z-index: 148;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: smFadeIn 0.16s ease;
+}
+.ve-insp-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 13px;
+  background: var(--header-bg);
+  color: #ffffff;
+  flex-shrink: 0;
+}
+.ve-insp-hdr strong {
+  font-size: 0.94em;
+  font-weight: 900;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ve-insp-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 10px;
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.ve-crumb-btn {
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 0.76em;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.ve-crumb-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+.ve-crumb-btn.active {
+  background: linear-gradient(125deg, var(--accent), var(--accent-2));
+  color: #ffffff;
+  border-color: transparent;
+}
+.ve-insp-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 7px 10px 0;
+  background: var(--surface);
+  flex-shrink: 0;
+}
+.ve-tab-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-family: inherit;
+  font-size: 0.8em;
+  font-weight: 800;
+  padding: 6px 4px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.ve-tab-btn.active {
+  background: linear-gradient(125deg, var(--accent), var(--accent-2));
+  color: #ffffff;
+  border-color: transparent;
+}
+.ve-insp-body {
+  padding: 11px 12px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+.ve-insp-ftr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 12px;
+  background: var(--surface-2);
+  border-top: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.ve-mini-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.ve-mini-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.ve-color-mini {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  padding: 5px 7px;
+  border-radius: 9px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  font-size: 0.8em;
+  font-weight: 700;
+  color: var(--text-2);
+}
+.ve-color-mini input[type="color"] {
+  width: 30px;
+  height: 24px;
+}
+.ve-align-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.ve-align-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.78em;
+  font-weight: 800;
+  padding: 5px 4px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.ve-align-btn.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+.ve-zone-sep {
+  width: 1px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.24);
+}
+.ve-dock-btn.is-zone {
+  background: rgba(56, 189, 248, 0.22);
+  border-color: rgba(125, 211, 252, 0.45);
+}
+.ve-dock-btn.is-undo {
+  background: rgba(245, 158, 11, 0.25);
+  border-color: rgba(252, 211, 77, 0.5);
+}
+
+@media screen and (max-width: 768px) {
+  .ve-inspector {
+    top: auto;
+    bottom: calc(var(--mob-nav-h) + 64px);
+    left: 8px;
+    right: 8px;
+    width: auto;
+    max-width: none;
+    max-height: 60dvh;
+  }
+}
+
+@media print {
+  #veInspectorDrawer {
+    display: none !important;
   }
 }
