@@ -1,9 +1,9 @@
 (function () {
   'use strict';
 
-  var HUB_FRONTEND_VERSION = '8.6.0';
+  var HUB_FRONTEND_VERSION = '8.7.0';
   var SESSION_KEY = 'sm_gh_vault_session_v4';
-  var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v8_6';
+  var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v8_7';
 
   var FONT_CDN_MAP = {
     Vazirmatn: '',
@@ -104,6 +104,10 @@
     currentAsAdmin: false,
     adminStudents: [],
     adminStudentsLoaded: false,
+    stuPage: 1,
+    stuPageSize: 20,
+    adminAuditLogs: [],
+    auditShowLimit: 25,
     adminOverviewLoaded: false,
     deferredPrompt: null,
     lastPrintHtml: '',
@@ -289,6 +293,7 @@
       return;
     }
     var t = type || 'info';
+    msg = String(msg).replace(/^[✓✅❌⚠️\s]+/, '').trim() || String(msg);
     el.style.display = '';
     el.className = 'alert alert-' + t;
     var ico = t === 'info'
@@ -326,6 +331,7 @@
       el.innerHTML = '';
       return;
     }
+    msg = String(msg).replace(/^[✓✅❌⚠️\s]+/, '').trim() || String(msg);
     el.style.display = '';
     if (mode === 'loading') {
       el.className = 'inline-status is-loading';
@@ -647,6 +653,38 @@
     }
   }
 
+  function hexToRgbTuple(hex) {
+    var h = String(hex || '').replace('#', '').trim();
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) return [79, 70, 229];
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+
+  function computeDarkSafeAccentHex(hex) {
+    var rgb = hexToRgbTuple(hex);
+    var lum = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255;
+    if (lum >= 0.58) return hex;
+    var mix = lum < 0.35 ? 0.58 : 0.42;
+    var r = Math.min(255, Math.round(rgb[0] + (255 - rgb[0]) * mix));
+    var g = Math.min(255, Math.round(rgb[1] + (255 - rgb[1]) * mix));
+    var b = Math.min(255, Math.round(rgb[2] + (255 - rgb[2]) * mix));
+    var toH = function (n) { var s = n.toString(16); return s.length < 2 ? ('0' + s) : s; };
+    return '#' + toH(r) + toH(g) + toH(b);
+  }
+
+  function fitMobileDrawerNoScroll() {
+    var sb = $('rightSidebar');
+    if (!sb) return;
+    sb.classList.remove('sb-fit-compact', 'sb-fit-2col');
+    if (window.innerWidth > 900) return;
+    if (sb.scrollHeight > sb.clientHeight + 2) {
+      sb.classList.add('sb-fit-compact');
+    }
+    if (sb.scrollHeight > sb.clientHeight + 2) {
+      sb.classList.add('sb-fit-2col');
+    }
+  }
+
   function applyAppearance(rawAp, persistCache) {
     var srcAp = rawAp && typeof rawAp === 'object' ? extendObj({}, rawAp) : {};
     if (!srcAp.standard_mobile_v81) {
@@ -678,8 +716,12 @@
     rootStyle.setProperty('--base-font', String(ap.base_font_size || 14) + 'px');
     rootStyle.setProperty('--mobile-scale', String((Number(ap.mobile_scale || 100)) / 100));
     rootStyle.setProperty('--heading-weight', String(ap.heading_weight || 900));
-    rootStyle.setProperty('--accent', ap.accent || '#4f46e5');
+    var accHex = ap.accent || '#4f46e5';
+    var accRgb = hexToRgbTuple(accHex);
+    rootStyle.setProperty('--accent', accHex);
     rootStyle.setProperty('--accent-2', ap.accent_2 || '#2563eb');
+    rootStyle.setProperty('--accent-rgb', accRgb[0] + ', ' + accRgb[1] + ', ' + accRgb[2]);
+    rootStyle.setProperty('--accent-dark-fg', computeDarkSafeAccentHex(accHex));
     rootStyle.setProperty('--header-start', ap.header_start || '#1e1b4b');
     rootStyle.setProperty('--header-end', ap.header_end || '#4338ca');
     rootStyle.setProperty('--hero-start', ap.hero_start || '#1e3a8a');
@@ -971,7 +1013,7 @@
       if (el) el.classList.add('hidden');
     }
     var vp = $('mainViewport');
-    if (vp) vp.classList.remove('iframe-mode');
+    if (vp) { vp.classList.remove('iframe-mode'); vp.scrollTop = 0; }
   }
 
   function findModule(moduleKey) {
@@ -1103,6 +1145,7 @@
       '</button>';
     }
     mob.innerHTML = mobHtml;
+    fitMobileDrawerNoScroll();
   }
 
   function renderStudentModulesGrid() {
@@ -1315,6 +1358,33 @@
   window.addEventListener('beforeinstallprompt', function (e) {
     e.preventDefault();
     state.deferredPrompt = e;
+  });
+  var resizeRafTimer = null;
+  var lastIsMobileView = window.innerWidth <= 900;
+  window.addEventListener('resize', function () {
+    if (resizeRafTimer) clearTimeout(resizeRafTimer);
+    resizeRafTimer = setTimeout(function () {
+      fitMobileDrawerNoScroll();
+      var nowMob = window.innerWidth <= 900;
+      if (nowMob !== lastIsMobileView) {
+        lastIsMobileView = nowMob;
+        if (state.activeSection === 'adm_students' && state.adminStudentsLoaded) {
+          Portal.renderAdminStudents();
+        } else if (state.activeSection === 'adm_settings' && state.adminAuditLogs.length) {
+          Portal.renderAdminAudit();
+        }
+      }
+    }, 120);
+  });
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' || ev.keyCode === 27) {
+      if ($('printPreviewModal') && !$('printPreviewModal').classList.contains('hidden')) { Portal.closePrintModal(); return; }
+      if ($('moduleEditModal') && !$('moduleEditModal').classList.contains('hidden')) { Portal.closeModuleEditModal(); return; }
+      if ($('studentModal') && !$('studentModal').classList.contains('hidden')) { Portal.closeStudentModal(); return; }
+      if ($('pwaModal') && !$('pwaModal').classList.contains('hidden')) { Portal.closePwaModal(); return; }
+      Portal.closeMobileDrawer();
+    }
   });
 
   // =================================================================
@@ -1535,6 +1605,7 @@
       var open = !sb.classList.contains('drawer-open');
       sb.classList.toggle('drawer-open', open);
       bd.classList.toggle('open', open);
+      if (open) setTimeout(fitMobileDrawerNoScroll, 20);
     },
 
     closeMobileDrawer: function () {
@@ -2174,23 +2245,62 @@
       });
     },
 
+    onStudentFilterChange: function () {
+      state.stuPage = 1;
+      Portal.renderAdminStudents();
+    },
+
+    setStudentPage: function (p) {
+      state.stuPage = Math.max(1, Number(p || 1));
+      Portal.renderAdminStudents();
+      if ($('mainViewport')) $('mainViewport').scrollTop = 0;
+    },
+
+    setStudentPageSize: function (sz) {
+      state.stuPageSize = Number(sz || 20);
+      state.stuPage = 1;
+      Portal.renderAdminStudents();
+    },
+
     renderAdminStudents: function () {
       var rows = getFilteredStudents();
-      if ($('admStuCountInfo')) $('admStuCountInfo').textContent = 'نمایش ' + toFa(rows.length) + ' از ' + toFa(state.adminStudents.length) + ' دانش‌آموز';
+      var totalFiltered = rows.length;
+      var pageSize = Number(state.stuPageSize || 20);
+      var totalPages = pageSize > 0 ? Math.max(1, Math.ceil(totalFiltered / pageSize)) : 1;
+      if (state.stuPage > totalPages) state.stuPage = totalPages;
+      if (state.stuPage < 1) state.stuPage = 1;
+
+      var startIdx = pageSize > 0 ? (state.stuPage - 1) * pageSize : 0;
+      var endIdx = pageSize > 0 ? Math.min(totalFiltered, startIdx + pageSize) : totalFiltered;
+      var pageRows = rows.slice(startIdx, endIdx);
+
+      if ($('admStuCountInfo')) {
+        if (totalFiltered === 0) {
+          $('admStuCountInfo').textContent = '۰ از ' + toFa(state.adminStudents.length) + ' دانش‌آموز';
+        } else if (totalPages > 1) {
+          $('admStuCountInfo').textContent = 'نمایش ' + toFa(startIdx + 1) + ' تا ' + toFa(endIdx) + ' از ' + toFa(totalFiltered) + ' دانش‌آموز (خروجی و دسترسی گروهی روی کل ' + toFa(totalFiltered) + ' نفر اعمال می‌شود)';
+        } else {
+          $('admStuCountInfo').textContent = 'نمایش ' + toFa(totalFiltered) + ' از ' + toFa(state.adminStudents.length) + ' دانش‌آموز';
+        }
+      }
 
       var tbody = $('admStudentsTbody');
       var mobBox = $('admStudentsMobCards');
+      var pagerEl = $('admStudentsPager');
 
-      if (!rows.length) {
+      if (!totalFiltered) {
         tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:22px">دانش‌آموزی یافت نشد.</td></tr>';
         mobBox.innerHTML = '<div style="text-align:center;color:var(--muted);padding:18px;font-size:0.9em">دانش‌آموزی یافت نشد. از دکمه‌های بالا دانش‌آموز جدید یا آزمایشی اضافه کنید.</div>';
+        if (pagerEl) pagerEl.classList.add('hidden');
         return;
       }
 
+      var isMobileLayout = window.innerWidth <= 900;
       var tbHtml = '';
       var mbHtml = '';
-      for (var i = 0; i < rows.length; i++) {
-        var s = rows[i];
+
+      for (var i = 0; i < pageRows.length; i++) {
+        var s = pageRows[i];
         var fullName = ((s.firstName || '') + ' ' + (s.lastName || '')).trim() || 'بدون نام';
         var fatherTxt = s.fatherName ? ('فرزند ' + s.fatherName) : '';
         var birthTxt = s.birthDate ? (' • ' + toFa(s.birthDate)) : '';
@@ -2206,57 +2316,82 @@
           '</button>';
         }
 
-        var ioHtml = '<div class="io-stat-line">' +
-          '<span class="io-badge-in" title="آخرین ورود: ' + escHtml(s.last_login_at || 'ثبت نشده') + '">ورود: ' + toFa(s.login_count || 0) + '</span>' +
-          '<span class="io-badge-out" title="آخرین خروج: ' + escHtml(s.last_logout_at || 'ثبت نشده') + '">خروج: ' + toFa(s.logout_count || 0) + '</span>' +
-        '</div>' +
-        '<div style="font-size:0.74em;color:var(--muted);margin-top:2px">' +
-          'آخرین ورود: ' + escHtml(s.last_login_at || '—') +
-          (s.last_logout_at ? ('<br>آخرین خروج: ' + escHtml(s.last_logout_at)) : '') +
-        '</div>';
+        if (!isMobileLayout) {
+          var ioHtml = '<div class="io-stat-line">' +
+            '<span class="io-badge-in" title="آخرین ورود: ' + escHtml(s.last_login_at || 'ثبت نشده') + '">ورود: ' + toFa(s.login_count || 0) + '</span>' +
+            '<span class="io-badge-out" title="آخرین خروج: ' + escHtml(s.last_logout_at || 'ثبت نشده') + '">خروج: ' + toFa(s.logout_count || 0) + '</span>' +
+          '</div>' +
+          '<div style="font-size:0.74em;color:var(--muted);margin-top:2px">' +
+            'آخرین ورود: ' + escHtml(s.last_login_at || '—') +
+            (s.last_logout_at ? ('<br>آخرین خروج: ' + escHtml(s.last_logout_at)) : '') +
+          '</div>';
 
-        tbHtml += '<tr>' +
-          '<td><b>' + escHtml(fullName) + '</b><div style="font-size:0.84em;color:var(--muted)">' + escHtml(fatherTxt + birthTxt || '—') + '</div></td>' +
-          '<td><code dir="ltr">' + escHtml(toFa(s.nationalId)) + '</code>' + ioHtml + '</td>' +
-          '<td>' + escHtml(s.grade || '—') + '<div style="font-size:0.84em;color:var(--muted)">' + escHtml((s.major || '—') + (s.className ? (' • ' + toFa(s.className)) : '')) + '</div></td>' +
-          '<td style="font-size:0.86em"><div>📱 ' + escHtml(toFa(s.studentMobile || '—')) + (s.parentMobile ? (' | ولی: ' + escHtml(toFa(s.parentMobile))) : '') + '</div><div style="color:var(--muted)">📍 ' + escHtml(s.address || '—') + '</div></td>' +
-          '<td>' + (modChips || '—') + '</td>' +
-          '<td>' + (s.is_active ? '<span class="pill pill-green">فعال</span>' : '<span class="pill pill-rose">مسدود</span>') + '</td>' +
-          '<td style="white-space:nowrap">' +
-            '<button type="button" class="btn btn-primary btn-sm" onclick="Portal.openStudentModal(' + s.id + ')">✏️</button> ' +
-            '<button type="button" class="btn btn-word btn-sm" onclick="Portal.exportSingleStudent(' + s.id + ', \'word\')" title="ورد">📘</button> ' +
-            '<button type="button" class="btn btn-pdf btn-sm" onclick="Portal.exportSingleStudent(' + s.id + ', \'pdf\')" title="پی‌دی‌اف">📕</button> ' +
-            '<button type="button" class="btn btn-soft btn-sm" onclick="Portal.adminStudentRevokeSession(' + s.id + ')" title="قطع فوری نشست فعال">⚡</button> ' +
-            '<button type="button" class="btn btn-amber btn-sm" onclick="Portal.adminStudentToggle(' + s.id + ')">' + (s.is_active ? 'قفل' : 'باز') + '</button> ' +
-            '<button type="button" class="btn btn-rose btn-sm" onclick="Portal.adminStudentDelete(' + s.id + ')">حذف</button>' +
-          '</td></tr>';
-
-        mbHtml += '<div class="stu-mob-card">' +
-          '<div class="smc-top">' +
-            '<div style="min-width:0"><b style="font-size:1.05em">' + escHtml(fullName) + '</b>' + (fatherTxt ? (' <span style="font-size:0.84em;color:var(--muted)">(' + escHtml(fatherTxt) + ')</span>') : '') + '</div>' +
-            (s.is_active ? '<span class="pill pill-green">فعال</span>' : '<span class="pill pill-rose">مسدود</span>') +
-          '</div>' +
-          '<div class="smc-grid">' +
-            '<div class="smc-kv"><span class="smc-k">کد ملی (ورود)</span><span class="smc-v"><code dir="ltr">' + escHtml(toFa(s.nationalId)) + '</code></span></div>' +
-            '<div class="smc-kv"><span class="smc-k">پایه / رشته</span><span class="smc-v">' + escHtml((s.grade || '—') + (s.major ? (' • ' + s.major) : '')) + '</span></div>' +
-            '<div class="smc-kv"><span class="smc-k">ورود (' + toFa(s.login_count || 0) + ' بار)</span><span class="smc-v" style="font-size:0.86em">' + escHtml(s.last_login_at || '—') + '</span></div>' +
-            '<div class="smc-kv"><span class="smc-k">خروج (' + toFa(s.logout_count || 0) + ' بار)</span><span class="smc-v" style="font-size:0.86em">' + escHtml(s.last_logout_at || '—') + '</span></div>' +
-            '<div class="smc-kv"><span class="smc-k">تماس</span><span class="smc-v">' + escHtml(toFa(s.studentMobile || s.parentMobile || '—')) + '</span></div>' +
-            '<div class="smc-kv"><span class="smc-k">تولد / کلاس</span><span class="smc-v">' + escHtml((toFa(s.birthDate) || '—') + (s.className ? (' • ' + toFa(s.className)) : '')) + '</span></div>' +
-          '</div>' +
-          (s.address ? ('<div style="font-size:0.84em;color:var(--muted)">📍 ' + escHtml(s.address) + '</div>') : '') +
-          '<div class="smc-mods">' + (modChips || '<span style="font-size:0.84em;color:var(--muted)">بدون سامانه</span>') + '</div>' +
-          '<div class="smc-actions">' +
-            '<button type="button" class="btn btn-primary btn-sm" onclick="Portal.openStudentModal(' + s.id + ')">✏️ ویرایش</button>' +
-            '<button type="button" class="btn btn-word btn-sm" onclick="Portal.exportSingleStudent(' + s.id + ', \'word\')">📘 ورد</button>' +
-            '<button type="button" class="btn btn-pdf btn-sm" onclick="Portal.exportSingleStudent(' + s.id + ', \'pdf\')">📕 چاپ</button>' +
-            '<button type="button" class="btn btn-amber btn-sm" onclick="Portal.adminStudentToggle(' + s.id + ')">' + (s.is_active ? '🔒 قفل' : '🔓 باز') + '</button>' +
-            '<button type="button" class="btn btn-rose btn-sm" onclick="Portal.adminStudentDelete(' + s.id + ')">🗑 حذف</button>' +
-          '</div>' +
-        '</div>';
+          tbHtml += '<tr>' +
+            '<td><b>' + escHtml(fullName) + '</b><div style="font-size:0.84em;color:var(--muted)">' + escHtml(fatherTxt + birthTxt || '—') + '</div></td>' +
+            '<td><code dir="ltr">' + escHtml(toFa(s.nationalId)) + '</code>' + ioHtml + '</td>' +
+            '<td>' + escHtml(s.grade || '—') + '<div style="font-size:0.84em;color:var(--muted)">' + escHtml((s.major || '—') + (s.className ? (' • ' + toFa(s.className)) : '')) + '</div></td>' +
+            '<td style="font-size:0.86em"><div>📱 ' + escHtml(toFa(s.studentMobile || '—')) + (s.parentMobile ? (' | ولی: ' + escHtml(toFa(s.parentMobile))) : '') + '</div><div style="color:var(--muted)">📍 ' + escHtml(s.address || '—') + '</div></td>' +
+            '<td>' + (modChips || '—') + '</td>' +
+            '<td>' + (s.is_active ? '<span class="pill pill-green">فعال</span>' : '<span class="pill pill-rose">مسدود</span>') + '</td>' +
+            '<td style="white-space:nowrap">' +
+              '<button type="button" class="btn btn-primary btn-sm" onclick="Portal.openStudentModal(' + s.id + ')" title="ویرایش">✏️</button> ' +
+              '<button type="button" class="btn btn-word btn-sm" onclick="Portal.exportSingleStudent(' + s.id + ', \'word\')" title="ورد">📘</button> ' +
+              '<button type="button" class="btn btn-pdf btn-sm" onclick="Portal.exportSingleStudent(' + s.id + ', \'pdf\')" title="پی‌دی‌اف">📕</button> ' +
+              '<button type="button" class="btn btn-soft btn-sm" onclick="Portal.adminStudentRevokeSession(' + s.id + ')" title="قطع فوری نشست فعال">⚡</button> ' +
+              '<button type="button" class="btn btn-amber btn-sm" onclick="Portal.adminStudentToggle(' + s.id + ')">' + (s.is_active ? 'قفل' : 'باز') + '</button> ' +
+              '<button type="button" class="btn btn-rose btn-sm" onclick="Portal.adminStudentDelete(' + s.id + ')">حذف</button>' +
+            '</td></tr>';
+        } else {
+          mbHtml += '<div class="stu-mob-card">' +
+            '<div class="smc-top">' +
+              '<div style="min-width:0"><b style="font-size:1.05em">' + escHtml(fullName) + '</b>' + (fatherTxt ? (' <span style="font-size:0.84em;color:var(--muted)">(' + escHtml(fatherTxt) + ')</span>') : '') + '</div>' +
+              (s.is_active ? '<span class="pill pill-green">فعال</span>' : '<span class="pill pill-rose">مسدود</span>') +
+            '</div>' +
+            '<div class="smc-grid">' +
+              '<div class="smc-kv"><span class="smc-k">کد ملی (ورود)</span><span class="smc-v"><code dir="ltr">' + escHtml(toFa(s.nationalId)) + '</code></span></div>' +
+              '<div class="smc-kv"><span class="smc-k">پایه / رشته</span><span class="smc-v">' + escHtml((s.grade || '—') + (s.major ? (' • ' + s.major) : '')) + '</span></div>' +
+              '<div class="smc-kv"><span class="smc-k">ورود (' + toFa(s.login_count || 0) + ' بار)</span><span class="smc-v" style="font-size:0.86em">' + escHtml(s.last_login_at || '—') + '</span></div>' +
+              '<div class="smc-kv"><span class="smc-k">خروج (' + toFa(s.logout_count || 0) + ' بار)</span><span class="smc-v" style="font-size:0.86em">' + escHtml(s.last_logout_at || '—') + '</span></div>' +
+              '<div class="smc-kv"><span class="smc-k">تماس</span><span class="smc-v">' + escHtml(toFa(s.studentMobile || s.parentMobile || '—')) + '</span></div>' +
+              '<div class="smc-kv"><span class="smc-k">تولد / کلاس</span><span class="smc-v">' + escHtml((toFa(s.birthDate) || '—') + (s.className ? (' • ' + toFa(s.className)) : '')) + '</span></div>' +
+            '</div>' +
+            (s.address ? ('<div style="font-size:0.84em;color:var(--muted)">📍 ' + escHtml(s.address) + '</div>') : '') +
+            '<div class="smc-mods">' + (modChips || '<span style="font-size:0.84em;color:var(--muted)">بدون سامانه</span>') + '</div>' +
+            '<div class="smc-actions">' +
+              '<button type="button" class="btn btn-primary btn-sm" onclick="Portal.openStudentModal(' + s.id + ')">✏️ ویرایش</button>' +
+              '<button type="button" class="btn btn-word btn-sm" onclick="Portal.exportSingleStudent(' + s.id + ', \'word\')">📘 ورد</button>' +
+              '<button type="button" class="btn btn-pdf btn-sm" onclick="Portal.exportSingleStudent(' + s.id + ', \'pdf\')">📕 چاپ</button>' +
+              '<button type="button" class="btn btn-soft btn-sm" onclick="Portal.adminStudentRevokeSession(' + s.id + ')">⚡ نشست</button>' +
+              '<button type="button" class="btn btn-amber btn-sm" onclick="Portal.adminStudentToggle(' + s.id + ')">' + (s.is_active ? '🔒 قفل' : '🔓 باز') + '</button>' +
+              '<button type="button" class="btn btn-rose btn-sm" onclick="Portal.adminStudentDelete(' + s.id + ')">🗑 حذف</button>' +
+            '</div>' +
+          '</div>';
+        }
       }
-      tbody.innerHTML = tbHtml;
-      mobBox.innerHTML = mbHtml;
+
+      if (!isMobileLayout) { tbody.innerHTML = tbHtml; mobBox.innerHTML = ''; }
+      else { mobBox.innerHTML = mbHtml; tbody.innerHTML = ''; }
+
+      // Render Pagination Controls when > 15 students
+      if (pagerEl) {
+        if (totalFiltered <= 15 && pageSize <= 20) {
+          pagerEl.classList.add('hidden');
+        } else {
+          pagerEl.classList.remove('hidden');
+          pagerEl.innerHTML =
+            '<div>صفحه ' + toFa(state.stuPage) + ' از ' + toFa(totalPages) + '</div>' +
+            '<div class="pager-controls">' +
+              '<select class="filter-input pager-size-sel" onchange="Portal.setStudentPageSize(this.value)" title="تعداد در هر صفحه">' +
+                '<option value="15"' + (pageSize === 15 ? ' selected' : '') + '>۱۵ نفر</option>' +
+                '<option value="20"' + (pageSize === 20 ? ' selected' : '') + '>۲۰ نفر</option>' +
+                '<option value="50"' + (pageSize === 50 ? ' selected' : '') + '>۵۰ نفر</option>' +
+                '<option value="0"' + (pageSize === 0 ? ' selected' : '') + '>همه</option>' +
+              '</select>' +
+              '<button type="button" class="btn btn-soft btn-sm" ' + (state.stuPage <= 1 ? 'disabled ' : '') + 'onclick="Portal.setStudentPage(' + (state.stuPage - 1) + ')">قبلی</button>' +
+              '<button type="button" class="btn btn-soft btn-sm" ' + (state.stuPage >= totalPages ? 'disabled ' : '') + 'onclick="Portal.setStudentPage(' + (state.stuPage + 1) + ')">بعدی</button>' +
+            '</div>';
+        }
+      }
     },
 
     // Optimistic 0ms instant toggle!
@@ -2320,8 +2455,10 @@
       showAlert(alertId, 'در حال ایجاد ' + toFa(count) + ' دانش‌آموز آزمایشی...', 'info');
       vaultCall('admin_students_seed_demo', { count: count }).then(function (res) {
         if (!res || !res.ok) { showAlert(alertId, (res && res.error) || 'خطا در افزودن آزمایشی', 'err'); return; }
-        var codesTxt = (res.codes && res.codes.length) ? (' (کد ورود: ' + toFa(res.codes.join(' ، ')) + ')') : '';
-        showAlert(alertId, '✓ ' + res.message + codesTxt, 'ok');
+        var sampleCodes = (res.codes && res.codes.length) ? res.codes.slice(0, 3) : [];
+        var extraCnt = Math.max(0, Number(res.created_count || sampleCodes.length) - sampleCodes.length);
+        var codesTxt = sampleCodes.length ? (' (نمونه کد: ' + toFa(sampleCodes.join(' ، ')) + (extraCnt > 0 ? (' و ' + toFa(extraCnt) + ' کد دیگر') : '') + ')') : '';
+        showAlert(alertId, res.message + codesTxt, 'ok');
         Portal.loadAdminStudents(false);
         Portal.loadAdminOverview();
       }).catch(function () {
@@ -2949,38 +3086,66 @@
     },
 
     loadAdminAudit: function () {
+      state.auditShowLimit = 25;
       vaultCall('admin_audit_logs', {}).then(function (res) {
-        if (!res.ok) return;
-        var logs = res.logs || [];
-        var tbody = $('admAuditTbody');
-        var mobBox = $('admAuditMobCards');
-        if (!logs.length) {
-          tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted)">موردی ثبت نشده است.</td></tr>';
-          mobBox.innerHTML = '<div style="text-align:center;color:var(--muted);padding:12px">موردی ثبت نشده است.</div>';
-          return;
-        }
-        var tbHtml = '';
-        var mbHtml = '';
-        for (var i = 0; i < logs.length; i++) {
-          var l = logs[i];
-          var detStr = JSON.stringify(l.details || {});
-          var rolePill = '<span class="pill ' + (l.actor_role === 'admin' ? 'pill-green' : 'pill-indigo') + '">' + escHtml(l.actor_role) + '</span>';
+        if (!res || !res.ok) return;
+        state.adminAuditLogs = res.logs || [];
+        Portal.renderAdminAudit();
+      });
+    },
+
+    showMoreAuditLogs: function () {
+      state.auditShowLimit += 35;
+      Portal.renderAdminAudit();
+    },
+
+    renderAdminAudit: function () {
+      var logs = state.adminAuditLogs || [];
+      var tbody = $('admAuditTbody');
+      var mobBox = $('admAuditMobCards');
+      var pager = $('admAuditPager');
+      if (!logs.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:var(--muted)">موردی ثبت نشده است.</td></tr>';
+        mobBox.innerHTML = '<div style="text-align:center;color:var(--muted);padding:12px">موردی ثبت نشده است.</div>';
+        if (pager) pager.classList.add('hidden');
+        return;
+      }
+      var isMob = window.innerWidth <= 900;
+      var slice = logs.slice(0, state.auditShowLimit || 25);
+      var tbHtml = '';
+      var mbHtml = '';
+      for (var i = 0; i < slice.length; i++) {
+        var l = slice[i];
+        var detStr = JSON.stringify(l.details || {});
+        var rolePill = '<span class="pill ' + (l.actor_role === 'admin' ? 'pill-green' : 'pill-indigo') + '">' + escHtml(l.actor_role) + '</span>';
+        if (!isMob) {
           tbHtml += '<tr>' +
             '<td style="white-space:nowrap">' + escHtml(l.created_at) + '</td>' +
             '<td>' + rolePill + '</td>' +
             '<td><b>' + escHtml(l.action) + '</b></td>' +
             '<td dir="ltr">' + escHtml(l.ip) + '</td>' +
             '<td style="font-size:0.84em;color:var(--muted)">' + escHtml(detStr) + '</td></tr>';
-
+        } else {
           mbHtml += '<div class="audit-mob-card">' +
             '<div style="display:flex;justify-content:space-between;align-items:center;gap:6px"><b>' + escHtml(l.action) + '</b>' + rolePill + '</div>' +
             '<div style="font-size:0.84em;color:var(--muted);display:flex;justify-content:space-between;gap:6px"><span>' + escHtml(l.created_at) + '</span><span dir="ltr">' + escHtml(l.ip) + '</span></div>' +
             (detStr !== '{}' ? ('<div style="font-size:0.8em;color:var(--muted);word-break:break-all">' + escHtml(detStr) + '</div>') : '') +
           '</div>';
         }
-        tbody.innerHTML = tbHtml;
-        mobBox.innerHTML = mbHtml;
-      });
+      }
+      if (!isMob) { tbody.innerHTML = tbHtml; mobBox.innerHTML = ''; }
+      else { mobBox.innerHTML = mbHtml; tbody.innerHTML = ''; }
+
+      if (pager) {
+        if (slice.length < logs.length) {
+          pager.classList.remove('hidden');
+          pager.innerHTML =
+            '<span>نمایش ' + toFa(slice.length) + ' از ' + toFa(logs.length) + ' رویداد</span>' +
+            '<button type="button" class="btn btn-soft btn-sm" onclick="Portal.showMoreAuditLogs()">نمایش بیشتر ↓</button>';
+        } else {
+          pager.classList.add('hidden');
+        }
+      }
     }
   };
 

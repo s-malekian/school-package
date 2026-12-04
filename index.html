@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
   <link id="dynamicFontCss" rel="stylesheet" href="">
-  <link rel="stylesheet" href="assets/portal.css?v=8.6">
+  <link rel="stylesheet" href="assets/portal.css?v=8.7">
   <style id="hubRuntimeCustomCss"></style>
 </head>
 <body class="mode-light auto-compact-mobile density-normal fields-normal radius-rounded">
@@ -116,16 +116,13 @@
 
       <!-- COMPACT RIGHT SIDEBAR / SLIM MOBILE DRAWER (Fixed title "منو" + Single-line Admin profile) -->
       <aside class="sidebar" id="rightSidebar">
-        <div class="drawer-close-row">
-          <strong style="font-size:11.5px;color:var(--text)">منو</strong>
-          <button type="button" class="modal-close" style="width:24px;height:24px;font-size:12px" onclick="Portal.closeMobileDrawer()">✕</button>
-        </div>
         <div class="sb-profile">
           <div class="sb-avatar" id="sbAvatar">🎓</div>
           <div style="min-width:0;flex:1">
             <div id="sbUserName" style="font-size:0.94em;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
             <div id="sbUserMeta" style="font-size:0.78em;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">—</div>
           </div>
+          <button type="button" class="modal-close sb-profile-close" onclick="Portal.closeMobileDrawer()" title="بستن منو">✕</button>
         </div>
         <nav class="sb-nav" id="sidebarNav"></nav>
       </aside>
@@ -256,29 +253,29 @@
               </div>
               <div class="demo-actions-bar">
                 <button type="button" class="btn btn-emerald btn-sm" onclick="Portal.openStudentModal(null)">➕ جدید</button>
-                <button type="button" class="btn btn-sky btn-sm" onclick="Portal.seedDemoStudents(1)">🧪 +۱ آزمایشی</button>
-                <button type="button" class="btn btn-purple btn-sm" onclick="Portal.seedDemoStudents(5)">🧪 +۵ آزمایشی</button>
-                <button type="button" class="btn btn-glass btn-sm" onclick="Portal.showAdminTab('security')">🛡️ سپر امنیتی</button>
-              <button type="button" class="btn btn-rose btn-sm" onclick="Portal.deleteAllStudents()">🗑️ پاک کردن همه</button>
+                <button type="button" class="btn btn-sky btn-sm" onclick="Portal.seedDemoStudents(1)">🧪 +۱</button>
+                <button type="button" class="btn btn-purple btn-sm" onclick="Portal.seedDemoStudents(5)">🧪 +۵</button>
+                <button type="button" class="btn btn-amber btn-sm" onclick="Portal.seedDemoStudents(50)">🧪 +۵۰ آزمایشی</button>
+                <button type="button" class="btn btn-rose btn-sm" onclick="Portal.deleteAllStudents()">🗑️ پاک کردن همه</button>
               </div>
             </div>
 
             <div class="students-toolbar">
               <!-- Filters including Dynamic Module Filter -->
               <div class="st-toolbar-top-5">
-                <input type="text" id="admSearchStu" class="filter-input st-search-box" oninput="Portal.renderAdminStudents()" placeholder="🔍 جستجو نام، کد ملی، موبایل...">
-                <select id="admFilterGrade" class="filter-input" onchange="Portal.renderAdminStudents()">
+                <input type="text" id="admSearchStu" class="filter-input st-search-box" oninput="Portal.onStudentFilterChange()" placeholder="🔍 جستجو نام، کد ملی، موبایل...">
+                <select id="admFilterGrade" class="filter-input" onchange="Portal.onStudentFilterChange()">
                   <option value="">همه پایه‌ها</option>
                   <option value="پایه دهم">دهم</option><option value="پایه یازدهم">یازدهم</option><option value="پایه دوازدهم">دوازدهم</option><option value="سایر">سایر</option>
                 </select>
-                <select id="admFilterMajor" class="filter-input" onchange="Portal.renderAdminStudents()">
+                <select id="admFilterMajor" class="filter-input" onchange="Portal.onStudentFilterChange()">
                   <option value="">همه رشته‌ها</option>
                   <option value="ریاضی فیزیک">ریاضی</option><option value="علوم تجربی">تجربی</option><option value="علوم انسانی">انسانی</option><option value="سایر">سایر</option>
                 </select>
-                <select id="admFilterStatus" class="filter-input" onchange="Portal.renderAdminStudents()">
+                <select id="admFilterStatus" class="filter-input" onchange="Portal.onStudentFilterChange()">
                   <option value="">همه وضعیت‌ها</option><option value="active">فعال</option><option value="locked">مسدود</option>
                 </select>
-                <select id="admFilterModule" class="filter-input" onchange="Portal.renderAdminStudents()">
+                <select id="admFilterModule" class="filter-input" onchange="Portal.onStudentFilterChange()">
                   <option value="">فیلتر سامانه: همه</option>
                 </select>
               </div>
@@ -325,6 +322,7 @@
 
             <!-- Mobile Zero-Horizontal-Scroll Cards View -->
             <div id="admStudentsMobCards" class="mobile-cards-list"></div>
+            <div id="admStudentsPager" class="pager-bar hidden"></div>
           </div>
         </section>
 
@@ -547,7 +545,7 @@
                 <div class="field">
                   <label>آیکون و رنگ</label>
                   <div style="display:flex;gap:6px">
-                    <input type="text" id="newModIcon" value="📝" style="width:52px;text-align:center">
+                    <input type="text" id="newModIcon" value="📝" class="icon-pick-input">
                     <select id="newModColor" style="flex:1">
                       <option value="indigo">نیلی</option><option value="emerald">زمردی</option><option value="sky">آبی</option>
                       <option value="amber">کهربایی</option><option value="purple">بنفش</option><option value="rose">رز</option>
@@ -792,6 +790,7 @@
               </table>
             </div>
             <div id="admAuditMobCards" class="mobile-cards-list" style="margin-top:8px"></div>
+            <div id="admAuditPager" class="pager-bar hidden"></div>
           </div>
         </section>
       </main>
@@ -896,7 +895,7 @@
           <div class="field">
             <label>آیکون و رنگ کارت</label>
             <div style="display:flex;gap:6px">
-              <input type="text" id="em_icon" value="📦" style="width:52px;text-align:center">
+              <input type="text" id="em_icon" value="📦" class="icon-pick-input">
               <select id="em_color" style="flex:1">
                 <option value="indigo">نیلی</option><option value="emerald">زمردی</option><option value="sky">آبی</option>
                 <option value="amber">کهربایی</option><option value="purple">بنفش</option><option value="rose">رز</option>
@@ -984,8 +983,8 @@
     </div>
   </div>
 
-  <script src="config.js?v=8.6"></script>
-  <script src="assets/security-shield.js?v=8.6"></script>
-  <script src="assets/portal.js?v=8.6"></script>
+  <script src="config.js?v=8.7"></script>
+  <script src="assets/security-shield.js?v=8.7"></script>
+  <script src="assets/portal.js?v=8.7"></script>
 </body>
 </html>
