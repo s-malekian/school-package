@@ -1,9 +1,9 @@
 (function () {
   'use strict';
 
-  var HUB_FRONTEND_VERSION = '8.7.0';
+  var HUB_FRONTEND_VERSION = '8.8.0';
   var SESSION_KEY = 'sm_gh_vault_session_v4';
-  var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v8_7';
+  var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v8_8';
 
   var FONT_CDN_MAP = {
     Vazirmatn: '',
@@ -94,6 +94,9 @@
     hubPatch: {},
     appearance: extendObj(DEFAULT_APPEARANCE, {}),
     draftLogoDataUrl: '',
+    draftNewModLogo: '',
+    draftEditModLogo: '',
+    draftUpModLogo: '',
     hubApiVersion: '—',
     hubSchemaVersion: '—',
     todayIran: '',
@@ -383,6 +386,99 @@
     return Promise.resolve({ file_name: fileName, file_content: textStr });
   }
 
+  function isValidLogoDataUrl(s) {
+    return typeof s === 'string' && /^data:image\/(png|jpeg|jpg|webp|gif|svg\+xml);/i.test(s) && s.length <= 180000;
+  }
+
+  function renderModuleGraphicHtml(mod) {
+    if (mod && isValidLogoDataUrl(mod.logo_data_url)) {
+      return '<img src="' + escHtml(mod.logo_data_url) + '" alt="' + escHtml(mod.title || 'لوگو') + '">';
+    }
+    return escHtml((mod && mod.icon) || '📦');
+  }
+
+  function renderModuleMiniHtml(mod) {
+    if (mod && isValidLogoDataUrl(mod.logo_data_url)) {
+      return '<img src="' + escHtml(mod.logo_data_url) + '" alt="" class="mod-mini-logo">';
+    }
+    return escHtml((mod && mod.icon) || '📦');
+  }
+
+  function compressModuleLogoDataUrl(dataUrl, cb) {
+    if (!dataUrl || !/^data:image\//i.test(dataUrl)) { cb(''); return; }
+    // Keep crisp SVG vectors directly (tiny & resolution-independent)
+    if (/^data:image\/svg\+xml/i.test(dataUrl)) {
+      cb(dataUrl.length <= 180000 ? dataUrl : '');
+      return;
+    }
+    try {
+      var img = new Image();
+      img.onload = function () {
+        try {
+          var maxDim = 112;
+          var ratio = Math.min(maxDim / img.width, maxDim / img.height, 1);
+          var w = Math.max(1, Math.round(img.width * ratio));
+          var h = Math.max(1, Math.round(img.height * ratio));
+          var canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          var c2d = canvas.getContext('2d');
+          c2d.clearRect(0, 0, w, h);
+          c2d.drawImage(img, 0, 0, w, h);
+          var out = canvas.toDataURL('image/png');
+          if (out.length > 26000) out = canvas.toDataURL('image/jpeg', 0.86);
+          cb(out.length <= 180000 ? out : '');
+        } catch (err) {
+          cb(dataUrl.length <= 180000 ? dataUrl : '');
+        }
+      };
+      img.onerror = function () { cb(dataUrl.length <= 180000 ? dataUrl : ''); };
+      img.src = dataUrl;
+    } catch (e) {
+      cb(dataUrl.length <= 180000 ? dataUrl : '');
+    }
+  }
+
+  function extractEmbeddedLogoClient(htmlText) {
+    var html = String(htmlText || '');
+    if (html.length < 100) return '';
+    var imgTags = html.match(/<img\b[^>]*>/gi) || [];
+    function getAttr(tag, name) {
+      var re = new RegExp('\\b' + name + '\\s*=\\s*(?:"([^"]*)"|\'([^\']*)\')', 'i');
+      var m = tag.match(re);
+      return m ? String(m[1] || m[2] || '').trim() : '';
+    }
+    var pIds = ['adminHeaderAvatarImg', 'headerStudentBrandLogoImg', 'studentHeaderLogoImg', 'hdrLogoImg', 'appLogoImg', 'creatorPhotoAvatar', 'brandLogoPreviewImg'];
+    for (var p = 0; p < pIds.length; p++) {
+      var target = pIds[p].toLowerCase();
+      for (var i = 0; i < imgTags.length; i++) {
+        if (getAttr(imgTags[i], 'id').toLowerCase() === target) {
+          var s1 = getAttr(imgTags[i], 'src');
+          if (isValidLogoDataUrl(s1)) return s1;
+        }
+      }
+    }
+    var linkTags = html.match(/<link\b[^>]*>/gi) || [];
+    for (var l = 0; l < linkTags.length; l++) {
+      if (/icon/i.test(getAttr(linkTags[l], 'rel'))) {
+        var lh = getAttr(linkTags[l], 'href');
+        if (isValidLogoDataUrl(lh)) return lh;
+      }
+    }
+    for (var j = 0; j < imgTags.length; j++) {
+      var idAlt = getAttr(imgTags[j], 'id') + ' ' + getAttr(imgTags[j], 'alt');
+      if (/logo|لوگو|آرم/i.test(idAlt)) {
+        var s2 = getAttr(imgTags[j], 'src');
+        if (isValidLogoDataUrl(s2)) return s2;
+      }
+    }
+    for (var k = 0; k < imgTags.length; k++) {
+      var s3 = getAttr(imgTags[k], 'src');
+      if (isValidLogoDataUrl(s3) && s3.length > 200) return s3;
+    }
+    return '';
+  }
+
   // Smart HTML Metadata Extractor (auto-fills Persian title, subtitle, English key, version, icon, color & admin hide list)
   function extractModuleMetaFromHtml(fileName, htmlText) {
     var txt = String(htmlText || '');
@@ -397,6 +493,7 @@
       module_key: '',
       version: '',
       icon: '📦',
+      logo_data_url: '',
       color_theme: 'indigo',
       has_admin_view: true,
       hide_for_student: [],
@@ -521,6 +618,9 @@
       suffix++;
     }
     res.module_key = finalKey;
+
+    // 4b. Auto-extract real embedded logo image from inside the HTML system!
+    res.logo_data_url = extractEmbeddedLogoClient(txt);
 
     // 5. Auto-detect internal student/admin/theme capabilities & admin elements to hide for students
     res.checks.hasStudent = txt.indexOf('id="studentPanelView"') !== -1;
@@ -1075,10 +1175,14 @@
     var mobItems = [];
     var modsLbl = (state.appearance && state.appearance.sidebar_modules_label) || 'سامانه‌ها';
 
-    function pushSb(id, icon, label, fullTitle, fn) {
+    function pushSb(id, icon, label, fullTitle, fn, logoUrl) {
       var isAct = (state.activeSection === id);
+      var hasLg = isValidLogoDataUrl(logoUrl);
+      var icoHtml = hasLg
+        ? '<span class="nav-ico has-logo"><img src="' + escHtml(logoUrl) + '" alt=""></span>'
+        : '<span class="nav-ico">' + escHtml(icon) + '</span>';
       sbHtml += '<button type="button" class="nav-item' + (isAct ? ' active' : '') + '" onclick="Portal.closeMobileDrawer();' + fn + '" title="' + escHtml(fullTitle || label) + '">' +
-        '<span class="nav-ico">' + escHtml(icon) + '</span><span class="nav-txt">' + escHtml(label) + '</span></button>';
+        icoHtml + '<span class="nav-txt">' + escHtml(label) + '</span></button>';
     }
 
     if (state.user.role === 'admin') {
@@ -1096,7 +1200,7 @@
         sbHtml += '<div class="sb-section-lbl">' + escHtml(modsLbl) + '</div>';
         for (var a = 0; a < adminMods.length; a++) {
           var am = adminMods[a];
-          pushSb('adm_mod_' + am.module_key, am.icon || '📦', shortModuleTitle(am.title, false), am.title, "Portal.openModule('" + escHtml(am.module_key) + "', true)");
+          pushSb('adm_mod_' + am.module_key, am.icon || '📦', shortModuleTitle(am.title, false), am.title, "Portal.openModule('" + escHtml(am.module_key) + "', true)", am.logo_data_url);
         }
       }
 
@@ -1113,18 +1217,18 @@
       sbHtml += '<div class="sb-section-lbl">' + escHtml(modsLbl) + '</div>';
       for (var m = 0; m < activeMods.length; m++) {
         var mod = activeMods[m];
-        pushSb('mod_' + mod.module_key, mod.icon || '📦', shortModuleTitle(mod.title, false), mod.title, "Portal.openModule('" + escHtml(mod.module_key) + "', false)");
+        pushSb('mod_' + mod.module_key, mod.icon || '📦', shortModuleTitle(mod.title, false), mod.title, "Portal.openModule('" + escHtml(mod.module_key) + "', false)", mod.logo_data_url);
       }
 
       if (activeMods.length <= 4) {
         for (var k = 0; k < activeMods.length; k++) {
           var sm = activeMods[k];
-          mobItems.push({ id: 'mod_' + sm.module_key, icon: sm.icon || '📦', label: shortModuleTitle(sm.title, true), fn: "Portal.openModule('" + escHtml(sm.module_key) + "', false)" });
+          mobItems.push({ id: 'mod_' + sm.module_key, icon: sm.icon || '📦', logo: sm.logo_data_url || '', label: shortModuleTitle(sm.title, true), fn: "Portal.openModule('" + escHtml(sm.module_key) + "', false)" });
         }
       } else {
         for (var k2 = 0; k2 < 3; k2++) {
           var sm2 = activeMods[k2];
-          mobItems.push({ id: 'mod_' + sm2.module_key, icon: sm2.icon || '📦', label: shortModuleTitle(sm2.title, true), fn: "Portal.openModule('" + escHtml(sm2.module_key) + "', false)" });
+          mobItems.push({ id: 'mod_' + sm2.module_key, icon: sm2.icon || '📦', logo: sm2.logo_data_url || '', label: shortModuleTitle(sm2.title, true), fn: "Portal.openModule('" + escHtml(sm2.module_key) + "', false)" });
         }
         mobItems.push({ id: '__drawer__', icon: '🧩', label: 'همه', fn: "Portal.toggleMobileDrawer()" });
       }
@@ -1140,7 +1244,7 @@
       var act = (state.activeSection === it.id);
       var clickCode = (it.id === '__drawer__') ? it.fn : ('Portal.closeMobileDrawer();' + it.fn);
       mobHtml += '<button type="button" class="mob-btn' + (act ? ' active' : '') + '" onclick="' + clickCode + '">' +
-        '<span class="mob-ico">' + escHtml(it.icon) + '</span>' +
+        (isValidLogoDataUrl(it.logo) ? '<span class="mob-ico has-logo"><img src="' + escHtml(it.logo) + '" alt=""></span>' : '<span class="mob-ico">' + escHtml(it.icon) + '</span>') +
         '<span class="mob-lbl">' + escHtml(it.label) + '</span>' +
       '</button>';
     }
@@ -1164,7 +1268,7 @@
       var th = escHtml(m.color_theme || 'indigo');
       html += '<div class="mod-card mod-strip-' + th + '">' +
         '<div class="mod-card-top">' +
-          '<div class="mod-icon-box theme-' + th + '">' + escHtml(m.icon || '📦') + '</div>' +
+          '<div class="mod-icon-box' + (isValidLogoDataUrl(m.logo_data_url) ? ' has-logo' : '') + ' theme-' + th + '">' + renderModuleGraphicHtml(m) + '</div>' +
           '<div style="min-width:0;flex:1">' +
             '<div class="mod-title">' + escHtml(m.title) + '</div>' +
             '<div class="mod-desc">' + escHtml(m.subtitle || 'برای ورود به این سامانه کلیک کنید.') + '</div>' +
@@ -1798,8 +1902,9 @@
       $('mainViewport').classList.add('iframe-mode');
       $('secModuleHost').classList.remove('hidden');
 
-      var mTitle = mod ? ((mod.icon || '📦') + ' ' + shortModuleTitle(mod.title, false)) : moduleKey;
-      $('iframeTitle').textContent = asAdmin ? ('مدیریت: ' + mTitle) : mTitle;
+      var mName = mod ? shortModuleTitle(mod.title, false) : moduleKey;
+      var mGfx = mod ? renderModuleMiniHtml(mod) : '📦';
+      $('iframeTitle').innerHTML = '<span style="display:inline-flex;align-items:center;gap:6px">' + mGfx + '<span>' + escHtml(asAdmin ? ('مدیریت: ' + mName) : mName) + '</span></span>';
       $('iframeSyncBadge').className = 'pill pill-indigo hide-xs';
       $('iframeSyncBadge').textContent = '⏳ بارگذاری...';
       renderNav();
@@ -2178,7 +2283,7 @@
           var cnt = counts[m.module_key] || 0;
           launchHtml += '<div class="mod-card mod-strip-' + th + '">' +
             '<div class="mod-card-top">' +
-              '<div class="mod-icon-box theme-' + th + '">' + escHtml(m.icon || '📦') + '</div>' +
+              '<div class="mod-icon-box' + (isValidLogoDataUrl(m.logo_data_url) ? ' has-logo' : '') + ' theme-' + th + '">' + renderModuleGraphicHtml(m) + '</div>' +
               '<div style="min-width:0;flex:1">' +
                 '<div class="mod-title">' + escHtml(m.title) + '</div>' +
                 '<div class="mod-desc">نسخه <b>' + escHtml(m.version) + '</b> • ' + toFa(cnt) + ' پرونده</div>' +
@@ -2513,7 +2618,7 @@
       for (var i = 0; i < state.modules.length; i++) {
         var m = state.modules[i];
         var chk = stu ? (allowed[m.module_key] !== false) : true;
-        mHtml += '<label class="mod-access-chip"><input type="checkbox" class="sm-mod-chk" data-mkey="' + escHtml(m.module_key) + '"' + (chk ? ' checked' : '') + '><span>' + escHtml(m.icon || '📦') + ' ' + escHtml(shortModuleTitle(m.title, false)) + '</span></label>';
+        mHtml += '<label class="mod-access-chip"><input type="checkbox" class="sm-mod-chk" data-mkey="' + escHtml(m.module_key) + '"' + (chk ? ' checked' : '') + '><span style="display:inline-flex;align-items:center;gap:5px">' + renderModuleMiniHtml(m) + '<span>' + escHtml(shortModuleTitle(m.title, false)) + '</span></span></label>';
       }
       box.innerHTML = mHtml || '<span style="color:var(--muted)">هیچ سامانه‌ای ثبت نشده است.</span>';
 
@@ -2645,7 +2750,7 @@
 
           html += '<div class="mod-card mod-strip-' + th + '">' +
             '<div class="mod-card-top">' +
-              '<div class="mod-icon-box theme-' + th + '">' + escHtml(m.icon || '📦') + '</div>' +
+              '<div class="mod-icon-box' + (isValidLogoDataUrl(m.logo_data_url) ? ' has-logo' : '') + ' theme-' + th + '">' + renderModuleGraphicHtml(m) + '</div>' +
               '<div style="flex:1;min-width:0">' +
                 '<div class="mod-title">' + escHtml(m.title) + '</div>' +
                 '<div class="mod-desc" style="margin-bottom:5px">' + escHtml(m.subtitle || '—') + '</div>' +
@@ -2698,6 +2803,47 @@
       });
     },
 
+    refreshModuleLogoThumb: function (which) {
+      var isNew = (which === 'new');
+      var thumb = $(isNew ? 'newModLogoThumb' : 'emLogoThumb');
+      var clrBtn = $(isNew ? 'btnClearNewModLogo' : 'btnClearEmLogo');
+      var iconInp = $(isNew ? 'newModIcon' : 'em_icon');
+      var logoUrl = isNew ? state.draftNewModLogo : state.draftEditModLogo;
+      if (!thumb) return;
+      if (isValidLogoDataUrl(logoUrl)) {
+        thumb.innerHTML = '<img src="' + escHtml(logoUrl) + '" alt="لوگو">';
+        if (clrBtn) clrBtn.classList.remove('hidden');
+      } else {
+        thumb.textContent = (iconInp && iconInp.value.trim()) ? iconInp.value.trim() : '📦';
+        if (clrBtn) clrBtn.classList.add('hidden');
+      }
+    },
+
+    handleModuleCustomLogoUpload: function (ev, which) {
+      var file = ev.target && ev.target.files && ev.target.files[0];
+      if (!file) return;
+      var reader = new FileReader();
+      reader.onload = function (e) {
+        compressModuleLogoDataUrl(String(e.target.result || ''), function (outUrl) {
+          if (which === 'new') state.draftNewModLogo = outUrl;
+          else state.draftEditModLogo = outUrl;
+          Portal.refreshModuleLogoThumb(which);
+        });
+      };
+      reader.readAsDataURL(file);
+    },
+
+    clearModuleCustomLogo: function (which) {
+      if (which === 'new') {
+        state.draftNewModLogo = '';
+        if ($('newModLogoFile')) $('newModLogoFile').value = '';
+      } else {
+        state.draftEditModLogo = '';
+        if ($('emLogoFile')) $('emLogoFile').value = '';
+      }
+      Portal.refreshModuleLogoThumb(which);
+    },
+
     openModuleEditModal: function (mk) {
       var mod = findModule(mk);
       if (!mod) return;
@@ -2718,6 +2864,9 @@
       $('em_file').value = '';
       $('em_vaultPass').value = '';
       $('em_notes').value = '';
+      if ($('emLogoFile')) $('emLogoFile').value = '';
+      state.draftEditModLogo = isValidLogoDataUrl(mod.logo_data_url) ? mod.logo_data_url : '';
+      Portal.refreshModuleLogoThumb('edit');
       $('moduleEditModal').classList.remove('hidden');
       setTimeout(function () { $('em_title').focus(); }, 60);
     },
@@ -2736,6 +2885,7 @@
         title: $('em_title').value.trim(),
         subtitle: $('em_subtitle').value.trim(),
         icon: $('em_icon').value.trim() || '📦',
+        logo_data_url: state.draftEditModLogo || '',
         color_theme: $('em_color').value,
         sort_order: Number($('em_order').value || 10),
         version: $('em_version').value.trim(),
@@ -2821,6 +2971,15 @@
         $('newModVer').value = meta.version;
         $('newModIcon').value = meta.icon;
         $('newModColor').value = meta.color_theme;
+        state.draftNewModLogo = '';
+        if (meta.logo_data_url) {
+          compressModuleLogoDataUrl(meta.logo_data_url, function (optLogo) {
+            state.draftNewModLogo = optLogo;
+            Portal.refreshModuleLogoThumb('new');
+          });
+        } else {
+          Portal.refreshModuleLogoThumb('new');
+        }
         $('newModOrder').value = String((state.modules ? state.modules.length : 0) + 1);
         $('newModHasAdm').checked = !!meta.has_admin_view;
         $('fm_hide').value = meta.hide_for_student.join(', ');
@@ -2831,6 +2990,7 @@
           if (meta.checks.hasStudent) badges.push('پنل دانش‌آموز ✓');
           if (meta.checks.hasAdmin) badges.push('پنل مدیریت ✓');
           if (meta.checks.hasTheme) badges.push('هماهنگ با تم روز/شب ✓');
+          if (meta.logo_data_url) badges.push('لوگوی اختصاصی استخراج شد ✓');
           box.className = 'smart-file-meta ok';
           box.innerHTML = '✅ <b>فایل سالم است و تمام مشخصات خودکار پر شد</b> (پیش از تأیید می‌توانید هر فیلد را ویرایش کنید)<br><span style="opacity:0.9">' + escHtml(badges.join(' • ')) + '</span>';
         }
@@ -2858,7 +3018,17 @@
         }
         var verEl = $(verInputId);
         if (verEl && meta.version) verEl.value = meta.version;
-        setInlineStatus(statusElId, 'ok', 'فایل بررسی و تأیید شد (نسخه ' + meta.version + ' — ' + toFa(meta.checks.sizeKb) + ' KB)');
+        if (meta.logo_data_url) {
+          compressModuleLogoDataUrl(meta.logo_data_url, function (optLogo) {
+            if (verInputId === 'em_version') {
+              state.draftEditModLogo = optLogo;
+              Portal.refreshModuleLogoThumb('edit');
+            } else {
+              state.draftUpModLogo = optLogo;
+            }
+          });
+        }
+        setInlineStatus(statusElId, 'ok', 'فایل تأیید شد (نسخه ' + meta.version + ' — ' + toFa(meta.checks.sizeKb) + ' KB' + (meta.logo_data_url ? ' • لوگو شناسایی شد' : '') + ')');
       };
       reader.readAsText(file, 'UTF-8');
     },
@@ -2901,6 +3071,7 @@
         title: $('newModTitle').value.trim(),
         subtitle: $('newModSub').value.trim(),
         icon: $('newModIcon').value.trim() || '📦',
+        logo_data_url: state.draftNewModLogo || '',
         color_theme: $('newModColor').value,
         sort_order: Number($('newModOrder').value || 10),
         version: $('newModVer').value.trim(),
@@ -2923,7 +3094,7 @@
           }
           var okMsg = res.message || 'سامانه با موفقیت متصل شد.';
           $('newModKey').value = ''; $('newModTitle').value = ''; $('newModSub').value = '';
-          $('newModVer').value = ''; $('newModVaultPass').value = ''; $('newModFile').value = ''; if ($('newModAutoInspectBox')) $('newModAutoInspectBox').classList.add('hidden');
+          $('newModVer').value = ''; $('newModVaultPass').value = ''; $('newModFile').value = ''; if ($('newModAutoInspectBox')) $('newModAutoInspectBox').classList.add('hidden'); state.draftNewModLogo = ''; if ($('newModLogoFile')) $('newModLogoFile').value = ''; Portal.refreshModuleLogoThumb('new');
           setInlineStatus('newModInlineStatus', 'ok', okMsg);
           showAlert('modAlert', okMsg, 'ok');
           Portal.loadAdminModules();
@@ -2974,6 +3145,7 @@
             module_key: $('upModKey').value,
             version: $('upModVer').value.trim(),
             notes: $('upModNotes').value.trim(),
+            logo_data_url: state.draftUpModLogo || '',
             vault_password: toEn($('upVaultPass').value).trim()
           }, filePart));
         }).then(function (res) {
@@ -2985,7 +3157,7 @@
             return;
           }
           var okMsg = (res.message || 'بروزرسانی انجام شد.') + (res.version ? (' (' + res.version + ')') : '');
-          $('upVaultPass').value = ''; fi.value = '';
+          $('upVaultPass').value = ''; fi.value = ''; state.draftUpModLogo = '';
           setInlineStatus('upModInlineStatus', 'ok', okMsg);
           showAlert('modAlert', okMsg, 'ok');
           Portal.loadAdminModules();

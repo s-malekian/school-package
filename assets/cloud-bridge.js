@@ -110,7 +110,7 @@
   window.addEventListener('beforeunload', function () { if (autoSaveEnabled) pushToParent(false); });
 
   var sdk = {
-    hubVersion: ctx.hub_version || '8.7.0',
+    hubVersion: ctx.hub_version || '8.8.0',
     moduleKey: ctx.module_key,
     moduleVersion: ctx.module_version,
     context: ctx,

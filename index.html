@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
   <link id="dynamicFontCss" rel="stylesheet" href="">
-  <link rel="stylesheet" href="assets/portal.css?v=8.7">
+  <link rel="stylesheet" href="assets/portal.css?v=8.8">
   <style id="hubRuntimeCustomCss"></style>
 </head>
 <body class="mode-light auto-compact-mobile density-normal fields-normal radius-rounded">
@@ -543,13 +543,16 @@
                 <div class="field"><label>عنوان فارسی سامانه <span class="req">*</span></label><input type="text" id="newModTitle" required placeholder="با انتخاب فایل خودکار پر می‌شود (قابل ویرایش)"></div>
                 <div class="field"><label>شناسه انگلیسی (تولید خودکار — قابل ویرایش)</label><input type="text" id="newModKey" dir="ltr" placeholder="با انتخاب فایل خودکار پر می‌شود"></div>
                 <div class="field">
-                  <label>آیکون و رنگ</label>
-                  <div style="display:flex;gap:6px">
-                    <input type="text" id="newModIcon" value="📝" class="icon-pick-input">
+                  <label>لوگوی سامانه و رنگ کارت</label>
+                  <div class="mod-logo-picker-row">
+                    <div id="newModLogoThumb" class="mod-logo-thumb" onclick="document.getElementById('newModLogoFile').click()" title="کلیک برای تغییر لوگوی سامانه">📝</div>
+                    <input type="file" id="newModLogoFile" accept="image/*" class="hidden" onchange="Portal.handleModuleCustomLogoUpload(event, 'new')">
+                    <input type="text" id="newModIcon" value="📝" class="icon-pick-input" oninput="Portal.refreshModuleLogoThumb('new')" title="آیکون جایگزین (در صورت نبود لوگو)">
                     <select id="newModColor" style="flex:1">
                       <option value="indigo">نیلی</option><option value="emerald">زمردی</option><option value="sky">آبی</option>
                       <option value="amber">کهربایی</option><option value="purple">بنفش</option><option value="rose">رز</option>
                     </select>
+                    <button type="button" id="btnClearNewModLogo" class="btn btn-soft btn-sm hidden" onclick="Portal.clearModuleCustomLogo('new')" title="حذف لوگو">✕</button>
                   </div>
                 </div>
               </div>
@@ -893,13 +896,16 @@
           <div class="field"><label>عنوان فارسی سامانه <span class="req">*</span></label><input type="text" id="em_title" required placeholder="عنوان فارسی..."></div>
           <div class="field"><label>شناسه سیستمی (ثابت)</label><input type="text" id="em_keyView" dir="ltr" disabled style="opacity:0.75;cursor:not-allowed"></div>
           <div class="field">
-            <label>آیکون و رنگ کارت</label>
-            <div style="display:flex;gap:6px">
-              <input type="text" id="em_icon" value="📦" class="icon-pick-input">
+            <label>لوگوی سامانه و رنگ کارت</label>
+            <div class="mod-logo-picker-row">
+              <div id="emLogoThumb" class="mod-logo-thumb" onclick="document.getElementById('emLogoFile').click()" title="کلیک برای آپلود لوگوی دلخواه">📦</div>
+              <input type="file" id="emLogoFile" accept="image/*" class="hidden" onchange="Portal.handleModuleCustomLogoUpload(event, 'edit')">
+              <input type="text" id="em_icon" value="📦" class="icon-pick-input" oninput="Portal.refreshModuleLogoThumb('edit')" title="آیکون جایگزین">
               <select id="em_color" style="flex:1">
                 <option value="indigo">نیلی</option><option value="emerald">زمردی</option><option value="sky">آبی</option>
                 <option value="amber">کهربایی</option><option value="purple">بنفش</option><option value="rose">رز</option>
               </select>
+              <button type="button" id="btnClearEmLogo" class="btn btn-soft btn-sm hidden" onclick="Portal.clearModuleCustomLogo('edit')" title="حذف لوگو">✕</button>
             </div>
           </div>
         </div>
@@ -983,8 +989,8 @@
     </div>
   </div>
 
-  <script src="config.js?v=8.7"></script>
-  <script src="assets/security-shield.js?v=8.7"></script>
-  <script src="assets/portal.js?v=8.7"></script>
+  <script src="config.js?v=8.8"></script>
+  <script src="assets/security-shield.js?v=8.8"></script>
+  <script src="assets/portal.js?v=8.8"></script>
 </body>
 </html>
