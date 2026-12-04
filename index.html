@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
   <link id="dynamicFontCss" rel="stylesheet" href="">
-  <link rel="stylesheet" href="assets/portal.css?v=8.8">
+  <link rel="stylesheet" href="assets/portal.css?v=8.9">
   <style id="hubRuntimeCustomCss"></style>
 </head>
 <body class="mode-light auto-compact-mobile density-normal fields-normal radius-rounded">
@@ -236,10 +236,11 @@
             <div id="admModulesLaunchGrid" class="grid-3"></div>
           </div>
 
-          <div class="grid-3">
+          <div class="grid-2">
+            <div class="card"><h3 class="card-title">🏫 تفکیک بر اساس مدرسه</h3><div id="admSchoolDist" style="font-size:0.9em;line-height:1.95;margin-top:5px"></div></div>
             <div class="card"><h3 class="card-title">🛡️ وضعیت امنیتی</h3><div id="admSecuritySummary" style="font-size:0.9em;line-height:1.95;margin-top:5px"></div></div>
-            <div class="card"><h3 class="card-title">📊 تفکیک پایه</h3><div id="admGradeDist" style="font-size:0.9em;line-height:1.95;margin-top:5px"></div></div>
-            <div class="card"><h3 class="card-title">📚 تفکیک رشته</h3><div id="admMajorDist" style="font-size:0.9em;line-height:1.95;margin-top:5px"></div></div>
+            <div class="card"><h3 class="card-title">📊 تفکیک بر اساس پایه</h3><div id="admGradeDist" style="font-size:0.9em;line-height:1.95;margin-top:5px"></div></div>
+            <div class="card"><h3 class="card-title">📚 تفکیک بر اساس رشته</h3><div id="admMajorDist" style="font-size:0.9em;line-height:1.95;margin-top:5px"></div></div>
           </div>
         </section>
 
@@ -261,9 +262,12 @@
             </div>
 
             <div class="students-toolbar">
-              <!-- Filters including Dynamic Module Filter -->
-              <div class="st-toolbar-top-5">
-                <input type="text" id="admSearchStu" class="filter-input st-search-box" oninput="Portal.onStudentFilterChange()" placeholder="🔍 جستجو نام، کد ملی، موبایل...">
+              <!-- Filters including Dynamic School & Module Filters -->
+              <div class="st-toolbar-top-6">
+                <input type="text" id="admSearchStu" class="filter-input st-search-box" oninput="Portal.onStudentFilterChange()" placeholder="🔍 جستجو نام، کد ملی، مدرسه، موبایل...">
+                <select id="admFilterSchool" class="filter-input" onchange="Portal.onStudentFilterChange()">
+                  <option value="">همه مدارس</option>
+                </select>
                 <select id="admFilterGrade" class="filter-input" onchange="Portal.onStudentFilterChange()">
                   <option value="">همه پایه‌ها</option>
                   <option value="پایه دهم">دهم</option><option value="پایه یازدهم">یازدهم</option><option value="پایه دوازدهم">دوازدهم</option><option value="سایر">سایر</option>
@@ -309,7 +313,7 @@
                   <tr>
                     <th>دانش‌آموز</th>
                     <th>کد ملی و ورود/خروج</th>
-                    <th>پایه / رشته</th>
+                    <th>مدرسه / پایه / رشته</th>
                     <th>تماس و سکونت</th>
                     <th>دسترسی سامانه‌ها</th>
                     <th>وضعیت</th>
@@ -529,9 +533,9 @@
                     <input type="file" id="newModFile" accept=".html,.htm,.smvault" onchange="Portal.handleNewModFileSelected(event)">
                   </div>
                   <div class="field">
-                    <label>رمز گاوصندوق (یا کد مدیریت) <span class="req">*</span></label>
+                    <label>رمز اختصاصی گاوصندوق <span class="req">*</span></label>
                     <div class="pw-wrap">
-                      <input type="password" id="newModVaultPass" required placeholder="رمز گاوصندوق یا کد مدیریت...">
+                      <input type="password" id="newModVaultPass" required placeholder="رمز اختصاصی گاوصندوق...">
                       <button type="button" class="pw-eye" onclick="Portal.toggleFieldEye('newModVaultPass', this)" title="نمایش/مخفی">👁️</button>
                     </div>
                   </div>
@@ -585,9 +589,9 @@
                 <div class="field"><label>سامانه مقصد</label><select id="upModKey" required></select></div>
                 <div class="field"><label>شماره نسخه</label><input type="text" id="upModVer" placeholder="v41.6 یا v34.2"></div>
                 <div class="field">
-                  <label>رمز گاوصندوق (یا کد مدیریت) <span class="req">*</span></label>
+                  <label>رمز اختصاصی گاوصندوق <span class="req">*</span></label>
                   <div class="pw-wrap">
-                    <input type="password" id="upVaultPass" required placeholder="رمز گاوصندوق یا کد مدیریت...">
+                    <input type="password" id="upVaultPass" required placeholder="رمز اختصاصی گاوصندوق...">
                     <button type="button" class="pw-eye" onclick="Portal.toggleFieldEye('upVaultPass', this)" title="نمایش/مخفی">👁️</button>
                   </div>
                 </div>
@@ -650,7 +654,7 @@
                   <label style="display:flex;align-items:center;gap:7px;font-size:0.88em;font-weight:800;margin-bottom:9px;color:var(--amber);cursor:pointer">
                     <input type="checkbox" id="hpMaint"> 🛠️ حالت تعمیر و نگهداری (قفل موقت ورود دانش‌آموز)
                   </label>
-                  <div class="field" style="margin-bottom:9px"><label>رمز گاوصندوق (یا کد مدیریت) <span class="req">*</span></label><div class="pw-wrap"><input type="password" id="hpVaultPass" required placeholder="رمز گاوصندوق یا کد مدیریت..."><button type="button" class="pw-eye" onclick="Portal.toggleFieldEye('hpVaultPass', this)">👁️</button></div></div>
+                  <div class="field" style="margin-bottom:9px"><label>رمز اختصاصی گاوصندوق <span class="req">*</span></label><div class="pw-wrap"><input type="password" id="hpVaultPass" required placeholder="رمز اختصاصی گاوصندوق..."><button type="button" class="pw-eye" onclick="Portal.toggleFieldEye('hpVaultPass', this)">👁️</button></div></div>
                   <div class="inline-action-row"><button type="submit" id="btnHubPatchSubmit" class="btn btn-emerald btn-sm" style="width:100%">⚡ اعمال فوری</button><span id="hpInlineStatus" class="inline-status hidden"></span></div>
                 </form>
               </div>
@@ -658,7 +662,7 @@
               <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:13px">
                 <h3 class="card-title">💾 بکاپ و بازیابی ابری (.smbak)</h3>
                 <p class="card-sub">تمامی پرونده‌ها، آمار ورود/خروج، دسترسی‌ها، پوسته و سامانه‌ها رمزنگاری و ذخیره می‌شوند.</p>
-                <div class="field" style="margin-bottom:9px"><label>رمز گاوصندوق (یا کد مدیریت) <span class="req">*</span></label><div class="pw-wrap"><input type="password" id="bakVaultPass" placeholder="رمز گاوصندوق یا کد مدیریت..."><button type="button" class="pw-eye" onclick="Portal.toggleFieldEye('bakVaultPass', this)">👁️</button></div></div>
+                <div class="field" style="margin-bottom:9px"><label>رمز اختصاصی گاوصندوق <span class="req">*</span></label><div class="pw-wrap"><input type="password" id="bakVaultPass" placeholder="رمز اختصاصی گاوصندوق..."><button type="button" class="pw-eye" onclick="Portal.toggleFieldEye('bakVaultPass', this)">👁️</button></div></div>
                 <button type="button" class="btn btn-primary btn-sm" style="width:100%;margin-bottom:12px" onclick="Portal.exportEncryptedBackup()">⬇️ دانلود بکاپ کامل از فضای ابری</button>
                 <div class="field" style="margin-bottom:8px"><label>فایل پشتیبان (.smbak)</label><input type="file" id="bakRestoreFile" accept=".smbak"></div>
                 <div class="inline-action-row"><button type="button" class="btn btn-amber btn-sm" style="width:100%" onclick="Portal.restoreEncryptedBackup()">⬆️ بازیابی دیتابیس ابری</button><span id="bakInlineStatus" class="inline-status hidden"></span></div>
@@ -838,7 +842,14 @@
           <div class="field"><label>نام</label><input type="text" id="sm_firstName" placeholder="علی"></div>
           <div class="field"><label>نام خانوادگی</label><input type="text" id="sm_lastName" placeholder="رضایی"></div>
           <div class="field"><label>نام پدر</label><input type="text" id="sm_fatherName" placeholder="محمد"></div>
-          <div class="field"><label>تاریخ تولد</label><input type="text" id="sm_birthDate" placeholder="۱۳۸۸/۰۵/۱۵"></div>
+          <div class="field date-field-wrap">
+            <label>تاریخ تولد (شمسی)</label>
+            <div class="date-input-row">
+              <input type="text" id="sm_birthDate" dir="ltr" placeholder="۱۳۸۸/۰۵/۱۵" autocomplete="off">
+              <button type="button" class="date-cal-btn" id="btnBirthCalToggle" onclick="Portal.toggleJalaliPicker(event)" title="انتخاب از تقویم شمسی">📅</button>
+            </div>
+            <div id="jalaliPickerPop" class="jpicker-pop hidden" onclick="event.stopPropagation()"></div>
+          </div>
           <div class="field"><label>تماس دانش‌آموز</label><input type="tel" id="sm_studentMobile" dir="ltr" placeholder="09123456789"></div>
           <div class="field"><label>تماس ولی</label><input type="tel" id="sm_parentMobile" dir="ltr" placeholder="09120000000"></div>
           <div class="field">
@@ -855,7 +866,7 @@
               <option value="ریاضی فیزیک">ریاضی فیزیک</option><option value="علوم تجربی">علوم تجربی</option><option value="علوم انسانی">علوم انسانی</option><option value="سایر">سایر</option>
             </select>
           </div>
-          <div class="field"><label>کلاس / شعبه</label><input type="text" id="sm_className" placeholder="۱۰۱"></div>
+          <div class="field"><label>نام مدرسه</label><input type="text" id="sm_schoolName" list="sm_schoolsList" placeholder="مثلاً: دبیرستان شهید بهشتی"><datalist id="sm_schoolsList"></datalist></div>
         </div>
 
         <div class="grid-3" style="margin-bottom:9px">
@@ -934,9 +945,9 @@
           <div class="grid-2" style="margin-bottom:8px">
             <div class="field"><label>فایل اوپن‌سورس (.html) یا بسته (.smvault)</label><input type="file" id="em_file" accept=".html,.htm,.smvault" onchange="Portal.handleUpdateModFileSelected(event, 'em_version', 'emInlineStatus')"></div>
             <div class="field">
-              <label>رمز گاوصندوق / کد مدیریت (فقط در صورت انتخاب فایل)</label>
+              <label>رمز اختصاصی گاوصندوق (فقط در صورت انتخاب فایل)</label>
               <div class="pw-wrap">
-                <input type="password" id="em_vaultPass" placeholder="فقط برای آپلود فایل جدید...">
+                <input type="password" id="em_vaultPass" placeholder="رمز اختصاصی گاوصندوق (برای فایل جدید)...">
                 <button type="button" class="pw-eye" onclick="Portal.toggleFieldEye('em_vaultPass', this)">👁️</button>
               </div>
             </div>
@@ -989,8 +1000,8 @@
     </div>
   </div>
 
-  <script src="config.js?v=8.8"></script>
-  <script src="assets/security-shield.js?v=8.8"></script>
-  <script src="assets/portal.js?v=8.8"></script>
+  <script src="config.js?v=8.9"></script>
+  <script src="assets/security-shield.js?v=8.9"></script>
+  <script src="assets/portal.js?v=8.9"></script>
 </body>
 </html>

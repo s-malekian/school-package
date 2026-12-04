@@ -1,9 +1,9 @@
 (function () {
   'use strict';
 
-  var HUB_FRONTEND_VERSION = '8.8.0';
+  var HUB_FRONTEND_VERSION = '8.9.0';
   var SESSION_KEY = 'sm_gh_vault_session_v4';
-  var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v8_8';
+  var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v8_9';
 
   var FONT_CDN_MAP = {
     Vazirmatn: '',
@@ -109,6 +109,8 @@
     adminStudentsLoaded: false,
     stuPage: 1,
     stuPageSize: 20,
+    jpYear: 1388,
+    jpMonth: 1,
     adminAuditLogs: [],
     auditShowLimit: 25,
     adminOverviewLoaded: false,
@@ -136,6 +138,117 @@
     }
     return out;
   }
+
+  var JALALI_MONTH_NAMES = ['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
+  var JALALI_WEEK_SHORT  = ['ش','ی','د','س','چ','پ','ج'];
+
+  function isJalaliLeapYear(jy) {
+    var breaks = [-61, 9, 38, 199, 426, 686, 756, 818, 1111, 1181, 1210, 1635, 2060, 2097, 2192, 2262, 2324, 2394, 2456, 3178];
+    var bl = breaks.length, jp = breaks[0], jump = 0, leapJ = -14;
+    for (var i = 1; i < bl; i++) {
+      var jm = breaks[i];
+      jump = jm - jp;
+      if (jy < jm) break;
+      leapJ += Math.floor(jump / 33) * 8 + Math.floor((jump % 33) / 4);
+      jp = jm;
+    }
+    var n = jy - jp;
+    if (jump - n < 6) n = n - jump + Math.floor((jump + 4) / 33) * 33;
+    var leap = (((n + 1) % 33) - 1) % 4;
+    if (leap === -1) leap = 4;
+    return leap === 0;
+  }
+
+  function jalaliMonthLength(jy, jm) {
+    if (jm <= 6) return 31;
+    if (jm <= 11) return 30;
+    return isJalaliLeapYear(jy) ? 30 : 29;
+  }
+
+  function jalaliToGregorian(jy, jm, jd) {
+    var gy = (jy <= 979) ? 621 : 1600;
+    jy -= (jy <= 979) ? 0 : 979;
+    var days = (365 * jy) + (Math.floor(jy / 33) * 8) + Math.floor(((jy % 33) + 3) / 4) + 78 + jd + ((jm < 7) ? ((jm - 1) * 31) : (((jm - 7) * 30) + 186));
+    gy += 400 * Math.floor(days / 146097);
+    days %= 146097;
+    if (days > 36524) {
+      gy += 100 * Math.floor(--days / 36524);
+      days %= 36524;
+      if (days >= 365) days++;
+    }
+    gy += 4 * Math.floor(days / 1461);
+    days %= 1461;
+    gy += Math.floor((days - 1) / 365);
+    if (days > 365) days = (days - 1) % 365;
+    var gd = days + 1;
+    var salA = [0, 31, ((gy % 4 === 0 && gy % 100 !== 0) || (gy % 400 === 0)) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    var gm = 1;
+    for (gm = 1; gm <= 12; gm++) {
+      if (gd <= salA[gm]) break;
+      gd -= salA[gm];
+    }
+    return [gy, gm, gd];
+  }
+
+  function jalaliFirstWeekday(jy, jm) {
+    var g = jalaliToGregorian(jy, jm, 1);
+    var dt = new Date(Date.UTC(g[0], g[1] - 1, g[2]));
+    // Convert JS Sunday=0..Saturday=6 -> Persian Saturday=0..Friday=6
+    return (dt.getUTCDay() + 1) % 7;
+  }
+
+  function parseJalaliStr(str) {
+    var clean = toEn(String(str || '')).trim();
+    var m = clean.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/);
+    if (!m) return null;
+    var y = Number(m[1]), mo = Number(m[2]), d = Number(m[3]);
+    if (y < 1300 || y > 1450 || mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    return { y: y, m: mo, d: d };
+  }
+
+  function renderJalaliPickerBody() {
+    var pop = $('jalaliPickerPop');
+    if (!pop) return;
+    var y = state.jpYear || 1388;
+    var mo = state.jpMonth || 1;
+    var sel = parseJalaliStr($('sm_birthDate') ? $('sm_birthDate').value : '');
+
+    var mOpts = '';
+    for (var mi = 1; mi <= 12; mi++) {
+      mOpts += '<option value="' + mi + '"' + (mi === mo ? ' selected' : '') + '>' + JALALI_MONTH_NAMES[mi - 1] + '</option>';
+    }
+    var yOpts = '';
+    for (var yi = 1405; yi >= 1350; yi--) {
+      yOpts += '<option value="' + yi + '"' + (yi === y ? ' selected' : '') + '>' + toFa(yi) + '</option>';
+    }
+
+    var wkHtml = '';
+    for (var w = 0; w < 7; w++) wkHtml += '<span>' + JALALI_WEEK_SHORT[w] + '</span>';
+
+    var firstW = jalaliFirstWeekday(y, mo);
+    var daysCnt = jalaliMonthLength(y, mo);
+    var dHtml = '';
+    for (var b = 0; b < firstW; b++) dHtml += '<span class="jpicker-day is-empty"></span>';
+    for (var d = 1; d <= daysCnt; d++) {
+      var isSel = sel && sel.y === y && sel.m === mo && sel.d === d;
+      dHtml += '<button type="button" class="jpicker-day' + (isSel ? ' is-sel' : '') + '" onclick="Portal.pickJalaliDate(' + y + ',' + mo + ',' + d + ')">' + toFa(d) + '</button>';
+    }
+
+    pop.innerHTML =
+      '<div class="jpicker-hdr">' +
+        '<button type="button" class="jpicker-nav" onclick="Portal.stepJalaliMonth(-1)" title="ماه قبل">›</button>' +
+        '<select class="jpicker-sel" onchange="Portal.setJalaliMonth(this.value)">' + mOpts + '</select>' +
+        '<select class="jpicker-sel" onchange="Portal.setJalaliYear(this.value)">' + yOpts + '</select>' +
+        '<button type="button" class="jpicker-nav" onclick="Portal.stepJalaliMonth(1)" title="ماه بعد">‹</button>' +
+      '</div>' +
+      '<div class="jpicker-wk">' + wkHtml + '</div>' +
+      '<div class="jpicker-days">' + dHtml + '</div>' +
+      '<div class="jpicker-ftr">' +
+        '<button type="button" class="btn btn-soft btn-sm" onclick="Portal.clearBirthDate()">پاک کردن</button>' +
+        '<button type="button" class="btn btn-primary btn-sm" onclick="Portal.closeJalaliPicker()">بستن</button>' +
+      '</div>';
+  }
+
 
   function shortModuleTitle(title, forBottomBar) {
     var t = String(title || '').trim();
@@ -1163,6 +1276,42 @@
     }
   }
 
+  function syncDynamicSchoolOptions() {
+    var schoolsMap = {};
+    var schools = [];
+    for (var i = 0; i < state.adminStudents.length; i++) {
+      var sc = String(state.adminStudents[i].schoolName || '').trim();
+      if (sc && !schoolsMap[sc]) {
+        schoolsMap[sc] = true;
+        schools.push(sc);
+      }
+    }
+    schools.sort();
+
+    var fSel = $('admFilterSchool');
+    if (fSel) {
+      var prev = fSel.value;
+      var html = '<option value="">همه مدارس</option>';
+      for (var j = 0; j < schools.length; j++) {
+        html += '<option value="' + escHtml(schools[j]) + '">🏫 ' + escHtml(schools[j]) + '</option>';
+      }
+      html += '<option value="__empty__">بدون نام مدرسه</option>';
+      fSel.innerHTML = html;
+      fSel.value = prev;
+      if (fSel.selectedIndex === -1) fSel.selectedIndex = 0;
+    }
+
+    var dl = $('sm_schoolsList');
+    if (dl) {
+      var dHtml = '';
+      for (var k = 0; k < schools.length; k++) {
+        dHtml += '<option value="' + escHtml(schools[k]) + '">';
+      }
+      dl.innerHTML = dHtml;
+    }
+  }
+
+
   // =================================================================
   // NAVIGATION (RIGHT SIDEBAR + EQUAL-GRID BOTTOM BAR)
   // =================================================================
@@ -1486,6 +1635,7 @@
       if ($('printPreviewModal') && !$('printPreviewModal').classList.contains('hidden')) { Portal.closePrintModal(); return; }
       if ($('moduleEditModal') && !$('moduleEditModal').classList.contains('hidden')) { Portal.closeModuleEditModal(); return; }
       if ($('studentModal') && !$('studentModal').classList.contains('hidden')) { Portal.closeStudentModal(); return; }
+      if ($('jalaliPickerPop') && !$('jalaliPickerPop').classList.contains('hidden')) { Portal.closeJalaliPicker(); return; }
       if ($('pwaModal') && !$('pwaModal').classList.contains('hidden')) { Portal.closePwaModal(); return; }
       Portal.closeMobileDrawer();
     }
@@ -1497,12 +1647,15 @@
   function getFilteredStudents() {
     var q = ($('admSearchStu') ? $('admSearchStu').value : '').trim().toLowerCase();
     var qEn = toEn(q);
+    var scF = $('admFilterSchool') ? $('admFilterSchool').value : '';
     var g = $('admFilterGrade') ? $('admFilterGrade').value : '';
     var maj = $('admFilterMajor') ? $('admFilterMajor').value : '';
     var st = $('admFilterStatus') ? $('admFilterStatus').value : '';
     var mf = $('admFilterModule') ? $('admFilterModule').value : '';
 
     return state.adminStudents.filter(function (s) {
+      if (scF === '__empty__' && (s.schoolName || '').trim() !== '') return false;
+      if (scF && scF !== '__empty__' && (s.schoolName || '') !== scF) return false;
       if (g && s.grade !== g) return false;
       if (maj && s.major !== maj) return false;
       if (st === 'active' && !s.is_active) return false;
@@ -1521,7 +1674,7 @@
         var hay = (
           (s.firstName || '') + ' ' + (s.lastName || '') + ' ' + (s.fatherName || '') + ' ' +
           (s.nationalId || '') + ' ' + (s.studentMobile || '') + ' ' + (s.parentMobile || '') + ' ' +
-          (s.address || '') + ' ' + (s.className || '') + ' ' + (s.notes || '')
+          (s.address || '') + ' ' + (s.schoolName || '') + ' ' + (s.notes || '')
         ).toLowerCase();
         if (hay.indexOf(q) === -1 && hay.indexOf(qEn) === -1) return false;
       }
@@ -1540,38 +1693,90 @@
   }
 
   function buildExcelExportHtml(rows, titleText) {
+    var appName = (state.appearance && state.appearance.app_name) || 'پلتفرم جامع هوشمند';
     var trs = '';
     for (var i = 0; i < rows.length; i++) {
       var s = rows[i];
-      var bg = (i % 2 === 1) ? '#f8fafc' : '#ffffff';
-      trs += '<tr style="background:' + bg + '">' +
-        '<td>' + toFa(i + 1) + '</td>' +
-        '<td style="font-weight:bold;mso-number-format:\'\\@\'">' + escHtml(toFa(s.nationalId || '—')) + '</td>' +
-        '<td>' + escHtml(s.firstName || '—') + '</td>' +
-        '<td>' + escHtml(s.lastName || '—') + '</td>' +
+      var rowBg = (i % 2 === 1) ? '#f4f7fb' : '#ffffff';
+      var nidBg = (i % 2 === 1) ? '#e8edff' : '#f3f5ff';
+      var statusBg = s.is_active ? '#dcfce7' : '#ffe4e6';
+      var statusFg = s.is_active ? '#166534' : '#9f1239';
+      var ioInBg = (i % 2 === 1) ? '#ecfdf5' : '#f0fdf4';
+      var ioOutBg = (i % 2 === 1) ? '#fffbeb' : '#fefce8';
+
+      trs += '<tr style="height:28pt;background:' + rowBg + '">' +
+        '<td style="text-align:center;font-weight:bold;color:#334155;background:' + ((i % 2 === 1) ? '#e2e8f0' : '#f1f5f9') + '">' + toFa(i + 1) + '</td>' +
+        '<td style="text-align:center;font-weight:bold;color:#1e1b4b;background:' + nidBg + ';mso-number-format:\'\\@\'">' + escHtml(toFa(s.nationalId || '—')) + '</td>' +
+        '<td style="font-weight:bold;color:#0f172a">' + escHtml(s.firstName || '—') + '</td>' +
+        '<td style="font-weight:bold;color:#0f172a">' + escHtml(s.lastName || '—') + '</td>' +
         '<td>' + escHtml(s.fatherName || '—') + '</td>' +
-        '<td>' + escHtml(toFa(s.birthDate || '—')) + '</td>' +
-        '<td>' + escHtml(s.grade || '—') + '</td>' +
-        '<td>' + escHtml(s.major || '—') + '</td>' +
-        '<td>' + escHtml(toFa(s.className || '—')) + '</td>' +
-        '<td style="mso-number-format:\'\\@\'">' + escHtml(toFa(s.studentMobile || '—')) + '</td>' +
-        '<td style="mso-number-format:\'\\@\'">' + escHtml(toFa(s.parentMobile || '—')) + '</td>' +
+        '<td style="text-align:center;mso-number-format:\'\\@\'">' + escHtml(toFa(s.birthDate || '—')) + '</td>' +
+        '<td style="font-weight:bold;color:#065f46">' + escHtml(s.schoolName || '—') + '</td>' +
+        '<td style="text-align:center">' + escHtml(s.grade || '—') + '</td>' +
+        '<td style="text-align:center">' + escHtml(s.major || '—') + '</td>' +
+        '<td style="text-align:center;font-weight:bold;mso-number-format:\'\\@\'">' + escHtml(toFa(s.gpa || '—')) + '</td>' +
+        '<td style="text-align:center;mso-number-format:\'\\@\'">' + escHtml(toFa(s.studentMobile || '—')) + '</td>' +
+        '<td style="text-align:center;mso-number-format:\'\\@\'">' + escHtml(toFa(s.parentMobile || '—')) + '</td>' +
         '<td>' + escHtml(s.address || '—') + '</td>' +
-        '<td>' + escHtml(toFa(s.gpa || '—')) + '</td>' +
-        '<td>' + escHtml(formatAllowedModulesText(s)) + '</td>' +
-        '<td>' + (s.is_active ? 'فعال' : 'مسدود') + '</td>' +
-        '<td>' + toFa(s.login_count || 0) + '</td>' +
-        '<td>' + escHtml(s.last_login_at || '—') + '</td>' +
-        '<td>' + toFa(s.logout_count || 0) + '</td>' +
-        '<td>' + escHtml(s.last_logout_at || '—') + '</td>' +
+        '<td style="color:#4c1d95;font-weight:bold">' + escHtml(formatAllowedModulesText(s)) + '</td>' +
+        '<td style="text-align:center;font-weight:bold;background:' + statusBg + ';color:' + statusFg + '">' + (s.is_active ? 'فعال' : 'مسدود') + '</td>' +
+        '<td style="text-align:center;font-size:10.5pt;background:' + ioInBg + ';color:#065f46;mso-number-format:\'\\@\'">' + escHtml(s.first_login_at || '—') + '</td>' +
+        '<td style="text-align:center;font-size:10.5pt;background:' + ioInBg + ';color:#0f172a;mso-number-format:\'\\@\'">' + escHtml(s.last_login_at || '—') + '</td>' +
+        '<td style="text-align:center;font-size:10.5pt;background:' + ioOutBg + ';color:#92400e;mso-number-format:\'\\@\'">' + escHtml(s.last_logout_at || '—') + '</td>' +
+        '<td style="text-align:center;font-weight:bold;color:#047857;background:' + ioInBg + '">' + toFa(s.login_count || 0) + '</td>' +
+        '<td style="text-align:center;font-weight:bold;color:#b45309;background:' + ioOutBg + '">' + toFa(s.logout_count || 0) + '</td>' +
         '<td>' + escHtml(s.notes || '—') + '</td>' +
       '</tr>';
     }
+
     return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" lang="fa" dir="rtl"><head><meta charset="UTF-8">' +
-      '<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Students</x:Name><x:WorksheetOptions><x:DisplayRightToLeft/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->' +
+      '<!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>گزارش دانش‌آموزان</x:Name><x:WorksheetOptions><x:DisplayRightToLeft/><x:FreezePanes/><x:FrozenNoSplit/><x:SplitHorizontal>4</x:SplitHorizontal><x:TopRowBottomPane>4</x:TopRowBottomPane></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->' +
       '<title>' + escHtml(titleText) + '</title>' +
-      '<style>html,body{color-scheme:light;background:#ffffff;color:#0f172a;font-family:Tahoma,Arial,sans-serif;direction:rtl}table{border-collapse:collapse;width:100%}th,td{border:1px solid #cbd5e1;padding:6px;text-align:right;font-size:11pt;color:#0f172a}th{background:#1e1b4b;color:#ffffff;font-weight:bold}</style></head><body>' +
-      '<table><thead><tr><th>ردیف</th><th>کد ملی</th><th>نام</th><th>نام خانوادگی</th><th>نام پدر</th><th>تاریخ تولد</th><th>پایه</th><th>رشته</th><th>کلاس</th><th>تماس دانش‌آموز</th><th>تماس ولی</th><th>محل سکونت</th><th>معدل</th><th>سامانه‌های مجاز</th><th>وضعیت</th><th>تعداد ورود</th><th>آخرین ورود</th><th>تعداد خروج</th><th>آخرین خروج</th><th>یادداشت</th></tr></thead><tbody>' + trs + '</tbody></table></body></html>';
+      '<style>' +
+        'html,body{color-scheme:light;background:#ffffff;color:#0f172a;direction:rtl;font-family:"B Nazanin","Vazirmatn","IRANSans","Segoe UI",Tahoma,sans-serif;mso-font-charset:178}' +
+        'table{border-collapse:collapse;width:100%}' +
+        'th,td{font-family:"B Nazanin","Vazirmatn","IRANSans","Segoe UI",Tahoma,sans-serif;mso-font-charset:178;border:1pt solid #94a3b8;padding:6px 8px;text-align:right;vertical-align:middle;font-size:12pt;color:#0f172a;white-space:normal}' +
+        '.title-cell{background:#1e1b4b;color:#ffffff;font-size:16pt;font-weight:bold;text-align:center;border:1.5pt solid #1e1b4b}' +
+        '.meta-cell{background:#eef2ff;color:#312e81;font-size:11.5pt;font-weight:bold;text-align:center;border:1pt solid #c7d2fe}' +
+        '.grp-id{background:#312e81;color:#ffffff;font-size:12.5pt;font-weight:bold;text-align:center;border:1pt solid #1e1b4b}' +
+        '.grp-edu{background:#065f46;color:#ffffff;font-size:12.5pt;font-weight:bold;text-align:center;border:1pt solid #064e3b}' +
+        '.grp-cnt{background:#0369a1;color:#ffffff;font-size:12.5pt;font-weight:bold;text-align:center;border:1pt solid #0c4a6e}' +
+        '.grp-acc{background:#6d28d9;color:#ffffff;font-size:12.5pt;font-weight:bold;text-align:center;border:1pt solid #4c1d95}' +
+        '.grp-io{background:#92400e;color:#ffffff;font-size:12.5pt;font-weight:bold;text-align:center;border:1pt solid #78350f}' +
+        '.sub-id{background:#e0e7ff;color:#1e1b4b;font-weight:bold;text-align:center;font-size:11.5pt;border-bottom:2pt solid #312e81}' +
+        '.sub-edu{background:#d1fae5;color:#064e3b;font-weight:bold;text-align:center;font-size:11.5pt;border-bottom:2pt solid #065f46}' +
+        '.sub-cnt{background:#e0f2fe;color:#0c4a6e;font-weight:bold;text-align:center;font-size:11.5pt;border-bottom:2pt solid #0369a1}' +
+        '.sub-acc{background:#ede9fe;color:#4c1d95;font-weight:bold;text-align:center;font-size:11.5pt;border-bottom:2pt solid #6d28d9}' +
+        '.sub-io{background:#fef3c7;color:#78350f;font-weight:bold;text-align:center;font-size:11.5pt;border-bottom:2pt solid #92400e}' +
+      '</style></head><body>' +
+      '<table>' +
+        '<colgroup>' +
+          '<col style="width:48px"><col style="width:115px"><col style="width:105px"><col style="width:135px"><col style="width:95px"><col style="width:105px">' +
+          '<col style="width:165px"><col style="width:95px"><col style="width:115px"><col style="width:72px">' +
+          '<col style="width:118px"><col style="width:118px"><col style="width:190px">' +
+          '<col style="width:165px"><col style="width:78px">' +
+          '<col style="width:148px"><col style="width:148px"><col style="width:148px"><col style="width:72px"><col style="width:72px"><col style="width:185px">' +
+        '</colgroup>' +
+        '<thead>' +
+          '<tr style="height:36pt"><th colspan="21" class="title-cell">' + escHtml(titleText) + ' — ' + escHtml(appName) + '</th></tr>' +
+          '<tr style="height:24pt"><th colspan="21" class="meta-cell">تعداد کل پرونده‌ها: ' + toFa(rows.length) + ' نفر  |  تاریخ تهیه گزارش: ' + escHtml(state.todayIran || '') + '</th></tr>' +
+          '<tr style="height:28pt">' +
+            '<th colspan="6" class="grp-id">مشخصات هویتی و کد ورود</th>' +
+            '<th colspan="4" class="grp-edu">اطلاعات مدرسه و تحصیلی</th>' +
+            '<th colspan="3" class="grp-cnt">اطلاعات تماس و نشانی</th>' +
+            '<th colspan="2" class="grp-acc">دسترسی و وضعیت</th>' +
+            '<th colspan="6" class="grp-io">آمار ورود و خروج و یادداشت</th>' +
+          '</tr>' +
+          '<tr style="height:28pt">' +
+            '<th class="sub-id">ردیف</th><th class="sub-id">کد ملی (ورود)</th><th class="sub-id">نام</th><th class="sub-id">نام خانوادگی</th><th class="sub-id">نام پدر</th><th class="sub-id">تاریخ تولد</th>' +
+            '<th class="sub-edu">نام مدرسه</th><th class="sub-edu">پایه</th><th class="sub-edu">رشته</th><th class="sub-edu">معدل</th>' +
+            '<th class="sub-cnt">تماس دانش‌آموز</th><th class="sub-cnt">تماس ولی</th><th class="sub-cnt">محل سکونت</th>' +
+            '<th class="sub-acc">سامانه‌های مجاز</th><th class="sub-acc">وضعیت</th>' +
+            '<th class="sub-io">اولین ورود</th><th class="sub-io">آخرین ورود</th><th class="sub-io">آخرین خروج</th><th class="sub-io">تعداد ورود</th><th class="sub-io">تعداد خروج</th><th class="sub-io">یادداشت</th>' +
+          '</tr>' +
+        '</thead>' +
+        '<tbody>' + trs + '</tbody>' +
+      '</table></body></html>';
   }
 
   function buildPrintAndWordListHtml(rows, titleText) {
@@ -1586,9 +1791,11 @@
       if (s.gpa) birthGpa.push('معدل: ' + toFa(s.gpa));
 
       var eduLines = [];
-      if (s.grade) eduLines.push(s.grade);
-      if (s.major) eduLines.push(s.major);
-      if (s.className) eduLines.push('کلاس ' + toFa(s.className));
+      if (s.schoolName) eduLines.push('🏫 ' + s.schoolName);
+      var gm = [];
+      if (s.grade) gm.push(s.grade);
+      if (s.major) gm.push(s.major);
+      if (gm.length) eduLines.push(gm.join(' / '));
 
       var phones = [];
       if (s.studentMobile) phones.push('خودش: ' + toFa(s.studentMobile));
@@ -1598,17 +1805,20 @@
       if (s.address) locNotes.push(s.address);
       if (s.notes) locNotes.push('یادداشت: ' + s.notes);
 
-      var ioLine = 'ورود: ' + toFa(s.login_count || 0) + ' (' + (s.last_login_at || '—') + ')<br>خروج: ' + toFa(s.logout_count || 0) + ' (' + (s.last_logout_at || '—') + ')';
+      var ioLine =
+        'اولین ورود: ' + escHtml(s.first_login_at || '—') +
+        '<br>آخرین ورود (' + toFa(s.login_count || 0) + '): ' + escHtml(s.last_login_at || '—') +
+        '<br>آخرین خروج (' + toFa(s.logout_count || 0) + '): ' + escHtml(s.last_logout_at || '—');
 
       var bg = (i % 2 === 1) ? '#f8fafc' : '#ffffff';
       trs += '<tr style="background:' + bg + '">' +
         '<td style="text-align:center;font-weight:bold">' + toFa(i + 1) + '</td>' +
         '<td><div style="font-weight:bold;color:#0f172a">' + escHtml(fullName) + '</div>' + (father ? ('<div style="font-size:10px;color:#475569">' + escHtml(father) + '</div>') : '') + '</td>' +
         '<td style="text-align:center;direction:ltr;font-weight:bold;color:#1e1b4b;mso-number-format:\'\\@\'">' + escHtml(toFa(s.nationalId || '—')) + '<div style="direction:rtl;font-size:9.5px;color:' + (s.is_active ? '#059669' : '#be123c') + ';margin-top:2px">' + (s.is_active ? 'فعال' : 'مسدود') + '</div></td>' +
-        '<td>' + escHtml(eduLines.join(' / ') || '—') + (birthGpa.length ? ('<div style="font-size:10px;color:#475569;margin-top:2px">' + escHtml(birthGpa.join(' • ')) + '</div>') : '') + '</td>' +
+        '<td>' + (eduLines.length ? eduLines.map(escHtml).join('<br>') : '—') + (birthGpa.length ? ('<div style="font-size:10px;color:#475569;margin-top:2px">' + escHtml(birthGpa.join(' • ')) + '</div>') : '') + '</td>' +
         '<td style="font-size:10px;line-height:1.55">' + (phones.length ? phones.map(escHtml).join('<br>') : '—') + (locNotes.length ? ('<div style="color:#475569;margin-top:2px">' + locNotes.map(escHtml).join(' | ') + '</div>') : '') + '</td>' +
         '<td style="font-size:10px;line-height:1.55">' + escHtml(formatAllowedModulesText(s)) + '</td>' +
-        '<td style="font-size:9.5px;line-height:1.55;color:#334155">' + ioLine + '</td>' +
+        '<td style="font-size:9.3px;line-height:1.55;color:#334155">' + ioLine + '</td>' +
       '</tr>';
     }
 
@@ -1620,8 +1830,8 @@
         '@page { size: A4 landscape; margin: 10mm; }' +
         'html, body { color-scheme: light !important; background: #ffffff !important; color: #0f172a !important; }' +
         '* { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }' +
-        'body { font-family: "Vazirmatn", Tahoma, Arial, sans-serif; direction: rtl; margin: 0; padding: 12px; font-size: 11px; }' +
-        '@media screen and (max-width: 640px) { body { padding: 8px; font-size: 10px; } .Section1 { overflow-x: auto; } table { min-width: 680px; } }' +
+        'body { font-family: "Vazirmatn", "B Nazanin", Tahoma, Arial, sans-serif; direction: rtl; margin: 0; padding: 12px; font-size: 11px; }' +
+        '@media screen and (max-width: 640px) { body { padding: 8px; font-size: 10px; } .Section1 { overflow-x: auto; } table { min-width: 720px; } }' +
         '.doc-hdr { border-bottom: 2px solid #1e1b4b; padding-bottom: 7px; margin-bottom: 10px; text-align: center; }' +
         '.doc-hdr h1 { margin: 0 0 3px; font-size: 14.5px; color: #1e1b4b; }' +
         '.doc-meta { font-size: 10px; color: #475569; }' +
@@ -1634,8 +1844,8 @@
       '<div class="doc-hdr"><h1>' + escHtml(titleText) + ' — ' + escHtml(appName) + '</h1>' +
       '<div class="doc-meta">تعداد کل: ' + toFa(rows.length) + ' نفر • تاریخ تهیه گزارش: ' + escHtml(state.todayIran || '') + '</div></div>' +
       '<table>' +
-        '<colgroup><col style="width:4%"><col style="width:14%"><col style="width:11%"><col style="width:15%"><col style="width:22%"><col style="width:16%"><col style="width:18%"></colgroup>' +
-        '<thead><tr><th>ردیف</th><th>نام و نام خانوادگی</th><th>کد ملی و وضعیت</th><th>پایه / رشته / تولد</th><th>تماس، سکونت و یادداشت</th><th>سامانه‌های مجاز</th><th>آمار ورود و خروج</th></tr></thead>' +
+        '<colgroup><col style="width:4%"><col style="width:13%"><col style="width:11%"><col style="width:16%"><col style="width:20%"><col style="width:14%"><col style="width:22%"></colgroup>' +
+        '<thead><tr><th>ردیف</th><th>نام و نام خانوادگی</th><th>کد ملی و وضعیت</th><th>مدرسه / پایه / رشته</th><th>تماس، سکونت و یادداشت</th><th>سامانه‌های مجاز</th><th>اولین و آخرین ورود / خروج</th></tr></thead>' +
         '<tbody>' + trs + '</tbody>' +
       '</table></div></body></html>';
   }
@@ -1646,11 +1856,11 @@
     var rows = [
       ['کد ملی (کد ورود)', toFa(s.nationalId || '—'), 'وضعیت کد ورود', s.is_active ? 'فعال' : 'مسدود'],
       ['نام و نام خانوادگی', fullName, 'نام پدر', s.fatherName || '—'],
-      ['تاریخ تولد', toFa(s.birthDate || '—'), 'معدل / وضعیت', toFa(s.gpa || '—')],
-      ['پایه تحصیلی', s.grade || '—', 'رشته / کلاس', ((s.major || '—') + (s.className ? (' • کلاس ' + toFa(s.className)) : ''))],
+      ['تاریخ تولد (شمسی)', toFa(s.birthDate || '—'), 'نام مدرسه', s.schoolName || '—'],
+      ['پایه / رشته', ((s.grade || '—') + (s.major ? (' • ' + s.major) : '')), 'معدل / وضعیت', toFa(s.gpa || '—')],
       ['تماس دانش‌آموز', toFa(s.studentMobile || '—'), 'تماس ولی', toFa(s.parentMobile || '—')],
-      ['تعداد ورود', toFa(s.login_count || 0) + ' بار', 'آخرین ورود', s.last_login_at || 'هنوز وارد نشده'],
-      ['تعداد خروج', toFa(s.logout_count || 0) + ' بار', 'آخرین خروج', s.last_logout_at || 'ثبت نشده']
+      ['اولین ورود', s.first_login_at || 'هنوز وارد نشده', 'آخرین ورود', s.last_login_at || 'هنوز وارد نشده'],
+      ['تعداد ورود / خروج', toFa(s.login_count || 0) + ' ورود / ' + toFa(s.logout_count || 0) + ' خروج', 'آخرین خروج', s.last_logout_at || 'ثبت نشده']
     ];
     var trs = '';
     for (var i = 0; i < rows.length; i++) {
@@ -1662,7 +1872,7 @@
 
     return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" lang="fa" dir="rtl"><head><meta charset="UTF-8"><title>پرونده ' + escHtml(fullName) + '</title>' +
       '<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet"/>' +
-      '<style>@page Section1{size:21.0cm 29.7cm;margin:1.5cm}div.Section1{page:Section1}@page{size:A4 portrait;margin:14mm}html,body{color-scheme:light!important;background:#ffffff!important;color:#0f172a!important}*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}body{font-family:"Vazirmatn",Tahoma,Arial,sans-serif;direction:rtl;margin:0;padding:14px;font-size:12.5px}.card-frame{max-width:720px;margin:0 auto;border:2px solid #1e1b4b;border-radius:12px;padding:18px;background:#ffffff}.hdr{background:#1e1b4b;color:#ffffff;padding:12px 16px;border-radius:8px;text-align:center;margin-bottom:14px}.hdr h1{margin:0 0 3px;font-size:16px;color:#ffffff}.hdr div{font-size:11.5px;opacity:.92;color:#e2e8f0}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #cbd5e1;padding:8px 9px;text-align:right;vertical-align:middle;word-wrap:break-word;line-height:1.7;color:#0f172a}th{background:#f1f5f9;color:#1e293b;font-weight:bold;font-size:11.5px}@media screen and (max-width:560px){body{padding:8px;font-size:11.5px}.card-frame{padding:10px}th,td{padding:6px 5px;font-size:11px}}</style></head><body><div class="Section1"><div class="card-frame">' +
+      '<style>@page Section1{size:21.0cm 29.7cm;margin:1.5cm}div.Section1{page:Section1}@page{size:A4 portrait;margin:14mm}html,body{color-scheme:light!important;background:#ffffff!important;color:#0f172a!important}*{box-sizing:border-box;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}body{font-family:"Vazirmatn","B Nazanin",Tahoma,Arial,sans-serif;direction:rtl;margin:0;padding:14px;font-size:12.5px}.card-frame{max-width:720px;margin:0 auto;border:2px solid #1e1b4b;border-radius:12px;padding:18px;background:#ffffff}.hdr{background:#1e1b4b;color:#ffffff;padding:12px 16px;border-radius:8px;text-align:center;margin-bottom:14px}.hdr h1{margin:0 0 3px;font-size:16px;color:#ffffff}.hdr div{font-size:11.5px;opacity:.92;color:#e2e8f0}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #cbd5e1;padding:8px 9px;text-align:right;vertical-align:middle;word-wrap:break-word;line-height:1.7;color:#0f172a}th{background:#f1f5f9;color:#1e293b;font-weight:bold;font-size:11.5px}@media screen and (max-width:560px){body{padding:8px;font-size:11.5px}.card-frame{padding:10px}th,td{padding:6px 5px;font-size:11px}}</style></head><body><div class="Section1"><div class="card-frame">' +
       '<div class="hdr"><h1>پرونده مشخصات دانش‌آموز</h1><div>' + escHtml(appName) + ' • ' + escHtml(state.todayIran || '') + '</div></div>' +
       '<table><tbody>' + trs + '</tbody></table></div></div></body></html>';
   }
@@ -2308,6 +2518,12 @@
           '<div>• قفل تک‌دستگاهی: ' + (state.securityPolicy.single_session_student ? '<span class="pill pill-green">فعال ✓</span>' : '<span class="pill pill-amber">غیرفعال</span>') + '</div>' +
           '<div>• قفل دامنه: ' + (sec.domain_lock ? '<span class="pill pill-green">فعال</span>' : '<span class="pill pill-amber">تنظیم در Secrets</span>') + ' • هشدارها: <b>' + toFa(alCnt) + '</b></div>';
 
+        var scHtml = '';
+        (res.by_school || []).forEach(function (r) {
+          scHtml += '<div style="display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--border)"><span>🏫 ' + escHtml(r.label) + '</span><b>' + toFa(r.cnt) + ' نفر</b></div>';
+        });
+        if ($('admSchoolDist')) $('admSchoolDist').innerHTML = scHtml || '<span style="color:var(--muted)">هنوز دانش‌آموزی ثبت نشده است.</span>';
+
         var gHtml = '';
         (res.by_grade || []).forEach(function (r) {
           gHtml += '<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border)"><span>' + escHtml(r.label) + '</span><b>' + toFa(r.cnt) + ' نفر</b></div>';
@@ -2344,6 +2560,7 @@
         state.adminStudents = res.students || [];
         state.adminStudentsLoaded = true;
         syncDynamicModuleSelectors();
+        syncDynamicSchoolOptions();
         if (!silent || state.activeSection === 'adm_students') {
           Portal.renderAdminStudents();
         }
@@ -2423,18 +2640,19 @@
 
         if (!isMobileLayout) {
           var ioHtml = '<div class="io-stat-line">' +
-            '<span class="io-badge-in" title="آخرین ورود: ' + escHtml(s.last_login_at || 'ثبت نشده') + '">ورود: ' + toFa(s.login_count || 0) + '</span>' +
-            '<span class="io-badge-out" title="آخرین خروج: ' + escHtml(s.last_logout_at || 'ثبت نشده') + '">خروج: ' + toFa(s.logout_count || 0) + '</span>' +
+            '<span class="io-badge-in" title="تعداد ورود">ورود: ' + toFa(s.login_count || 0) + '</span>' +
+            '<span class="io-badge-out" title="تعداد خروج">خروج: ' + toFa(s.logout_count || 0) + '</span>' +
           '</div>' +
-          '<div style="font-size:0.74em;color:var(--muted);margin-top:2px">' +
-            'آخرین ورود: ' + escHtml(s.last_login_at || '—') +
-            (s.last_logout_at ? ('<br>آخرین خروج: ' + escHtml(s.last_logout_at)) : '') +
+          '<div style="font-size:0.74em;color:var(--muted);margin-top:2px;line-height:1.55">' +
+            'اولین ورود: ' + escHtml(s.first_login_at || '—') +
+            '<br>آخرین ورود: ' + escHtml(s.last_login_at || '—') +
+            '<br>آخرین خروج: ' + escHtml(s.last_logout_at || '—') +
           '</div>';
 
           tbHtml += '<tr>' +
             '<td><b>' + escHtml(fullName) + '</b><div style="font-size:0.84em;color:var(--muted)">' + escHtml(fatherTxt + birthTxt || '—') + '</div></td>' +
             '<td><code dir="ltr">' + escHtml(toFa(s.nationalId)) + '</code>' + ioHtml + '</td>' +
-            '<td>' + escHtml(s.grade || '—') + '<div style="font-size:0.84em;color:var(--muted)">' + escHtml((s.major || '—') + (s.className ? (' • ' + toFa(s.className)) : '')) + '</div></td>' +
+            '<td>' + (s.schoolName ? ('<div class="school-chip">🏫 ' + escHtml(s.schoolName) + '</div>') : '') + '<div style="margin-top:2px">' + escHtml(s.grade || '—') + '</div><div style="font-size:0.84em;color:var(--muted)">' + escHtml(s.major || '—') + '</div></td>' +
             '<td style="font-size:0.86em"><div>📱 ' + escHtml(toFa(s.studentMobile || '—')) + (s.parentMobile ? (' | ولی: ' + escHtml(toFa(s.parentMobile))) : '') + '</div><div style="color:var(--muted)">📍 ' + escHtml(s.address || '—') + '</div></td>' +
             '<td>' + (modChips || '—') + '</td>' +
             '<td>' + (s.is_active ? '<span class="pill pill-green">فعال</span>' : '<span class="pill pill-rose">مسدود</span>') + '</td>' +
@@ -2454,11 +2672,13 @@
             '</div>' +
             '<div class="smc-grid">' +
               '<div class="smc-kv"><span class="smc-k">کد ملی (ورود)</span><span class="smc-v"><code dir="ltr">' + escHtml(toFa(s.nationalId)) + '</code></span></div>' +
+              '<div class="smc-kv"><span class="smc-k">نام مدرسه</span><span class="smc-v">' + escHtml(s.schoolName || '—') + '</span></div>' +
               '<div class="smc-kv"><span class="smc-k">پایه / رشته</span><span class="smc-v">' + escHtml((s.grade || '—') + (s.major ? (' • ' + s.major) : '')) + '</span></div>' +
-              '<div class="smc-kv"><span class="smc-k">ورود (' + toFa(s.login_count || 0) + ' بار)</span><span class="smc-v" style="font-size:0.86em">' + escHtml(s.last_login_at || '—') + '</span></div>' +
-              '<div class="smc-kv"><span class="smc-k">خروج (' + toFa(s.logout_count || 0) + ' بار)</span><span class="smc-v" style="font-size:0.86em">' + escHtml(s.last_logout_at || '—') + '</span></div>' +
+              '<div class="smc-kv"><span class="smc-k">تاریخ تولد</span><span class="smc-v">' + escHtml(toFa(s.birthDate) || '—') + '</span></div>' +
+              '<div class="smc-kv"><span class="smc-k">اولین ورود</span><span class="smc-v" style="font-size:0.84em">' + escHtml(s.first_login_at || '—') + '</span></div>' +
+              '<div class="smc-kv"><span class="smc-k">آخرین ورود (' + toFa(s.login_count || 0) + ')</span><span class="smc-v" style="font-size:0.84em">' + escHtml(s.last_login_at || '—') + '</span></div>' +
+              '<div class="smc-kv"><span class="smc-k">آخرین خروج (' + toFa(s.logout_count || 0) + ')</span><span class="smc-v" style="font-size:0.84em">' + escHtml(s.last_logout_at || '—') + '</span></div>' +
               '<div class="smc-kv"><span class="smc-k">تماس</span><span class="smc-v">' + escHtml(toFa(s.studentMobile || s.parentMobile || '—')) + '</span></div>' +
-              '<div class="smc-kv"><span class="smc-k">تولد / کلاس</span><span class="smc-v">' + escHtml((toFa(s.birthDate) || '—') + (s.className ? (' • ' + toFa(s.className)) : '')) + '</span></div>' +
             '</div>' +
             (s.address ? ('<div style="font-size:0.84em;color:var(--muted)">📍 ' + escHtml(s.address) + '</div>') : '') +
             '<div class="smc-mods">' + (modChips || '<span style="font-size:0.84em;color:var(--muted)">بدون سامانه</span>') + '</div>' +
@@ -2607,7 +2827,9 @@
       $('sm_parentMobile').value = stu ? (stu.parentMobile || '') : '';
       $('sm_grade').value = stu ? (stu.grade || '') : '';
       $('sm_major').value = stu ? (stu.major || '') : '';
-      $('sm_className').value = stu ? (stu.className || '') : '';
+      $('sm_schoolName').value = stu ? (stu.schoolName || '') : '';
+      Portal.closeJalaliPicker();
+      syncDynamicSchoolOptions();
       $('sm_address').value = stu ? (stu.address || '') : '';
       $('sm_gpa').value = stu ? (stu.gpa || '') : '';
       $('sm_notes').value = stu ? (stu.notes || '') : '';
@@ -2626,7 +2848,62 @@
       setTimeout(function () { $('sm_nationalId').focus(); }, 60);
     },
 
-    closeStudentModal: function () { $('studentModal').classList.add('hidden'); },
+    closeStudentModal: function () { Portal.closeJalaliPicker(); $('studentModal').classList.add('hidden'); },
+
+    toggleJalaliPicker: function (ev) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      var pop = $('jalaliPickerPop');
+      if (!pop) return;
+      if (!pop.classList.contains('hidden')) {
+        pop.classList.add('hidden');
+        return;
+      }
+      var parsed = parseJalaliStr($('sm_birthDate') ? $('sm_birthDate').value : '');
+      state.jpYear = parsed ? parsed.y : 1388;
+      state.jpMonth = parsed ? parsed.m : 1;
+      renderJalaliPickerBody();
+      pop.classList.remove('hidden');
+    },
+
+    closeJalaliPicker: function () {
+      var pop = $('jalaliPickerPop');
+      if (pop) pop.classList.add('hidden');
+    },
+
+    setJalaliMonth: function (m) {
+      state.jpMonth = Math.min(12, Math.max(1, Number(m || 1)));
+      renderJalaliPickerBody();
+    },
+
+    setJalaliYear: function (y) {
+      state.jpYear = Math.min(1405, Math.max(1350, Number(y || 1388)));
+      renderJalaliPickerBody();
+    },
+
+    stepJalaliMonth: function (delta) {
+      var m = (state.jpMonth || 1) + Number(delta || 0);
+      var y = state.jpYear || 1388;
+      if (m < 1) { m = 12; y--; }
+      else if (m > 12) { m = 1; y++; }
+      if (y < 1350) y = 1350;
+      if (y > 1405) y = 1405;
+      state.jpYear = y;
+      state.jpMonth = m;
+      renderJalaliPickerBody();
+    },
+
+    pickJalaliDate: function (y, m, d) {
+      var pad2 = function (n) { return n < 10 ? ('0' + n) : String(n); };
+      var formatted = toFa(String(y) + '/' + pad2(m) + '/' + pad2(d));
+      if ($('sm_birthDate')) $('sm_birthDate').value = formatted;
+      Portal.closeJalaliPicker();
+    },
+
+    clearBirthDate: function () {
+      if ($('sm_birthDate')) $('sm_birthDate').value = '';
+      Portal.closeJalaliPicker();
+    },
+
 
     saveStudentModal: function (ev) {
       ev.preventDefault();
@@ -2646,7 +2923,7 @@
         parentMobile: toEn($('sm_parentMobile').value.trim()),
         grade: $('sm_grade').value,
         major: $('sm_major').value,
-        className: $('sm_className').value.trim(),
+        schoolName: $('sm_schoolName').value.trim(),
         address: $('sm_address').value.trim(),
         gpa: $('sm_gpa').value.trim(),
         notes: $('sm_notes').value.trim(),
@@ -2921,7 +3198,7 @@
       var fi = $('em_file');
       if (fi.files && fi.files[0]) {
         if (!basePayload.vault_password) {
-          setInlineStatus('emInlineStatus', 'err', 'برای آپلود فایل جدید، رمز گاوصندوق یا کد مدیریت را وارد کنید.');
+          setInlineStatus('emInlineStatus', 'err', 'برای آپلود فایل جدید، رمز اختصاصی گاوصندوق را وارد کنید.');
           return;
         }
         var file = fi.files[0];
@@ -3039,7 +3316,7 @@
         return;
       }
       if (!confirm('⚠️ آیا از حذف کامل تمام سامانه‌های فعلی (' + toFa(state.modules.length) + ' سامانه) مطمئن هستید؟\n(دانش‌آموزان، کدهای ورود و تنظیمات پوسته حفظ می‌شوند.)')) return;
-      var vp = prompt('برای تأیید، رمز گاوصندوق (یا کد مدیریت) را وارد کنید:');
+      var vp = prompt('برای تأیید، رمز اختصاصی گاوصندوق را وارد کنید:');
       if (!vp) return;
       showAlert('modAlert', 'در حال حذف سامانه‌های قبلی...', 'info');
       vaultCall('admin_modules_clear_all', { vault_password: toEn(vp).trim() }).then(function (res) {
@@ -3052,7 +3329,7 @@
 
     deleteModule: function (mk, title) {
       if (!confirm('حذف کامل سامانه «' + title + '»؟')) return;
-      var vp = prompt('رمز گاوصندوق (یا کد مدیریت) را وارد کنید:');
+      var vp = prompt('رمز اختصاصی گاوصندوق را وارد کنید:');
       if (!vp) return;
       showAlert('modAlert', 'در حال حذف سامانه...', 'info');
       vaultCall('admin_module_delete', { module_key: mk, vault_password: toEn(vp).trim() }).then(function (res) {
@@ -3213,7 +3490,7 @@
 
     exportEncryptedBackup: function () {
       var vp = toEn($('bakVaultPass').value).trim();
-      if (!vp) { setInlineStatus('bakInlineStatus', 'err', 'رمز گاوصندوق یا کد مدیریت را وارد کنید.'); return; }
+      if (!vp) { setInlineStatus('bakInlineStatus', 'err', 'رمز اختصاصی گاوصندوق را وارد کنید.'); return; }
       setInlineStatus('bakInlineStatus', 'loading', 'در حال تهیه بکاپ کامل...');
       vaultCall('admin_vault_backup_export', { vault_password: vp }).then(function (res) {
         if (!res || !res.ok) { setInlineStatus('bakInlineStatus', 'err', (res && res.error) || 'خطای بکاپ'); return; }
@@ -3321,5 +3598,6 @@
     }
   };
 
+  document.addEventListener('click', function () { Portal.closeJalaliPicker(); });
   document.addEventListener('DOMContentLoaded', function () { bootstrap(0); });
 })();
