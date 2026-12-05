@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
   <link id="dynamicFontCss" rel="stylesheet" href="">
-  <link rel="stylesheet" href="assets/portal.css?v=9.1">
+  <link rel="stylesheet" href="assets/portal.css?v=9.3">
   <style id="hubRuntimeCustomCss"></style>
   <style id="hubVisualStylesTag"></style>
 </head>
@@ -794,20 +794,36 @@
         <section id="secAdmSettings" class="container hidden">
           <div class="grid-2">
             <div class="card">
-              <h3 class="card-title">🔑 تغییر کد ورود مدیریت و رمز گاوصندوق</h3>
-              <p class="card-sub">کد ورود فعلی خود را وارد کرده و کد جدید دلخواه را ثبت کنید.</p>
+              <h3 class="card-title">🔑 مدیریت کدها و رمز حفاظتی مادر</h3>
+              <p class="card-sub">کد ورود مدیریت، رمز گاوصندوق و <b>رمز حفاظتی مادر (سطح بالاتر و اضطراری)</b> را از اینجا تنظیم یا تغییر دهید.</p>
               <div id="passAlert" class="alert hidden"></div>
               <form onsubmit="Portal.changeAdminPassword(event)">
                 <div class="field" style="margin-bottom:9px">
                   <label>نوع کد / رمز</label>
-                  <select id="chgPassType">
+                  <select id="chgPassType" onchange="Portal.updatePassFormHints()">
                     <option value="admin_code">🔑 کد ورود اصلی مدیریت</option>
-                    <option value="vault">🛡️ رمز گاوصندوق (آپدیت/بکاپ)</option>
+                    <option value="vault">🛡️ رمز اختصاصی گاوصندوق (آپدیت/بکاپ)</option>
+                    <option value="master_protective">👑 رمز حفاظتی مادر (سطح بالا / اضطراری)</option>
                   </select>
                 </div>
-                <div class="field" style="margin-bottom:9px"><label>کد فعلی <span class="req">*</span></label><input type="password" id="chgPassCur" required placeholder="کد فعلی..."></div>
-                <div class="field" style="margin-bottom:11px"><label>کد جدید <span class="req">*</span></label><input type="password" id="chgPassNew" required placeholder="حداقل ۵ کاراکتر..."></div>
-                <div class="inline-action-row"><button type="submit" id="btnChgPassSubmit" class="btn btn-amber btn-sm" style="width:100%">ثبت کد جدید</button><span id="passInlineStatus" class="inline-status hidden"></span></div>
+                <div id="chgPassHintBox" class="ve-orig-box" style="margin-bottom:9px">
+                  برای تغییر کد ورود مدیریت، کد فعلی مدیریت یا «رمز حفاظتی مادر» را وارد کنید.
+                </div>
+                <div class="field" style="margin-bottom:9px">
+                  <label id="chgPassCurLbl">کد / رمز فعلی <span class="req">*</span></label>
+                  <div class="pw-wrap">
+                    <input type="password" id="chgPassCur" required placeholder="کد یا رمز فعلی...">
+                    <button type="button" class="pw-eye" onclick="Portal.toggleFieldEye('chgPassCur', this)" title="نمایش/مخفی">👁️</button>
+                  </div>
+                </div>
+                <div class="field" style="margin-bottom:11px">
+                  <label id="chgPassNewLbl">کد / رمز جدید <span class="req">*</span></label>
+                  <div class="pw-wrap">
+                    <input type="password" id="chgPassNew" required placeholder="حداقل ۵ کاراکتر...">
+                    <button type="button" class="pw-eye" onclick="Portal.toggleFieldEye('chgPassNew', this)" title="نمایش/مخفی">👁️</button>
+                  </div>
+                </div>
+                <div class="inline-action-row"><button type="submit" id="btnChgPassSubmit" class="btn btn-amber btn-sm" style="width:100%">ثبت کد / رمز جدید</button><span id="passInlineStatus" class="inline-status hidden"></span></div>
               </form>
             </div>
 
@@ -815,7 +831,8 @@
               <h3 class="card-title">⚙️ امنیت و شخصی‌سازی</h3>
               <div style="font-size:0.88em;color:var(--muted);background:var(--surface-2);border:1px solid var(--border);padding:10px;border-radius:10px;margin:8px 0 12px;line-height:1.8">
                 🔒 <b>قفل دامنه ضدکپی:</b> از طریق متغیر <code>ALLOWED_ORIGINS</code> در بخش Secrets پنل Supabase قابل فعال‌سازی است.<br>
-                🛡️ <b>کد ورود پیش‌فرض:</b> غیرفعال است؛ ورود فقط با کد اختصاصی ثبت‌شده شما انجام می‌شود.
+                🛡️ <b>کد ورود پیش‌فرض:</b> غیرفعال است؛ ورود فقط با کد اختصاصی ثبت‌شده شما انجام می‌شود.<br>
+                👑 <b>رمز حفاظتی مادر:</b> <span id="settingsMasterStatusBadge" class="pill pill-amber">در حال بررسی...</span>
               </div>
               <button type="button" class="btn btn-primary btn-sm" style="width:100%" onclick="Portal.showAdminTab('appearance')">🎨 باز کردن استودیوی پوسته ←</button>
             </div>
@@ -1231,8 +1248,8 @@
     </div>
   </div>
 
-  <script src="config.js?v=9.1"></script>
-  <script src="assets/security-shield.js?v=9.1"></script>
-  <script src="assets/portal.js?v=9.1"></script>
+  <script src="config.js?v=9.3"></script>
+  <script src="assets/security-shield.js?v=9.3"></script>
+  <script src="assets/portal.js?v=9.3"></script>
 </body>
 </html>

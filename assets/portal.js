@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var HUB_FRONTEND_VERSION = '9.1.0';
+  var HUB_FRONTEND_VERSION = '9.3.0';
   var SESSION_KEY = 'sm_gh_vault_session_v4';
   var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v9_1';
 
@@ -123,6 +123,7 @@
     veSelectedEl: null,
     veActiveTab: 'text',
     veUndoStack: [],
+    masterCodeConfigured: false,
     adminAuditLogs: [],
     auditShowLimit: 25,
     adminOverviewLoaded: false,
@@ -2033,8 +2034,13 @@
     $('sbUserName').textContent = state.user.display_name || state.user.username;
     var metaEl = $('sbUserMeta');
     if (isAdmin) {
-      metaEl.textContent = '';
-      metaEl.classList.add('hidden');
+      if (state.user.is_master) {
+        metaEl.textContent = '👑 ورود با رمز حفاظتی مادر';
+        metaEl.classList.remove('hidden');
+      } else {
+        metaEl.textContent = '';
+        metaEl.classList.add('hidden');
+      }
     } else {
       metaEl.textContent = toFa(state.user.nationalId || state.user.username) + (state.user.grade ? (' • ' + state.user.grade) : '');
       metaEl.classList.remove('hidden');
@@ -2786,6 +2792,7 @@
         Portal.loadSecurityAlerts();
       } else if (tab === 'settings') {
         $('secAdmSettings').classList.remove('hidden');
+        Portal.updatePassFormHints();
         Portal.loadAdminAudit();
       }
     },
@@ -3760,11 +3767,18 @@
           state.securityPolicy = extendObj(DEFAULT_SECURITY_POLICY, res.hub_security);
         }
         var sec = res.security || {};
+        state.masterCodeConfigured = !!sec.master_code_configured;
+        var mBadge = $('settingsMasterStatusBadge');
+        if (mBadge) {
+          mBadge.className = state.masterCodeConfigured ? 'pill pill-green' : 'pill pill-amber';
+          mBadge.textContent = state.masterCodeConfigured ? 'فعال و محافظت‌شده ✓' : 'تنظیم‌نشده (توصیه می‌شود ثبت کنید)';
+        }
+        Portal.updatePassFormHints();
         var alCnt = Number((res.kpis && res.kpis.security_alerts) || 0);
         $('admSecuritySummary').innerHTML =
           '<div>• رمزنگاری: <span class="pill pill-green">AES-256-GCM فعال</span></div>' +
+          '<div>• رمز حفاظتی مادر: ' + (state.masterCodeConfigured ? '<span class="pill pill-green">فعال ✓</span>' : '<span class="pill pill-amber">تنظیم‌نشده</span>') + '</div>' +
           '<div>• سپر ضدکپی دانش‌آموز: ' + (state.securityPolicy.block_right_click ? '<span class="pill pill-green">فعال ✓</span>' : '<span class="pill pill-amber">سفارشی</span>') + '</div>' +
-          '<div>• قفل تک‌دستگاهی: ' + (state.securityPolicy.single_session_student ? '<span class="pill pill-green">فعال ✓</span>' : '<span class="pill pill-amber">غیرفعال</span>') + '</div>' +
           '<div>• قفل دامنه: ' + (sec.domain_lock ? '<span class="pill pill-green">فعال</span>' : '<span class="pill pill-amber">تنظیم در Secrets</span>') + ' • هشدارها: <b>' + toFa(alCnt) + '</b></div>';
 
         var scHtml = '';
@@ -4743,7 +4757,7 @@
       setInlineStatus('bakInlineStatus', 'loading', 'در حال تهیه بکاپ کامل...');
       vaultCall('admin_vault_backup_export', { vault_password: vp }).then(function (res) {
         if (!res || !res.ok) { setInlineStatus('bakInlineStatus', 'err', (res && res.error) || 'خطای بکاپ'); return; }
-        downloadFile(res.filename || 'Samane_Hub_v9_1_Backup.smbak', res.content, 'application/octet-stream');
+        downloadFile(res.filename || 'Samane_Hub_v9_3_Backup.smbak', res.content, 'application/octet-stream');
         setInlineStatus('bakInlineStatus', 'ok', 'پشتیبان کامل با موفقیت دانلود شد.'); showAlert('hubUpdAlert', 'پشتیبان کامل با موفقیت دانلود شد.', 'ok');
       }).catch(function () { setInlineStatus('bakInlineStatus', 'err', 'خطا در ارتباط با سرور.'); });
     },
@@ -4764,6 +4778,42 @@
       reader.readAsText(fi.files[0], 'UTF-8');
     },
 
+    updatePassFormHints: function () {
+      var sel = $('chgPassType');
+      var box = $('chgPassHintBox');
+      var curLbl = $('chgPassCurLbl');
+      var newLbl = $('chgPassNewLbl');
+      var curInp = $('chgPassCur');
+      var newInp = $('chgPassNew');
+      if (!sel || !box) return;
+      var t = sel.value;
+      if (t === 'master_protective') {
+        if (state.masterCodeConfigured) {
+          box.innerHTML = '👑 <b>تغییر رمز حفاظتی مادر:</b> وارد کردن دقیق <b>رمز حفاظتی قبلی</b> الزامی است (کد مدیریت یا رمز گاوصندوق پذیرفته نمی‌شود).';
+          if (curLbl) curLbl.innerHTML = 'رمز حفاظتی مادر قبلی <span class="req">*</span>';
+          if (curInp) curInp.placeholder = 'رمز حفاظتی مادر قبلی...';
+        } else {
+          box.innerHTML = '👑 <b>اولین ثبت رمز حفاظتی مادر:</b> برای امنیت بالا، ابتدا <b>رمز فعلی گاوصندوق</b> را در کادر اول وارد کنید و رمز حفاظتی مادر جدید (حداقل ۸ کاراکتر) را بسازید.';
+          if (curLbl) curLbl.innerHTML = 'رمز فعلی گاوصندوق (برای تأیید اولیه) <span class="req">*</span>';
+          if (curInp) curInp.placeholder = 'رمز فعلی گاوصندوق...';
+        }
+        if (newLbl) newLbl.innerHTML = 'رمز حفاظتی مادر جدید (حداقل ۸ کاراکتر) <span class="req">*</span>';
+        if (newInp) newInp.placeholder = 'حداقل ۸ کاراکتر ترکیبی...';
+      } else if (t === 'vault') {
+        box.innerHTML = '🛡️ برای تغییر رمز گاوصندوق، <b>رمز فعلی گاوصندوق</b> یا <b>رمز حفاظتی مادر</b> را وارد کنید.';
+        if (curLbl) curLbl.innerHTML = 'رمز فعلی گاوصندوق (یا رمز حفاظتی مادر) <span class="req">*</span>';
+        if (curInp) curInp.placeholder = 'رمز فعلی گاوصندوق...';
+        if (newLbl) newLbl.innerHTML = 'رمز گاوصندوق جدید (حداقل ۶ کاراکتر) <span class="req">*</span>';
+        if (newInp) newInp.placeholder = 'حداقل ۶ کاراکتر...';
+      } else {
+        box.innerHTML = '🔑 برای تغییر کد ورود مدیریت، <b>کد فعلی مدیریت</b> یا <b>رمز حفاظتی مادر</b> را وارد کنید.';
+        if (curLbl) curLbl.innerHTML = 'کد فعلی مدیریت (یا رمز حفاظتی مادر) <span class="req">*</span>';
+        if (curInp) curInp.placeholder = 'کد فعلی مدیریت...';
+        if (newLbl) newLbl.innerHTML = 'کد ورود جدید مدیریت (حداقل ۵ کاراکتر) <span class="req">*</span>';
+        if (newInp) newInp.placeholder = 'حداقل ۵ کاراکتر...';
+      }
+    },
+
     changeAdminPassword: function (ev) {
       ev.preventDefault();
       var btn = $('btnChgPassSubmit');
@@ -4775,8 +4825,17 @@
         new_password: toEn($('chgPassNew').value).trim()
       }).then(function (res) {
         if (btn) btn.disabled = false;
-        var pm = (res && (res.message || res.error)) || 'خطا'; setInlineStatus('passInlineStatus', res && res.ok ? 'ok' : 'err', pm); showAlert('passAlert', pm, res && res.ok ? 'ok' : 'err');
-        if (res && res.ok) { $('chgPassCur').value = ''; $('chgPassNew').value = ''; }
+        var pm = (res && (res.message || res.error)) || 'خطا';
+        setInlineStatus('passInlineStatus', res && res.ok ? 'ok' : 'err', pm);
+        showAlert('passAlert', pm, res && res.ok ? 'ok' : 'err');
+        if (res && res.ok) {
+          $('chgPassCur').value = '';
+          $('chgPassNew').value = '';
+          if (res.master_code_configured) {
+            state.masterCodeConfigured = true;
+            Portal.loadAdminOverview();
+          }
+        }
       }).catch(function () {
         if (btn) btn.disabled = false;
         setInlineStatus('passInlineStatus', 'err', 'خطا در ارتباط با سرور.');
