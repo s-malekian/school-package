@@ -1,10 +1,11 @@
-var CACHE_NAME = 'samane-hub-v9.3-shell';
+var CACHE_NAME = 'samane-hub-v9.4-shell';
 var SHELL_ASSETS = [
   './',
   './index.html',
   './hub-version.json',
   './assets/portal.css',
   './assets/portal.js',
+  './assets/student-importer.js',
   './assets/security-shield.js',
   './assets/cloud-bridge.js',
   './assets/icon.svg',

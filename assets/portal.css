@@ -1,5 +1,5 @@
 /* =====================================================================
- * Samane Cloud Hub v9.3 — Harmonized Proportional Scaling, Mobile Header Fix & Full Light/Dark Audit — Zero-Horizontal-Scroll, Ultra-Compact Mobile
+ * Samane Cloud Hub v9.4 — Harmonized Proportional Scaling, Mobile Header Fix & Full Light/Dark Audit — Zero-Horizontal-Scroll, Ultra-Compact Mobile
  * + Razor-Thin Vertical Scrollbar + 100% Light & Dark Mode Verified
  * ===================================================================== */
 :root {
@@ -3039,4 +3039,58 @@ body.ve-mode-on .ve-user-hidden {
   #veInspectorDrawer {
     display: none !important;
   }
+}
+
+
+/* =====================================================================
+ * V9.4 SMART STUDENT FILE IMPORTER UI (EXCEL / WORD / PDF)
+ * ===================================================================== */
+.imp-quick-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 11px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--emerald-soft), var(--accent-soft));
+  border: 1.5px dashed rgba(16, 185, 129, 0.45);
+  margin-bottom: 10px;
+}
+.imp-preview-list {
+  max-height: 300px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface-2);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.imp-row-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 9px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 0.86em;
+  min-width: 0;
+}
+.imp-row-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.imp-row-meta {
+  font-size: 0.86em;
+  color: var(--muted);
+  word-break: break-word;
 }

@@ -11,7 +11,7 @@
   <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
   <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" />
   <link id="dynamicFontCss" rel="stylesheet" href="">
-  <link rel="stylesheet" href="assets/portal.css?v=9.3">
+  <link rel="stylesheet" href="assets/portal.css?v=9.4">
   <style id="hubRuntimeCustomCss"></style>
   <style id="hubVisualStylesTag"></style>
 </head>
@@ -255,6 +255,7 @@
               </div>
               <div class="demo-actions-bar">
                 <button type="button" class="btn btn-emerald btn-sm" onclick="Portal.openStudentModal(null)">➕ جدید</button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="Portal.openImportStudentsModal()">📥 ورود از فایل</button>
                 <button type="button" class="btn btn-sky btn-sm" onclick="Portal.seedDemoStudents(1)">🧪 +۱</button>
                 <button type="button" class="btn btn-purple btn-sm" onclick="Portal.seedDemoStudents(5)">🧪 +۵</button>
                 <button type="button" class="btn btn-amber btn-sm" onclick="Portal.seedDemoStudents(50)">🧪 +۵۰ آزمایشی</button>
@@ -873,6 +874,16 @@
       <form onsubmit="Portal.saveStudentModal(event)">
         <input type="hidden" id="sm_userId" value="0">
 
+        <div class="imp-quick-strip">
+          <div style="font-size:0.84em;font-weight:800;color:var(--text);flex:1;min-width:170px">
+            📄 <b>تکمیل خودکار از فایل:</b> لیست یا فرم اکسل، ورد یا PDF را انتخاب کنید تا فیلدها خودکار پر شوند.
+          </div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <input type="file" id="smQuickImportFile" accept=".xlsx,.xls,.csv,.docx,.doc,.pdf,.txt" class="hidden" onchange="Portal.handleSingleModalImportFile(event)">
+            <button type="button" class="btn btn-primary btn-sm" onclick="document.getElementById('smQuickImportFile').click()">📂 انتخاب فایل (اکسل / ورد / PDF)</button>
+          </div>
+        </div>
+
         <div style="background:var(--accent-soft);border:1px solid rgba(99,102,241,0.3);border-radius:11px;padding:9px 11px;margin-bottom:10px">
           <div class="grid-2">
             <div class="field">
@@ -939,6 +950,66 @@
           <button type="submit" class="btn btn-emerald btn-sm">💾 ذخیره پرونده</button>
         </div>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BULK IMPORT STUDENTS FROM EXCEL / WORD / PDF -->
+  <div id="importStudentsModal" class="modal-backdrop hidden" onclick="if(event.target===this) Portal.closeImportStudentsModal()">
+    <div class="modal-box modal-lg">
+      <div class="modal-hdr">
+        <h3 class="card-title" style="margin:0">📥 ورود گروهی دانش‌آموزان از فایل (اکسل، ورد و PDF)</h3>
+        <button type="button" class="modal-close" onclick="Portal.closeImportStudentsModal()">✕</button>
+      </div>
+      <div id="impModalAlert" class="alert hidden"></div>
+
+      <div class="smart-file-box" style="margin-bottom:10px">
+        <div class="grid-2" style="align-items:end">
+          <div class="field">
+            <label>انتخاب فایل لیست دانش‌آموزان (.xlsx / .xls / .csv / .docx / .doc / .pdf)</label>
+            <input type="file" id="impStudentsFile" accept=".xlsx,.xls,.csv,.docx,.doc,.pdf,.txt" onchange="Portal.handleImportStudentsFile(event)">
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end">
+            <button type="button" class="btn btn-excel btn-sm" onclick="Portal.downloadSampleStudentsExcel()">📗 دانلود فایل نمونه اکسل</button>
+          </div>
+        </div>
+        <div style="font-size:0.8em;color:var(--muted);margin-top:6px;line-height:1.6">
+          ✨ تمام ستون‌های هم‌نام (کد ملی، نام، نام خانوادگی، نام پدر، تاریخ تولد، نام مدرسه، پایه، رشته، تماس دانش‌آموز، تماس ولی، آدرس، معدل و یادداشت) به‌طور خودکار شناسایی و در فیلد مربوطه قرار می‌گیرند.
+        </div>
+      </div>
+
+      <div id="impPreviewSection" class="hidden">
+        <div class="grid-2" style="margin-bottom:9px;align-items:end">
+          <div class="field">
+            <label>رفتار با کدهای ملی تکراری (از پیش ثبت‌شده)</label>
+            <select id="impDupMode">
+              <option value="update">🔄 بروزرسانی اطلاعات پرونده‌های تکراری</option>
+              <option value="skip">⏭️ رد کردن تکراری‌ها (فقط ثبت جدیدها)</option>
+            </select>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:0.86em;font-weight:800;cursor:pointer;margin:0">
+              <input type="checkbox" id="impSelectAll" checked onchange="Portal.toggleAllImportRows(this.checked)">
+              <span>انتخاب همه</span>
+            </label>
+            <span id="impSummaryPill" class="pill pill-indigo">—</span>
+          </div>
+        </div>
+
+        <div style="margin-bottom:9px">
+          <div style="font-size:0.86em;font-weight:800;margin-bottom:5px;color:var(--text-2)">🧩 سامانه‌های مجاز برای دانش‌آموزان جدید:</div>
+          <div id="impModulesBox" class="mod-access-grid"></div>
+        </div>
+
+        <div id="impPreviewList" class="imp-preview-list"></div>
+      </div>
+
+      <div class="inline-action-row" style="justify-content:space-between;border-top:1px solid var(--border);padding-top:10px;margin-top:10px">
+        <span id="impInlineStatus" class="inline-status hidden"></span>
+        <div style="display:flex;gap:7px;margin-right:auto">
+          <button type="button" class="btn btn-soft btn-sm" onclick="Portal.closeImportStudentsModal()">انصراف</button>
+          <button type="button" id="btnConfirmBulkImport" class="btn btn-emerald btn-sm hidden" onclick="Portal.confirmBulkImportStudents()">💾 ثبت نهایی دانش‌آموزان انتخاب‌شده</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1248,8 +1319,9 @@
     </div>
   </div>
 
-  <script src="config.js?v=9.3"></script>
-  <script src="assets/security-shield.js?v=9.3"></script>
-  <script src="assets/portal.js?v=9.3"></script>
+  <script src="config.js?v=9.4"></script>
+  <script src="assets/security-shield.js?v=9.4"></script>
+  <script src="assets/student-importer.js?v=9.4"></script>
+  <script src="assets/portal.js?v=9.4"></script>
 </body>
 </html>

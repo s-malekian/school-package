@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  var HUB_FRONTEND_VERSION = '9.3.0';
+  var HUB_FRONTEND_VERSION = '9.4.0';
   var SESSION_KEY = 'sm_gh_vault_session_v4';
   var APPEARANCE_CACHE_KEY = 'sm_hub_appearance_cache_v9_1';
 
@@ -124,6 +124,7 @@
     veActiveTab: 'text',
     veUndoStack: [],
     masterCodeConfigured: false,
+    importedCandidates: [],
     adminAuditLogs: [],
     auditShowLimit: 25,
     adminOverviewLoaded: false,
@@ -2232,6 +2233,7 @@
       if ($('veInspectorDrawer') && !$('veInspectorDrawer').classList.contains('hidden')) { Portal.closeVisualInspector(); return; }
       if ($('printPreviewModal') && !$('printPreviewModal').classList.contains('hidden')) { Portal.closePrintModal(); return; }
       if ($('moduleEditModal') && !$('moduleEditModal').classList.contains('hidden')) { Portal.closeModuleEditModal(); return; }
+      if ($('importStudentsModal') && !$('importStudentsModal').classList.contains('hidden')) { Portal.closeImportStudentsModal(); return; }
       if ($('studentModal') && !$('studentModal').classList.contains('hidden')) { Portal.closeStudentModal(); return; }
       if ($('jalaliPickerPop') && !$('jalaliPickerPop').classList.contains('hidden')) { Portal.closeJalaliPicker(); return; }
       if ($('pwaModal') && !$('pwaModal').classList.contains('hidden')) { Portal.closePwaModal(); return; }
@@ -4168,6 +4170,222 @@
     },
 
 
+
+    // =================================================================
+    // V9.4 SMART STUDENT FILE IMPORTER (EXCEL / WORD / PDF)
+    // =================================================================
+    openImportStudentsModal: function (preloadedRows) {
+      showAlert('impModalAlert', '');
+      setInlineStatus('impInlineStatus', '', '');
+      if ($('impStudentsFile')) $('impStudentsFile').value = '';
+
+      // Populate module access checkboxes
+      var mBox = $('impModulesBox');
+      if (mBox) {
+        var mHtml = '';
+        for (var i = 0; i < state.modules.length; i++) {
+          var m = state.modules[i];
+          mHtml += '<label class="mod-access-chip"><input type="checkbox" class="imp-mod-chk" data-mkey="' + escHtml(m.module_key) + '" checked><span style="display:inline-flex;align-items:center;gap:5px">' + renderModuleMiniHtml(m) + '<span>' + escHtml(shortModuleTitle(m.title, false)) + '</span></span></label>';
+        }
+        mBox.innerHTML = mHtml || '<span style="color:var(--muted)">سامانه‌ای ثبت نشده است.</span>';
+      }
+
+      if (Array.isArray(preloadedRows) && preloadedRows.length) {
+        state.importedCandidates = preloadedRows.map(function (r) { return extendObj({ _selected: true }, r); });
+        Portal.renderImportPreviewList();
+        $('impPreviewSection').classList.remove('hidden');
+        $('btnConfirmBulkImport').classList.remove('hidden');
+      } else {
+        state.importedCandidates = [];
+        $('impPreviewSection').classList.add('hidden');
+        $('btnConfirmBulkImport').classList.add('hidden');
+        if ($('impPreviewList')) $('impPreviewList').innerHTML = '';
+      }
+
+      $('importStudentsModal').classList.remove('hidden');
+    },
+
+    closeImportStudentsModal: function () {
+      $('importStudentsModal').classList.add('hidden');
+      state.importedCandidates = [];
+    },
+
+    downloadSampleStudentsExcel: function () {
+      if (!window.SMStudentImporter) return;
+      downloadFile('Sample_Students_Import.xls', window.SMStudentImporter.buildSampleExcelHtml(), 'application/vnd.ms-excel;charset=utf-8');
+      showToast('فایل نمونه اکسل دانلود شد.', 'ok', 2800);
+    },
+
+    handleSingleModalImportFile: function (ev) {
+      var file = ev.target && ev.target.files && ev.target.files[0];
+      if (!file || !window.SMStudentImporter) return;
+      showAlert('stuModalAlert', 'در حال خواندن و استخراج اطلاعات از فایل...', 'info');
+      window.SMStudentImporter.parseFile(file).then(function (rows) {
+        if ($('smQuickImportFile')) $('smQuickImportFile').value = '';
+        if (!rows || !rows.length) {
+          showAlert('stuModalAlert', 'هیچ ردیف معتبری شامل کد ملی در این فایل یافت نشد.', 'warn');
+          return;
+        }
+        if (rows.length === 1) {
+          var s = rows[0];
+          $('sm_nationalId').value = s.nationalId || '';
+          $('sm_isActive').checked = s.is_active !== false;
+          $('sm_firstName').value = s.firstName || '';
+          $('sm_lastName').value = s.lastName || '';
+          $('sm_fatherName').value = s.fatherName || '';
+          $('sm_birthDate').value = s.birthDate ? toFa(s.birthDate) : '';
+          $('sm_studentMobile').value = s.studentMobile || '';
+          $('sm_parentMobile').value = s.parentMobile || '';
+          $('sm_grade').value = s.grade || '';
+          $('sm_major').value = s.major || '';
+          $('sm_schoolName').value = s.schoolName || '';
+          $('sm_address').value = s.address || '';
+          $('sm_gpa').value = s.gpa || '';
+          $('sm_notes').value = s.notes || '';
+          showAlert('stuModalAlert', 'مشخصات دانش‌آموز از فایل استخراج و در فرم جایگذاری شد. بررسی کرده و ذخیره کنید.', 'ok');
+        } else {
+          // Multiple students detected -> switch seamlessly to Bulk Import Preview Modal!
+          Portal.closeStudentModal();
+          Portal.openImportStudentsModal(rows);
+          showAlert('impModalAlert', toFa(rows.length) + ' دانش‌آموز از فایل استخراج شد. پس از بررسی روی «ثبت نهایی» بزنید.', 'ok');
+        }
+      }).catch(function (err) {
+        if ($('smQuickImportFile')) $('smQuickImportFile').value = '';
+        showAlert('stuModalAlert', (err && err.message) || 'خطا در خواندن فایل.', 'err');
+      });
+    },
+
+    handleImportStudentsFile: function (ev) {
+      var file = ev.target && ev.target.files && ev.target.files[0];
+      if (!file || !window.SMStudentImporter) return;
+      setInlineStatus('impInlineStatus', 'loading', 'در حال خواندن و تحلیل فایل...');
+      showAlert('impModalAlert', '');
+
+      window.SMStudentImporter.parseFile(file).then(function (rows) {
+        if (!rows || !rows.length) {
+          state.importedCandidates = [];
+          $('impPreviewSection').classList.add('hidden');
+          $('btnConfirmBulkImport').classList.add('hidden');
+          setInlineStatus('impInlineStatus', 'err', 'هیچ دانش‌آموزی با کد ملی معتبر در این فایل شناسایی نشد.');
+          return;
+        }
+        state.importedCandidates = rows.map(function (r) { return extendObj({ _selected: true }, r); });
+        Portal.renderImportPreviewList();
+        $('impPreviewSection').classList.remove('hidden');
+        $('btnConfirmBulkImport').classList.remove('hidden');
+        setInlineStatus('impInlineStatus', 'ok', toFa(rows.length) + ' دانش‌آموز با موفقیت از فایل استخراج شد.');
+      }).catch(function (err) {
+        setInlineStatus('impInlineStatus', 'err', (err && err.message) || 'خطا در پردازش فایل.');
+      });
+    },
+
+    renderImportPreviewList: function () {
+      var listEl = $('impPreviewList');
+      if (!listEl) return;
+      var rows = state.importedCandidates || [];
+      var existingMap = {};
+      for (var e = 0; e < state.adminStudents.length; e++) {
+        existingMap[toEn(String(state.adminStudents[e].nationalId || '')).trim()] = true;
+      }
+
+      var selCnt = 0;
+      var dupCnt = 0;
+      var html = '';
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        var isDup = !!existingMap[r.nationalId];
+        if (isDup) dupCnt++;
+        if (r._selected) selCnt++;
+        var fullName = ((r.firstName || '') + ' ' + (r.lastName || '')).trim() || 'بدون نام';
+        var extras = [];
+        if (r.fatherName) extras.push('پدر: ' + r.fatherName);
+        if (r.schoolName) extras.push('🏫 ' + r.schoolName);
+        if (r.grade) extras.push(r.grade);
+        if (r.major) extras.push(r.major);
+        if (r.studentMobile) extras.push('📱 ' + toFa(r.studentMobile));
+        if (r.birthDate) extras.push('تولد: ' + toFa(r.birthDate));
+
+        html += '<label class="imp-row-item" style="cursor:pointer">' +
+          '<input type="checkbox" ' + (r._selected ? 'checked ' : '') + 'onchange="Portal.toggleImportRow(' + i + ', this.checked)">' +
+          '<div class="imp-row-main">' +
+            '<div style="min-width:0">' +
+              '<b>' + toFa(i + 1) + '. ' + escHtml(fullName) + '</b> ' +
+              '<code dir="ltr">' + escHtml(toFa(r.nationalId)) + '</code>' +
+              (extras.length ? ('<div class="imp-row-meta">' + escHtml(extras.join(' • ')) + '</div>') : '') +
+            '</div>' +
+            (isDup ? '<span class="pill pill-amber">تکراری</span>' : '<span class="pill pill-green">جدید</span>') +
+          '</div>' +
+        '</label>';
+      }
+      listEl.innerHTML = html;
+
+      if ($('impSelectAll')) $('impSelectAll').checked = (selCnt === rows.length && rows.length > 0);
+      if ($('impSummaryPill')) {
+        $('impSummaryPill').textContent = toFa(selCnt) + ' انتخاب‌شده از ' + toFa(rows.length) + (dupCnt ? (' (' + toFa(dupCnt) + ' تکراری)') : '');
+      }
+      if ($('btnConfirmBulkImport')) {
+        $('btnConfirmBulkImport').disabled = (selCnt === 0);
+      }
+    },
+
+    toggleAllImportRows: function (checked) {
+      for (var i = 0; i < state.importedCandidates.length; i++) {
+        state.importedCandidates[i]._selected = !!checked;
+      }
+      Portal.renderImportPreviewList();
+    },
+
+    toggleImportRow: function (idx, checked) {
+      if (state.importedCandidates[idx]) {
+        state.importedCandidates[idx]._selected = !!checked;
+      }
+      Portal.renderImportPreviewList();
+    },
+
+    confirmBulkImportStudents: function () {
+      var selected = [];
+      for (var i = 0; i < state.importedCandidates.length; i++) {
+        if (state.importedCandidates[i]._selected) {
+          var copy = extendObj({}, state.importedCandidates[i]);
+          delete copy._selected;
+          selected.push(copy);
+        }
+      }
+      if (!selected.length) {
+        setInlineStatus('impInlineStatus', 'err', 'حداقل یک دانش‌آموز را انتخاب کنید.');
+        return;
+      }
+
+      var allowedMap = {};
+      var chks = document.querySelectorAll('.imp-mod-chk');
+      for (var m = 0; m < chks.length; m++) {
+        allowedMap[chks[m].getAttribute('data-mkey')] = !!chks[m].checked;
+      }
+
+      var btn = $('btnConfirmBulkImport');
+      if (btn) btn.disabled = true;
+      setInlineStatus('impInlineStatus', 'loading', 'در حال ثبت ' + toFa(selected.length) + ' دانش‌آموز در فضای ابری...');
+
+      vaultCall('admin_students_bulk_import', {
+        students: selected,
+        duplicate_mode: $('impDupMode') ? $('impDupMode').value : 'update',
+        allowed_modules: allowedMap
+      }).then(function (res) {
+        if (btn) btn.disabled = false;
+        if (!res || !res.ok) {
+          setInlineStatus('impInlineStatus', 'err', (res && res.error) || 'خطا در ثبت گروهی.');
+          return;
+        }
+        Portal.closeImportStudentsModal();
+        showAlert('admStuAlert', res.message || 'ورود گروهی با موفقیت انجام شد.', 'ok');
+        Portal.loadAdminStudents(false);
+        Portal.loadAdminOverview();
+      }).catch(function () {
+        if (btn) btn.disabled = false;
+        setInlineStatus('impInlineStatus', 'err', 'خطا در ارتباط با سرور.');
+      });
+    },
+
     saveStudentModal: function (ev) {
       ev.preventDefault();
       var allowedMap = {};
@@ -4757,7 +4975,7 @@
       setInlineStatus('bakInlineStatus', 'loading', 'در حال تهیه بکاپ کامل...');
       vaultCall('admin_vault_backup_export', { vault_password: vp }).then(function (res) {
         if (!res || !res.ok) { setInlineStatus('bakInlineStatus', 'err', (res && res.error) || 'خطای بکاپ'); return; }
-        downloadFile(res.filename || 'Samane_Hub_v9_3_Backup.smbak', res.content, 'application/octet-stream');
+        downloadFile(res.filename || 'Samane_Hub_v9_4_Backup.smbak', res.content, 'application/octet-stream');
         setInlineStatus('bakInlineStatus', 'ok', 'پشتیبان کامل با موفقیت دانلود شد.'); showAlert('hubUpdAlert', 'پشتیبان کامل با موفقیت دانلود شد.', 'ok');
       }).catch(function () { setInlineStatus('bakInlineStatus', 'err', 'خطا در ارتباط با سرور.'); });
     },
