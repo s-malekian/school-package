@@ -154,12 +154,19 @@
 
   function checkDevToolsLoop() {
     if (!activePolicy || !activePolicy.devtools_guard) return;
+    // Never run outerWidth/innerWidth heuristic inside a nested module iframe:
+    // the parent portal window already runs SMShield and covers the full viewport.
+    var isInIframe = false;
+    try { isInIframe = (window.self !== window.top); } catch (e) { isInIframe = true; }
+    if (isInIframe) return;
+
     var isDesktop = (window.screen && window.screen.width >= 920) && (window.outerWidth >= 900);
     if (!isDesktop) return;
 
     var wGap = Math.abs((window.outerWidth || 0) - (window.innerWidth || 0));
     var hGap = Math.abs((window.outerHeight || 0) - (window.innerHeight || 0));
-    var suspicious = (wGap > 180) || (hGap > 180);
+    // Account for browser chrome, bookmarks bar, and side panels without false positives
+    var suspicious = (wGap > 240) || (hGap > 240);
 
     if (suspicious) {
       if (!devtoolsLocked) {
